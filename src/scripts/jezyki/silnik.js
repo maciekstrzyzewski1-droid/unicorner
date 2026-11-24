@@ -7,6 +7,7 @@ import { $, $$, h, tasuj, ruch } from './dom.js';
 import { ustawJezyk, mowa, przyciskMowy, ozywMowe } from './mowa.js';
 import { R, ETYKIETA, klawiatura, ustawPo } from './cwiczenia.js';
 import { dzwiek, dzwiekWl, ustawDzwiek } from './dzwiek.js';
+import { ocena } from './punktacja.js';
 
 let KURS = null;
 
@@ -17,6 +18,7 @@ const dzienPrzed = (s) => { const [r, m, d] = s.split('-').map(Number); return d
 const wczoraj = () => dzienPrzed(dzis());
 function nowyStan() { return { xp: 0, dzien: { data: dzis(), xp: 0 }, seria: { n: 0, ostatni: null }, lekcje: {}, odznaki: {}, bledy: [], odblok: {}, comboMax: 0, cel: 30 }; }
 let KLUCZ = '';
+const MAKS_BLEDOW = 80;   // tyle ćwiczeń mieści „Powtórz błędy” (napraw() przycina zapis do tej samej liczby)
 let st = nowyStan();
 const obiekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const liczba = (x, d = 0) => (Number.isFinite(x) && x >= 0 ? x : d);
@@ -397,6 +399,22 @@ function otworz(w) {
     body.scrollTop = 0;
   }
 
+  /** Wynik ocena() w stanie lekcji i w zapisie; ta sama ścieżka dla odpowiedzi i „Nie wiem”. */
+  function zastosuj(o, c) {
+    combo = o.combo;
+    st.comboMax = Math.max(st.comboMax, combo);
+    if (o.xp) { xpL += o.xp; dodajXp(o.xp); }
+    if (o.pierwszaDobra) pierwszaDobra.add(biez.k);
+    if (o.usunZBledow) st.bledy = st.bledy.filter((k) => k !== biez.k);
+    if (o.doBledow) {
+      zle.add(biez.k);
+      if (!st.bledy.includes(biez.k)) st.bledy = [...st.bledy, biez.k].slice(-MAKS_BLEDOW);
+    }
+    if (o.etapZly) retoWynik[c.reto].ok = false;
+    if (o.powtorz) kolejka.push({ k: biez.k, proba: biez.proba + 1 });
+    zapisz();
+  }
+
   function sprawdz() {
     if (faza !== 'cw' || !renderer || !renderer.gotowe()) return;
     faza = 'fb';
@@ -405,26 +423,7 @@ function otworz(w) {
     if (document.activeElement instanceof Element && document.activeElement.matches('.jz-pole')) document.activeElement.blur();
     znaki.hidden = true;
     const r = renderer.sprawdz();
-    const pierwsza = biez.proba === 0;
-    if (!r.neutral) {
-      if (r.ok) {
-        if (pierwsza) pierwszaDobra.add(biez.k);
-        combo++;
-        st.comboMax = Math.max(st.comboMax, combo);
-        let z = 1;
-        if (combo > 0 && combo % 5 === 0) z += 2;
-        xpL += z; dodajXp(z);
-        if (w.typ === 'bledy') st.bledy = st.bledy.filter((k) => k !== biez.k);
-      } else {
-        combo = 0;
-        zle.add(biez.k);
-        if (!st.bledy.includes(biez.k)) st.bledy.push(biez.k);
-        if (st.bledy.length > 80) st.bledy = st.bledy.slice(-80);
-        if (boss) retoWynik[c.reto].ok = false;
-        else if (biez.proba < 1) kolejka.push({ k: biez.k, proba: biez.proba + 1 });
-      }
-    }
-    zapisz();
+    zastosuj(ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : 'zle', proba: biez.proba, combo, typ: w.typ }), c);
     if (!r.neutral) dzwiek(r.ok ? 'ok' : (r.fiszka ? 'pyk' : 'zle'));
     const combEl = $('.jz-combo', box);
     combEl.textContent = combo >= 3 ? `×${combo} combo` : '';
