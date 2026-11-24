@@ -5,8 +5,9 @@
 //   1. strona ładuje się bez błędów JS (pageerror, console.error) i silnik kursu startuje;
 //   2. „Ucz się dalej” ([data-akcja="dalej"]) otwiera okno lekcji .jz-lekcja z position: fixed;
 //   3. karty „Nowe” przechodzą przyciskiem .jz-spr;
-//   4. w ćwiczeniu z opcjami (.jz-opcja) wybór opcji i „Sprawdź” dają wynik; w fiszce (.jz-fk) odwrócenie i „Umiem”
-//      (.jz-l-dol.is-ok albo .is-bad) i przycisk „Dalej”;
+//   4. w ćwiczeniu z jednym wyborem (.jz-opcja) samo stuknięcie opcji daje wynik, bez „Sprawdź”; „Zaznacz wszystkie”
+//      (.jz-wiele) wymaga „Sprawdź”, więc je pomijamy; w fiszce (.jz-fk) odwrócenie i „Umiem” (też bez „Sprawdź”);
+//      potem wynik (.jz-l-dol.is-ok albo .is-bad) i przycisk „Dalej”;
 //   5. okno lekcji się zamyka.
 // Kolejność ćwiczeń jest losowa. Gdy pierwsze ćwiczenie nie ma opcji, test zamyka lekcję i otwiera ją od nowa.
 // Żądania do obcych originów są przerywane: test nic nie wysyła do internetu.
@@ -127,7 +128,7 @@ async function znajdzCwiczenieZOpcjami(page) {
     if (proba === 1) await sprawdzPozycjeOkna(page);
     const karty = await przejdzKartyNowe(page);
     if (proba === 1) kartyNowe = karty;
-    if (await page.locator('.jz-lekcja .jz-cw .jz-opcja, .jz-lekcja .jz-cw .jz-fk').count()) return { proba, kartyNowe };
+    if (await page.locator('.jz-lekcja .jz-cw .jz-opcje:not(.jz-wiele) .jz-opcja, .jz-lekcja .jz-cw .jz-fk').count()) return { proba, kartyNowe };
     await zamknijLekcje(page);
   }
   return porazka(`w ${MAKS_PROB} otwarciach lekcji nie trafiło się ćwiczenie z opcjami (.jz-opcja) ani fiszka (.jz-fk)`);
@@ -135,15 +136,16 @@ async function znajdzCwiczenieZOpcjami(page) {
 
 async function rozwiazCwiczenieZOpcjami(page) {
   const spr = page.locator('.jz-lekcja .jz-spr');
+  // jeden wybór i fiszka sprawdzają się same: przed odpowiedzią „Sprawdź” jest ukryty
+  if (await spr.isVisible()) porazka('przed odpowiedzią „Sprawdź” (.jz-spr) powinien być ukryty');
   if (await page.locator('.jz-lekcja .jz-cw .jz-fk').count()) {
-    // fiszka: stuknięcie odwraca kartę, „Umiem” sprawdza od razu (bez „Sprawdź”)
+    // fiszka: stuknięcie odwraca kartę, „Umiem” sprawdza od razu
     await krok('nie da się odwrócić fiszki .jz-fk', () => page.locator('.jz-lekcja .jz-cw .jz-fk').click());
     await krok('po odwróceniu fiszki nie ma przycisku „Umiem” (.jz-fk-tak)', () => page.locator('.jz-lekcja .jz-fk-tak').click());
   } else {
-    await krok('nie da się wybrać opcji .jz-opcja', () => page.locator('.jz-lekcja .jz-cw .jz-opcja').first().click());
-    await krok('„Sprawdź” nie odblokował się po wyborze opcji', () => spr.click());
+    await krok('nie da się wybrać opcji .jz-opcja', () => page.locator('.jz-lekcja .jz-cw .jz-opcje:not(.jz-wiele) .jz-opcja').first().click());
   }
-  await krok('po „Sprawdź” nie pojawił się wynik (.jz-l-dol.is-ok albo .jz-l-dol.is-bad)',
+  await krok('po odpowiedzi nie pojawił się wynik (.jz-l-dol.is-ok albo .jz-l-dol.is-bad)',
     () => page.locator('.jz-lekcja .jz-l-dol.is-ok, .jz-lekcja .jz-l-dol.is-bad').waitFor({ state: 'visible' }));
   const wynik = await page.$eval('.jz-lekcja .jz-l-dol', (el) => (el.classList.contains('is-ok') ? 'dobrze' : 'źle'));
   const tekst = (await spr.textContent()).trim();
@@ -179,8 +181,8 @@ async function main() {
 }
 
 main().then((r) => {
-  console.log(`OK: ${STRONA}: okno lekcji ma position: fixed, kart „Nowe”: ${r.kartyNowe}, ćwiczenie z opcjami albo fiszka `
-    + `w ${r.proba}. otwarciu, odpowiedź: ${r.wynik}, przycisk „${r.tekst}”, lekcja zamknięta. Brak błędów JS.`);
+  console.log(`OK: ${STRONA}: okno lekcji ma position: fixed, kart „Nowe”: ${r.kartyNowe}, ćwiczenie z jednym wyborem albo fiszka `
+    + `w ${r.proba}. otwarciu, odpowiedź od razu (bez „Sprawdź”): ${r.wynik}, przycisk „${r.tekst}”, lekcja zamknięta. Brak błędów JS.`);
 }).catch((e) => {
   console.log(`::error::${STRONA}: test dymny nie przeszedł: ${e.message}`);
   for (const b of bledyStrony) console.log(`::error::${STRONA}: ${b}`);

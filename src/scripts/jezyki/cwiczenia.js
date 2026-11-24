@@ -114,7 +114,7 @@ export function pole(placeholder) {
  * aktywnePole() mają renderery z polami tekstowymi: silnik podpina do niego pasek znaków w dolnej belce.
  */
 export const R = {
-  wybor(c, gotowy) {
+  wybor(c, gotowy, natychmiast = () => {}) {
     const el = h('div', 'jz-opcje');
     const dobra = c.o[0];
     let wyb = null;
@@ -130,12 +130,14 @@ export const R = {
         b.setAttribute('aria-pressed', 'true');
         wyb = o;
         gotowy();
+        natychmiast();   // jeden wybór = odpowiedź: silnik od razu sprawdza (bez „Sprawdź”)
         if (e.detail > 0) b.blur(); // klik myszą/palcem: Enter ma sprawdzić, a nie kliknąć opcję drugi raz
       });
       el.append(b);
     });
     return {
       el,
+      natychmiastowy: true,
       gotowe: () => wyb !== null,
       klawisz: (k) => { const b = $$('.jz-opcja', el)[k - 1]; if (b) b.click(); },
       sprawdz() {
@@ -145,8 +147,8 @@ export const R = {
       },
     };
   },
-  sluchaj(c, gotowy) {
-    const r = R.wybor(c, gotowy);
+  sluchaj(c, gotowy, natychmiast) {
+    const r = R.wybor(c, gotowy, natychmiast);
     const box = h('div', 'jz-sluchaj');
     const b = h('button', 'jz-gloso', '🔊 <span>Odtwórz</span>');
     b.type = 'button';

@@ -389,7 +389,8 @@ function otworz(w) {
     znaki.hidden = !zZnakami;
     ustawPrzycisk(c.t === 'pisz' ? 'Pokaż wzór' : 'Sprawdź', 'spr');
     spr.disabled = !renderer.gotowe();
-    spr.hidden = c.t === 'pary' || c.t === 'fiszka';
+    // „Połącz w pary”, fiszka i jednokrotny wybór sprawdzają się same: „Sprawdź” wraca dopiero jako „Dalej”/„Zakończ”
+    spr.hidden = c.t === 'pary' || c.t === 'fiszka' || Boolean(renderer.natychmiastowy);
     if (ruch()) karta.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
     if (renderer.pierwszyFokus && window.matchMedia('(pointer:fine)').matches) renderer.pierwszyFokus.focus({ preventScroll: true });
     else { q.tabIndex = -1; q.focus({ preventScroll: true }); }   // nie na wyłączonym „Sprawdź” i nie pod oknem
