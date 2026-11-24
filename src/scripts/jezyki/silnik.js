@@ -8,6 +8,7 @@ import { ustawJezyk, jezyk, mowa, przyciskMowy, ozywMowe } from './mowa.js';
 import { R, ETYKIETA, klawiatura, ustawPo } from './cwiczenia.js';
 import { dzwiek, dzwiekWl, ustawDzwiek } from './dzwiek.js';
 import { ocena, tekstPokazane } from './punktacja.js';
+import { zablokujStrone, odblokujStrone, wejdzDoLekcji, wyjdzZLekcji, wyczyscAdres } from './ekran.js';
 
 /** Element ze zwykłym tekstem (tekst z odpowiedzi albo z widoku nigdy nie idzie przez innerHTML). */
 const zTekstem = (tag, cls, tekst) => { const e = h(tag, cls); e.textContent = tekst; return e; };
@@ -278,10 +279,11 @@ function zestaw(w) {
   return [...zwykle.slice(0, n - Math.min(pisz.length, 1)), ...tasuj(pisz).slice(0, 1)];
 }
 
+/** Otwiera okno lekcji; true, gdy się otworzyło. */
 function otworz(w) {
-  if ($('.jz-lekcja')) return;                 // nigdy dwie lekcje naraz
+  if ($('.jz-lekcja')) return false;           // nigdy dwie lekcje naraz
   const klucze = zestaw(w);
-  if (!klucze.length) return;
+  if (!klucze.length) return false;
   const powrot = document.activeElement;       // tu wróci fokus po zamknięciu
   const dzienStartu = dzis();                  // seria liczy dzień rozpoczęcia lekcji
   document.documentElement.classList.add('jz-lock');
@@ -334,7 +336,8 @@ function otworz(w) {
   const boss = w.typ === 'boss';
   const retoWynik = boss ? w.l.retos.map(() => ({ ok: true, koniec: false })) : [];
 
-  const zamknijLekcje = () => {
+  // samo okno: strona zostaje zablokowana, a wpis w historii nasz (przejmie je następna lekcja)
+  const usunOkno = () => {
     box.remove();
     document.removeEventListener('keydown', klaw);
     if (vv) { vv.removeEventListener('resize', dopasuj); vv.removeEventListener('scroll', dopasuj); }
@@ -344,10 +347,20 @@ function otworz(w) {
     odswiez();
     if (powrot?.isConnected) powrot.focus({ preventScroll: true });
   };
-  $('.jz-x', box).addEventListener('click', () => {
+  /** Koniec lekcji: jej wpis znika z historii, a strona wraca w to samo miejsce. */
+  const zamknijLekcje = () => { usunOkno(); wyjdzZLekcji(); odblokujStrone(); };
+  /** „Powtórz” i „Następna lekcja”: bez cofania historii, bo popstate z back() zamknąłby nową lekcję. */
+  const przejdzDo = (nowy) => { usunOkno(); if (!otworz(nowy)) { wyjdzZLekcji(); odblokujStrone(); } };
+  // ✕, Escape i systemowe „wstecz”: na początku i na końcu zamykają od razu, w trakcie lekcji pytają
+  const sprobujZamknac = () => {
     if (faza === 'koniec' || faza === 'nowe' || poz === 0) return zamknijLekcje();
+    if ($('.jz-modal-tlo')) return;            // pytanie już jest na ekranie (drugie „wstecz”)
     modal('<h3>Przerwać lekcję?</h3><p>Postęp tej lekcji przepadnie. XP za już rozwiązane ćwiczenia zostaje.</p>', [['Zostaję', 'jz-btn-glow'], ['Przerwij', 'jz-btn-ghost', zamknijLekcje]]);
-  });
+  };
+  $('.jz-x', box).addEventListener('click', sprobujZamknac);
+  // wpis w historii przed blokadą: przeglądarka zapamięta przy nim prawdziwe miejsce strony
+  wejdzDoLekcji(w.id, sprobujZamknac);
+  zablokujStrone();
 
   const pasek = () => { $('.jz-l-pasek i', box).style.width = `${(poz / kolejka.length) * 100}%`; };
   const pokazHaslo = () => {
@@ -574,12 +587,12 @@ function otworz(w) {
     akcje.innerHTML = '';
     akcje.classList.add('is-koniec');
     const b1 = h('button', 'jz-btn jz-btn-ghost', 'Powtórz'); b1.type = 'button';
-    b1.addEventListener('click', () => { zamknijLekcje(); otworz(w); });
+    b1.addEventListener('click', () => przejdzDo(w));
     // po naprawieniu wszystkich błędów nie ma czego powtarzać
     if (w.typ !== 'bledy' || st.bledy.some((key) => CW.has(key))) akcje.append(b1);
     if (nast && w.typ !== 'bledy') {
       const b2 = h('button', 'jz-btn jz-btn-glow', 'Następna lekcja →'); b2.type = 'button';
-      b2.addEventListener('click', () => { zamknijLekcje(); otworz(nast); });
+      b2.addEventListener('click', () => przejdzDo(nast));
       akcje.append(b2);
     }
     const b3 = h('button', 'jz-btn', 'Ścieżka'); b3.type = 'button';
@@ -649,6 +662,7 @@ function otworz(w) {
   } else {
     pokazCwiczenie();
   }
+  return true;
 }
 
 // ── start ──
@@ -659,6 +673,7 @@ function otworz(w) {
  */
 export function start({ kurs, odznaki } = {}) {
   if (!kurs || !document.querySelector('[data-wezel]')) return;
+  wyczyscAdres();   // lekcja nie otwiera się z adresu (przeładowanie z #lekcja-…)
   ustawJezyk(kurs.jezyk);
   ustawPo(kurs.po);
   KURS = kurs;
