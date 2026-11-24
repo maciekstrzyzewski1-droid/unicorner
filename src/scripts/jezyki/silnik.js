@@ -441,6 +441,7 @@ function otworz(w) {
 
   // wspólny koniec sprawdz() i nieWiem(): combo, litera hasła po etapie escape roomu, „Dalej”/„Zakończ”, fokus
   function pokazDalej(c) {
+    if (ruch()) dol.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' });
     const combEl = $('.jz-combo', box);
     combEl.textContent = combo >= 3 ? `×${combo} combo` : '';
     if (combo >= 3 && combo % 5 === 0 && ruch()) combEl.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' });
