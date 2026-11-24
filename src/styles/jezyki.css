@@ -215,15 +215,19 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
 .jz-l-dol.is-ok{background:#0b1a15;border-top-color:rgba(90,209,160,.55);}
 .jz-l-dol.is-bad{background:#1c0b13;border-top-color:rgba(255,92,138,.55);}
 .jz-l-dol.is-neutral{background:#130f26;border-top-color:var(--jz-line2);}
+/* po „Nie wiem”: neutralny fiolet, nie czerwień (to nie jest pomyłka ucznia, choć liczy się jak błąd) */
+.jz-l-dol.is-pokazane{background:var(--jz-s2);border-top:2px solid var(--jz-line2);}
 .jz-fb{flex:1 1 320px;min-width:0;max-height:40vh;max-height:40dvh;overflow-y:auto;}
 /* pusty region aria-live zostaje w drzewie dostępności (inaczej czytnik nie ogłosi „✓ / ✗”) */
 .jz-fb:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .jz-fb-h{display:block;font-family:var(--disp);font-size:1.15rem;}
 .is-ok .jz-fb-h{color:var(--jz-ok);}
 .is-bad .jz-fb-h{color:var(--jz-bad);}
-.is-neutral .jz-fb-h{color:var(--jz-v3);}
+.is-neutral .jz-fb-h,.is-pokazane .jz-fb-h{color:var(--jz-v3);}
 .jz-fb-pop{margin-top:6px;font-size:.98rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .jz-fb-pop b{color:#fff;}
+.jz-fb-odp{margin-top:6px;font-size:24px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.jz-fb-odp span{min-width:0;overflow-wrap:anywhere;}
 .jz-fb-x{color:#d9d4f5;font-size:.92rem;line-height:1.55;margin-top:6px;}
 .jz-fb-x b{color:#fff;}
 .jz-fb-lit{margin-top:8px;font-family:var(--disp);color:var(--jz-gold);}
@@ -340,6 +344,11 @@ button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08)
 .jz-luki-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;}
 .jz-luki-bank .jz-podp{width:100%;margin:0 0 2px;}
 
+/* dobra odpowiedź pokazana po „Nie wiem”: przerywana zielona ramka (jak brakująca opcja w „Zaznacz wszystkie”) */
+.jz-opcja.is-pokazane,.jz-pole.is-pokazane,.jz-pole.is-pokazane:focus,.jz-linia.is-pokazane,.jz-para.is-pokazane,.jz-chip.is-pokazane,.jz-odm-wart.is-pokazane,button.jz-luka.is-pokazane{
+  border:2px dashed var(--jz-ok);box-shadow:none;}
+.jz-pole.is-pokazane:focus-visible{outline-color:var(--jz-ok)!important;outline-offset:2px!important;}
+
 /* wypowiedź */
 .jz-pisz-t{resize:vertical;min-height:120px;line-height:1.5;}
 
@@ -365,6 +374,9 @@ button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08)
   .jz-l-akcje{width:100%;flex-wrap:nowrap;}
   .jz-l-akcje .jz-btn{min-width:0;}
   .jz-l-akcje .jz-spr{flex:1;}
+  .jz-l-akcje .jz-nie-wiem{padding:0 16px;}
+  /* „Wybierz”, „Posłuchaj”, „Połącz w pary”: bez „Sprawdź” „Nie wiem” zajmuje całą belkę */
+  .jz-l-akcje .jz-nie-wiem:has(+ .jz-spr[hidden]){flex:1;}
   .jz-l-akcje.is-koniec{flex-wrap:wrap;}
   .jz-l-akcje.is-koniec .jz-btn{flex:1;}
   .jz-l-akcje.is-koniec .jz-btn-glow{flex-basis:100%;order:-1;}

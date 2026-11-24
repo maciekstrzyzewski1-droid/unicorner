@@ -8,7 +8,11 @@
 //   4. w ćwiczeniu z jednym wyborem (.jz-opcja) samo stuknięcie opcji daje wynik, bez „Sprawdź”; „Zaznacz wszystkie”
 //      (.jz-wiele) wymaga „Sprawdź”, więc je pomijamy; w fiszce (.jz-fk) odwrócenie i „Umiem” (też bez „Sprawdź”);
 //      potem wynik (.jz-l-dol.is-ok albo .is-bad) i przycisk „Dalej”;
-//   5. okno lekcji się zamyka.
+//   5. „Dalej” prowadzi do drugiego ćwiczenia, w którym „Nie wiem” (.jz-nie-wiem) pokazuje odpowiedź:
+//      wynik ma klasę .jz-l-dol.is-pokazane (nigdy .is-ok ani .is-bad), a .jz-spr staje się aktywnym „Dalej”.
+//      Fiszka nie ma „Nie wiem” (jej „Jeszcze nie” już liczy się jak błąd): gdy drugie ćwiczenie to fiszka
+//      (lekcje z samych fiszek na początku angielskiego), test otwiera kolejne węzły ścieżki, aż trafi na inne;
+//   6. okno lekcji się zamyka.
 // Kolejność ćwiczeń jest losowa. Gdy pierwsze ćwiczenie nie ma opcji, test zamyka lekcję i otwiera ją od nowa.
 // Żądania do obcych originów są przerywane: test nic nie wysyła do internetu.
 //
@@ -154,15 +158,51 @@ async function rozwiazCwiczenieZOpcjami(page) {
   return { wynik, tekst };
 }
 
+// Lekcja z samych fiszek (początek angielskiego): zamyka ją i otwiera kolejne dostępne węzły ścieżki,
+// aż pierwsze ćwiczenie nie jest fiszką. Zwraca, gdzie jest ćwiczenie z „Nie wiem”.
+async function wezelBezFiszki(page) {
+  await zamknijLekcje(page);
+  const wezly = page.locator('[data-wezel]:not(.is-locked)');
+  const ile = Math.min(await wezly.count(), MAKS_PROB + 1);
+  for (let i = 1; i < ile; i++) {
+    await krok(`nie da się otworzyć ${i + 1}. węzła ścieżki`, () => wezly.nth(i).click());
+    await krok(`po kliknięciu ${i + 1}. węzła nie pojawiło się okno lekcji`, () => page.locator('.jz-lekcja').waitFor({ state: 'visible' }));
+    await przejdzKartyNowe(page);
+    if (!(await page.locator('.jz-lekcja .jz-cw .jz-fk').count())) return `w pierwszym ćwiczeniu ${i + 1}. węzła`;
+    await zamknijLekcje(page);
+  }
+  return porazka(`w ${ile} pierwszych węzłach ścieżki są same fiszki (bez „Nie wiem”)`);
+}
+
+async function nieWiemWDrugimCwiczeniu(page) {
+  const spr = page.locator('.jz-lekcja .jz-spr');
+  await krok('nie da się przejść do drugiego ćwiczenia przyciskiem „Dalej”', () => spr.click());
+  await krok('po „Dalej” nie pojawiło się drugie ćwiczenie (.jz-cw)', () => page.locator('.jz-lekcja .jz-cw').waitFor({ state: 'visible' }));
+  const gdzie = (await page.locator('.jz-lekcja .jz-cw .jz-fk').count()) ? await wezelBezFiszki(page) : 'w drugim ćwiczeniu';
+  const nieWiem = page.locator('.jz-lekcja .jz-nie-wiem');
+  await krok(`${gdzie} nie ma przycisku „Nie wiem” (.jz-nie-wiem)`, () => nieWiem.waitFor({ state: 'visible' }));
+  await krok('nie da się kliknąć „Nie wiem”', () => nieWiem.click());
+  await krok('po „Nie wiem” nie pojawił się wynik .jz-l-dol.is-pokazane',
+    () => page.locator('.jz-lekcja .jz-l-dol.is-pokazane').waitFor({ state: 'visible' }));
+  const klasy = await page.$eval('.jz-lekcja .jz-l-dol', (el) => el.className);
+  if (/\bis-(ok|bad)\b/.test(klasy)) porazka(`po „Nie wiem” wynik ma klasę ok/bad zamiast samej is-pokazane („${klasy}”)`);
+  const tekst = (await spr.textContent()).trim();
+  const gotowy = (await spr.getAttribute('data-tryb')) === 'dalej' && (await spr.isVisible()) && (await spr.isEnabled());
+  if (!gotowy || !['Dalej', 'Zakończ'].includes(tekst)) porazka(`po „Nie wiem” brak aktywnego przycisku „Dalej” (jest: „${tekst}”)`);
+  if (await nieWiem.isVisible()) porazka('po „Nie wiem” przycisk „Nie wiem” powinien zniknąć');
+  return { tekstNieWiem: tekst, gdzie };
+}
+
 async function przebieg(page, origin) {
   const odp = await krok(`nie da się otworzyć /${STRONA}`, () => page.goto(`${origin}/${STRONA}`, { waitUntil: 'load' }));
   if (!odp || odp.status() >= 400) porazka(`/${STRONA} zwraca status ${odp ? odp.status() : 'brak odpowiedzi'}`);
   await krok('silnik kursu nie wystartował (brak klasy jz-js na <html>)', () => page.locator('html.jz-js').waitFor({ state: 'attached' }));
   const { proba, kartyNowe } = await znajdzCwiczenieZOpcjami(page);
   const { wynik, tekst } = await rozwiazCwiczenieZOpcjami(page);
+  const { tekstNieWiem, gdzie } = await nieWiemWDrugimCwiczeniu(page);
   await zamknijLekcje(page);
   if (bledyStrony.length) porazka(`strona zgłosiła błędy (${bledyStrony.length})`);
-  return { proba, kartyNowe, wynik, tekst };
+  return { proba, kartyNowe, wynik, tekst, tekstNieWiem, gdzie };
 }
 
 async function main() {
@@ -182,7 +222,8 @@ async function main() {
 
 main().then((r) => {
   console.log(`OK: ${STRONA}: okno lekcji ma position: fixed, kart „Nowe”: ${r.kartyNowe}, ćwiczenie z jednym wyborem albo fiszka `
-    + `w ${r.proba}. otwarciu, odpowiedź od razu (bez „Sprawdź”): ${r.wynik}, przycisk „${r.tekst}”, lekcja zamknięta. Brak błędów JS.`);
+    + `w ${r.proba}. otwarciu, odpowiedź od razu (bez „Sprawdź”): ${r.wynik}, przycisk „${r.tekst}”; `
+    + `${r.gdzie} „Nie wiem” pokazuje odpowiedź (is-pokazane), przycisk „${r.tekstNieWiem}”; lekcja zamknięta. Brak błędów JS.`);
 }).catch((e) => {
   console.log(`::error::${STRONA}: test dymny nie przeszedł: ${e.message}`);
   for (const b of bledyStrony) console.log(`::error::${STRONA}: ${b}`);
