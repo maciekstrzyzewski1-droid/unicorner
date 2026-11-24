@@ -109,6 +109,110 @@ export function pole(placeholder) {
   return i;
 }
 
+// luki z bankiem słów: luka to przycisk, nie pole, więc na telefonie nie wyskakuje klawiatura i nic się nie przybliża
+function lukaPrzycisk(alt, nr) {
+  const b = h('button', 'jz-luka');
+  b.type = 'button';
+  b.lang = jezyk();
+  b.setAttribute('aria-label', `Luka ${nr}`);
+  b.style.setProperty('--luka-n', String(Math.max(3, alt[0].length)));
+  return b;
+}
+
+function bankSlow(slowa, naKlik) {
+  const bank = h('div', 'jz-luki-bank');
+  bank.append(h('span', 'jz-podp', 'Słowa do wyboru (stuknij lukę, potem słowo):'));
+  const chipy = tasuj(slowa).map((s) => {
+    const b = h('button', 'jz-chip');
+    b.type = 'button';
+    b.lang = jezyk();
+    b.textContent = s;
+    b.addEventListener('click', () => naKlik(b));
+    bank.append(b);
+    return b;
+  });
+  return { bank, chipy };
+}
+
+function lukiZBankiem(c, gotowy) {
+  const el = h('div', 'jz-luki');
+  const tekst = h('p', 'jz-luki-t');
+  tekst.lang = jezyk();
+  const dobre = [];
+  const luki = [];      // przyciski-luki
+  const wstawione = []; // wstawione[i] = chip, który stoi w luce i, albo null
+  let wybrana = -1;
+  c.tekst.split(/\[\[(.+?)\]\]/).forEach((cz, i) => {
+    if (i % 2 === 0) { tekst.append(document.createTextNode(cz)); return; }
+    const alt = cz.split('|');
+    const b = lukaPrzycisk(alt, luki.length + 1);
+    const nr = luki.length;
+    dobre.push(alt);
+    luki.push(b);
+    wstawione.push(null);
+    b.addEventListener('click', () => { if (!el.dataset.zablokuj) stukniecieLuki(nr); });
+    tekst.append(b);
+  });
+  const pierwszaPusta = () => wstawione.findIndex((w) => !w);
+  const zaznacz = (nr) => {
+    wybrana = nr;
+    luki.forEach((b, k) => b.classList.toggle('is-wybrana', k === nr));
+  };
+  // jedno miejsce, w którym luka dostaje słowo (ujawnij/podpowiedź z kolejnych zadań wołają to samo)
+  const ustawSlowo = (nr, chip) => {
+    wstawione[nr] = chip;
+    luki[nr].textContent = chip ? chip.textContent : '';
+    luki[nr].classList.toggle('is-pusta', !chip);
+    if (chip) { chip.classList.add('is-uzyte'); chip.disabled = true; }
+  };
+  const wyczysc = (nr) => {
+    const chip = wstawione[nr];
+    if (chip) { chip.classList.remove('is-uzyte'); chip.disabled = false; }
+    ustawSlowo(nr, null);
+  };
+  function stukniecieLuki(nr) {
+    if (wstawione[nr]) wyczysc(nr);
+    zaznacz(nr);
+    gotowy();
+  }
+  const { bank, chipy } = bankSlow(c.bank, (chip) => {
+    if (el.dataset.zablokuj || chip.disabled) return;
+    const cel = (wybrana >= 0 && !wstawione[wybrana]) ? wybrana : pierwszaPusta();
+    if (cel < 0) return;
+    ustawSlowo(cel, chip);
+    zaznacz(pierwszaPusta());
+    gotowy();
+  });
+  luki.forEach((b) => b.classList.add('is-pusta'));
+  zaznacz(0);
+  el.append(tekst, bank);
+  return {
+    el, aktywnePole: () => null,
+    gotowe: () => wstawione.every(Boolean),
+    sprawdz() {
+      el.dataset.zablokuj = '1';
+      chipy.forEach((b) => { b.disabled = true; });
+      return wynikLuk(c, luki, dobre);
+    },
+  };
+}
+
+function wynikLuk(c, luki, dobre) {
+  let ok = true, akcent = false;
+  const pisownia = [];
+  luki.forEach((b, i) => {
+    const w = porownaj(b.textContent, dobre[i]);
+    b.classList.remove('is-wybrana');
+    b.classList.add(w ? 'is-ok' : 'is-bad');
+    if (!w) ok = false;
+    const wzor = w === 'akcent' ? (dobre[i].find((d) => bezAkc(d) === bezAkc(b.textContent)) || dobre[i][0]) : dobre[i][0];
+    if (w === 'akcent') { akcent = true; pisownia.push(wzor); }
+    if (w !== 'ok') { const pop = h('span', 'jz-luka-pop'); pop.lang = jezyk(); pop.textContent = wzor; b.after(pop); }
+  });
+  const pelny = c.tekst.replace(/\[\[(.+?)\]\]/g, (_, a) => a.split('|')[0]);
+  return { ok, akcent, poprawnie: ok && pisownia.length ? pisownia.join(', ') : null, mowic: pelny };
+}
+
 /**
  * Każdy renderer zwraca { el, gotowe(), sprawdz() → { ok, akcent?, poprawnie?, mowic? }, pierwszyFokus?, aktywnePole?() }.
  * aktywnePole() mają renderery z polami tekstowymi: silnik podpina do niego pasek znaków w dolnej belce.
@@ -373,6 +477,7 @@ export const R = {
     };
   },
   luki(c, gotowy) {
+    if (c.bank && c.bank.length) return lukiZBankiem(c, gotowy);
     const el = h('div', 'jz-luki');
     const dobre = [];
     const tekst = h('p', 'jz-luki-t');
@@ -396,39 +501,6 @@ export const R = {
     akt = pola[0];
     pola.forEach((p, k) => { p.enterKeyHint = k < pola.length - 1 ? 'next' : 'done'; });
     el.append(tekst);
-    if (c.bank && c.bank.length) {
-      const bank = h('div', 'jz-luki-bank');
-      bank.append(h('span', 'jz-podp', 'Słowa do wyboru (stuknij, żeby wstawić):'));
-      const chipy = [];
-      // przygaszone są dokładnie te słowa, które teraz stoją w polach (po skasowaniu albo nadpisaniu wracają)
-      const odswiezBank = () => {
-        const zostalo = pola.map((p) => norm(p.value)).filter(Boolean);
-        for (const b of chipy) {
-          const i = zostalo.indexOf(norm(b.textContent));
-          b.classList.toggle('is-uzyte', i >= 0);
-          if (i >= 0) zostalo.splice(i, 1);
-        }
-      };
-      pola.forEach((p) => p.addEventListener('input', odswiezBank));
-      for (const s of tasuj(c.bank)) {
-        const b = h('button', 'jz-chip', s);
-        b.type = 'button';
-        b.lang = jezyk();
-        chipy.push(b);
-        b.addEventListener('click', () => {
-          if (el.dataset.zablokuj) return;
-          const cel = (akt && !akt.value) ? akt : (pola.find((p) => !p.value) || akt);
-          if (!cel) return;
-          cel.value = s;
-          odswiezBank();
-          const nast = pola.find((p) => !p.value);
-          if (nast) { akt = nast; if (window.matchMedia('(pointer:fine)').matches) nast.focus({ preventScroll: true }); }
-          gotowy();
-        });
-        bank.append(b);
-      }
-      el.append(bank);
-    }
     return {
       el, pierwszyFokus: pola[0], aktywnePole: () => akt,
       gotowe: () => pola.every((p) => p.value.trim()),
