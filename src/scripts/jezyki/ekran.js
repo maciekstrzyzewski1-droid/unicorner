@@ -5,7 +5,8 @@
 //
 // Przewijanie: póki trwa lekcja, wpis strony i wpis lekcji mają scrollRestoration = 'manual', a miejsce
 // strony przywraca odblokujStrone(). Przeglądarka zapamiętałaby pod zablokowanym body pozycję 0
-// i przy „wstecz” albo „dalej” przewinęłaby stronę na górę.
+// i przy „wstecz” albo „dalej” przewinęłaby stronę na górę. Wpis lekcji pamięta też miejsce strony (y)
+// na wypadek przeładowania.
 
 const ADRES = '#lekcja-';
 const STYLE_BLOKADY = ['position', 'top', 'left', 'right', 'width'];
@@ -16,14 +17,19 @@ let zapamietaneY = 0;
 let lekcja = null;
 /** Trwa nasze history.back() z wyjdzZLekcji(): jego popstate nie jest „wstecz” ucznia. */
 let wracamy = false;
+/** Trwa nasze history.forward() po „wstecz” w trakcie lekcji: jego popstate tylko kończy powrót na wpis lekcji. */
+let naprzod = false;
 let nasluch = false;
 
 const naszWpis = () => typeof history.state?.jzLekcja === 'string';
+const wAdresie = () => location.hash.startsWith(ADRES) || naszWpis();
+const stan = (id) => ({ jzLekcja: id, y: zablokowana ? zapamietaneY : window.scrollY });
 const wpisz = (id) => {
   history.scrollRestoration = 'manual';   // wpis strony
-  history.pushState({ jzLekcja: id }, '', ADRES + id);
+  history.pushState(stan(id), '', ADRES + id);
   history.scrollRestoration = 'manual';   // wpis lekcji (nie każda przeglądarka przenosi tryb na nowy wpis)
 };
+const zdejmijZAdresu = () => history.replaceState(null, '', location.pathname + location.search);
 // Po lekcji wpis strony znowu zwykły (przeładowanie, powrót z innej strony). Dopiero w następnym zadaniu,
 // bo przeglądarka przywraca przewinięcie w tym samym zadaniu co popstate.
 const zwyklyWpis = () => setTimeout(() => { if (!lekcja && !naszWpis()) history.scrollRestoration = 'auto'; }, 0);
@@ -45,19 +51,27 @@ export function odblokujStrone() {
 }
 
 function naPopstate() {
+  if (naprzod) {
+    naprzod = false;
+    // „Przerwij” w czasie powrotu: lekcji już nie ma, więc teraz cofamy jej wpis
+    if (!lekcja) { wracamy = true; history.back(); }
+    return;
+  }
   if (wracamy) {
     wracamy = false;
-    // lekcję otwarto, zanim nasze back() się skończyło: wpis dostaje dopiero teraz
+    // lekcję otwarto, zanim nasze back() się skończyło: wpis dostaje dopiero teraz (tuż po kliknięciu ucznia)
     if (lekcja) wpisz(lekcja.id); else zwyklyWpis();
     return;
   }
   if (!lekcja) {
-    wyczyscAdres();                     // „dalej” na wpis zamkniętej lekcji: lekcji nie otwieramy
+    // „dalej” na wpis zamkniętej lekcji: lekcji nie otwieramy, strona zostaje w miejscu
+    if (wAdresie()) { zdejmijZAdresu(); zwyklyWpis(); }
     return;
   }
   lekcja.naWstecz();
-  // lekcja dalej otwarta (pytanie „Przerwać lekcję?”): wpis wraca, więc kolejne „wstecz” działa tak samo
-  if (lekcja && !naszWpis()) wpisz(lekcja.id);
+  // Lekcja dalej otwarta (pytanie „Przerwać lekcję?”): wracamy na jej istniejący wpis. forward(), nie pushState:
+  // wpis dodany bez gestu ucznia Chrome oznacza do pominięcia i kolejne „wstecz” wyszłoby z kursu.
+  if (lekcja && !naszWpis()) { naprzod = true; history.forward(); }
   else if (!lekcja) zwyklyWpis();
 }
 
@@ -70,22 +84,29 @@ export function wejdzDoLekcji(id, naWstecz) {
   const przejmuje = lekcja !== null && naszWpis();
   lekcja = { id, naWstecz };
   if (wracamy) return;                 // wpis po popstate z naszego back()
-  if (przejmuje) history.replaceState({ jzLekcja: id }, '', ADRES + id);
+  if (przejmuje) history.replaceState(stan(id), '', ADRES + id);
   else wpisz(id);
 }
 
 /** Lekcja się zamyka: „wstecz” przestaje do niej trafiać, a jej wpis znika z historii. */
 export function wyjdzZLekcji() {
   lekcja = null;
-  // po „wstecz” ucznia bieżący wpis nie jest już nasz; drugie back() w trakcie pierwszego wyszłoby ze strony
-  if (wracamy || !naszWpis()) return;
+  // po „wstecz” ucznia bieżący wpis nie jest już nasz; w czasie naszego back()/forward() cofnie popstate
+  if (wracamy || naprzod || !naszWpis()) return;
   wracamy = true;
   history.back();
 }
 
-/** Start strony z #lekcja-… w adresie (przeładowanie, link): lekcji nie otwieramy, adres wraca do strony. */
+/**
+ * Start strony z #lekcja-… w adresie (przeładowanie, link): lekcji nie otwieramy, adres wraca do strony,
+ * a po przeładowaniu z otwartą lekcją strona wraca w miejsce sprzed lekcji (y z wpisu).
+ */
 export function wyczyscAdres() {
-  if (!location.hash.startsWith(ADRES) && !naszWpis()) return;
-  history.replaceState(null, '', location.pathname + location.search);
-  zwyklyWpis();
+  if (!wAdresie()) return;
+  const y = history.state?.y;
+  zdejmijZAdresu();
+  if (Number.isFinite(y) && y > 0) window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  // tryb 'auto' dopiero po załadowaniu: inaczej przeglądarka przewinęłaby na pozycję zapisaną pod lekcją (0)
+  if (document.readyState === 'complete') zwyklyWpis();
+  else window.addEventListener('load', zwyklyWpis, { once: true });
 }
