@@ -1,5 +1,5 @@
 import { $, $$, h, tasuj, ruch } from './dom.js';
-import { norm, bezAkc, porownaj, porownajForme, zaimekZwrotny } from './porownanie.js';
+import { norm, bezAkc, porownaj, porownajForme, zaimekZwrotny, wzorPodpowiedzi } from './porownanie.js';
 import { jezyk, mow, mowa, wskazowkaGlosu } from './mowa.js';
 
 const lng = () => jezyk().slice(0, 2);
@@ -68,6 +68,15 @@ function sprawdzOdmiane(pola, c) {
     wynik.info = infoZaimki(zaimkowe, zaimkowe.length < zle.length, c.f);
   }
   return wynik;
+}
+
+// podpowiedź w typach z opcjami: pierwsza zła opcja (w kolejności DOM) szarzeje i przestaje być klikalna; null, gdy nie ma czego wygasić
+function wygasZlaOpcje(el, czyZla) {
+  const b = $$('.jz-opcja', el).find((x) => !x.classList.contains('is-wygaszona') && czyZla(x.dataset.v));
+  if (!b) return null;
+  b.classList.add('is-wygaszona');
+  b.disabled = true;
+  return b;
 }
 
 export const ETYKIETA = { wybor: 'Wybierz', wiele: 'Zaznacz wszystkie', wpisz: 'Wpisz', uloz: 'Ułóż zdanie', pary: 'Połącz w pary', kat: 'Posortuj', odm: 'Odmień', luki: 'Uzupełnij tekst', sluchaj: 'Posłuchaj', pisz: 'Twoja wypowiedź', fiszka: 'Fiszka' };
@@ -170,8 +179,10 @@ function lukiZBankiem(c, gotowy) {
   const ustawSlowo = (nr, chip, slowo = chip ? chip.textContent : '') => {
     wstawione[nr] = chip;
     luki[nr].textContent = slowo;
+    const wzor = luki[nr].dataset.wzor;
     luki[nr].classList.toggle('is-pusta', !slowo);
-    luki[nr].setAttribute('aria-label', slowo ? `Luka ${nr + 1}: ${slowo}` : `Luka ${nr + 1}, pusta`);
+    luki[nr].classList.toggle('is-wzor', !slowo && Boolean(wzor));   // wzór to tylko ::before z data-wzor, nie tekst luki
+    luki[nr].setAttribute('aria-label', slowo ? `Luka ${nr + 1}: ${slowo}` : `Luka ${nr + 1}, pusta${wzor ? `, podpowiedź: ${wzor}` : ''}`);
     if (chip) { chip.classList.add('is-uzyte'); chip.disabled = true; }
   };
   const wyczysc = (nr) => {
@@ -218,6 +229,13 @@ function lukiZBankiem(c, gotowy) {
       const t = pelnyTekst(c);
       return { poprawnie: t, mowic: t };
     },
+    podpowiedz() {
+      luki.forEach((b, nr) => {
+        b.dataset.wzor = wzorPodpowiedzi(dobre[nr][0]);
+        if (!wstawione[nr]) ustawSlowo(nr, null);   // odświeża klasę i etykietę pustej luki
+      });
+      return true;
+    },
   };
 }
 
@@ -239,7 +257,7 @@ function ocenLuki(c, elementy, dobre, wartosc) {
 }
 
 /**
- * Każdy renderer zwraca { el, gotowe(), sprawdz() → Wynik, ujawnij?() → Wynik, pierwszyFokus?, aktywnePole?(), klawisz?(n) }.
+ * Każdy renderer zwraca { el, gotowe(), sprawdz() → Wynik, ujawnij?() → Wynik, podpowiedz?() → boolean, pierwszyFokus?, aktywnePole?(), klawisz?(n) }.
  * Wynik = { ok, akcent?, neutral?, poprawnie?, mowic?, info? (HTML tylko z danych kursu), naglowek?, lista? (zwykły tekst) }.
  * aktywnePole() mają renderery z polami tekstowymi: silnik podpina do niego pasek znaków w dolnej belce.
  * ujawnij() („Nie wiem”) blokuje ćwiczenie i pokazuje dobrą odpowiedź w widoku (klasa is-pokazane); nie ma go „pisz”
@@ -282,6 +300,7 @@ export const R = {
         for (const b of $$('.jz-opcja', el)) if (b.dataset.v === dobra) b.classList.add('is-pokazane');
         return { poprawnie: dobra, mowic: dobra };
       },
+      podpowiedz: () => Boolean(wygasZlaOpcje(el, (v) => v !== dobra)),
     };
   },
   sluchaj(c, gotowy, natychmiast) {
@@ -340,6 +359,13 @@ export const R = {
         const t = [...dobre].join(' ');
         return { poprawnie: t, mowic: t };
       },
+      podpowiedz() {
+        const b = wygasZlaOpcje(el, (v) => !dobre.has(v));
+        if (!b) return false;
+        // zła opcja, którą uczeń już zaznaczył, przestaje być zaznaczona
+        if (wyb.delete(b.dataset.v)) { b.classList.remove('is-sel'); b.setAttribute('aria-pressed', 'false'); gotowy(); }
+        return true;
+      },
     };
   },
   wpisz(c, gotowy) {
@@ -363,6 +389,13 @@ export const R = {
         i.classList.add('is-pokazane');
         return { poprawnie: c.a[0], mowic: c.a[0] };
       },
+      podpowiedz() {
+        const wzor = h('p', 'jz-wzor');
+        wzor.lang = jezyk();
+        wzor.textContent = wzorPodpowiedzi(c.a[0]);
+        el.append(wzor);
+        return true;
+      },
     };
   },
   uloz(c, gotowy) {
@@ -377,7 +410,7 @@ export const R = {
       b.type = 'button';
       b.lang = jezyk();
       b.addEventListener('click', () => {
-        if (el.dataset.zablokuj) return;
+        if (el.dataset.zablokuj || b.dataset.staly) return;
         (b.parentElement === bank ? linia : bank).append(b);
         if (b.parentElement === linia && ruch()) b.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
         gotowy();
@@ -410,6 +443,17 @@ export const R = {
         bank.append(...kafle.filter((k) => !uzyte.has(k)));
         linia.classList.add('is-pokazane');
         return { poprawnie: c.a, mowic: c.a };
+      },
+      podpowiedz() {
+        // pierwszy kafelek zdania (najpierw z banku, potem z linii) stoi na początku linii i nie da się go ruszyć
+        const wg = (rodzic) => $$('.jz-kafel', rodzic).find((k) => k.textContent === cel[0]);
+        const k = wg(bank) || wg(linia);
+        if (!k) return false;
+        k.classList.add('is-podpowiedz');
+        k.dataset.staly = '1';
+        linia.prepend(k);
+        gotowy();
+        return true;
       },
     };
   },
@@ -570,6 +614,16 @@ export const R = {
         });
         return { poprawnie: null, mowic: c.f.join(', ') };
       },
+      podpowiedz() {
+        let jest = false;
+        pola.forEach((p, i) => {
+          if (p.value.trim()) return;
+          p.placeholder = wzorPodpowiedzi(c.f[i]);
+          p.classList.add('has-wzor');
+          jest = true;
+        });
+        return jest;
+      },
     };
   },
   luki(c, gotowy) {
@@ -614,6 +668,18 @@ export const R = {
         });
         const t = pelnyTekst(c);
         return { poprawnie: t, mowic: t };
+      },
+      podpowiedz() {
+        let jest = false;
+        pola.forEach((p, i) => {
+          if (p.value.trim()) return;
+          const wzor = wzorPodpowiedzi(dobre[i][0]);
+          p.placeholder = wzor;
+          p.classList.add('has-wzor');
+          p.size = Math.max(p.size, wzor.length + 1);
+          jest = true;
+        });
+        return jest;
       },
     };
   },

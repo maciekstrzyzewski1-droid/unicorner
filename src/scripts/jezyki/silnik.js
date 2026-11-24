@@ -293,7 +293,7 @@ function otworz(w) {
   // .jz-lekcja zawsze kryje cały ekran (tło i kratka); do widocznej części ekranu dopasowuje się tylko ramka
   box.innerHTML = `<div class="jz-l-ramka"><div class="jz-l-top"><button type="button" class="jz-x" aria-label="Zamknij lekcję">✕</button><div class="jz-l-pasek" aria-hidden="true"><i></i></div><span class="jz-combo" aria-live="polite"></span><button type="button" class="jz-dzw" aria-label="Dźwięki lekcji"></button></div>
     <div class="jz-l-haslo" hidden></div><div class="jz-l-body"></div>
-    <div class="jz-l-dol"><div class="jz-fb" aria-live="polite"></div><div class="jz-l-znaki" hidden></div><div class="jz-l-akcje"><button type="button" class="jz-btn jz-btn-ghost jz-nie-wiem" hidden>Nie wiem</button><button type="button" class="jz-btn jz-btn-glow jz-spr" disabled>Sprawdź</button></div></div></div>`;
+    <div class="jz-l-dol"><div class="jz-fb" aria-live="polite"></div><div class="jz-l-znaki" hidden></div><div class="jz-l-akcje"><button type="button" class="jz-btn jz-btn-ghost jz-nie-wiem" hidden>Nie wiem</button><button type="button" class="jz-btn jz-btn-ghost jz-podpowiedz" aria-label="Podpowiedź" hidden>💡</button><button type="button" class="jz-btn jz-btn-glow jz-spr" disabled>Sprawdź</button></div></div></div>`;
   document.body.append(box);
   // tło za oknem: bez Tab, kliknięć i Entera (aria-modal sam tego nie robi)
   const uspione = [...document.body.children].filter((e) => e !== box && !e.inert);
@@ -301,7 +301,7 @@ function otworz(w) {
   box.focus({ preventScroll: true });
   const body = $('.jz-l-body', box), fb = $('.jz-fb', box), spr = $('.jz-spr', box), dol = $('.jz-l-dol', box);
   const haslo = $('.jz-l-haslo', box), ramka = $('.jz-l-ramka', box), znaki = $('.jz-l-znaki', box);
-  const nieWiemBtn = $('.jz-nie-wiem', box);
+  const nieWiemBtn = $('.jz-nie-wiem', box), podpBtn = $('.jz-podpowiedz', box);
   const dzw = $('.jz-dzw', box);
   const pokazDzw = () => { const wl = dzwiekWl(); dzw.textContent = wl ? '🔊' : '🔇'; dzw.setAttribute('aria-pressed', String(wl)); };
   pokazDzw();
@@ -330,7 +330,7 @@ function otworz(w) {
   const unik = new Set(klucze.filter((k) => CW.get(k).t !== 'pisz'));
   const pierwszaDobra = new Set();
   const zle = new Set();
-  let poz = 0, combo = 0, xpL = 0, faza = 'cw', biez = null, renderer = null;
+  let poz = 0, combo = 0, xpL = 0, faza = 'cw', biez = null, renderer = null, zPodp = false;
   const boss = w.typ === 'boss';
   const retoWynik = boss ? w.l.retos.map(() => ({ ok: true, koniec: false })) : [];
 
@@ -400,6 +400,10 @@ function otworz(w) {
     // „Nie wiem” działa od razu, także przy pustych polach; „Twoja wypowiedź” go nie ma (brak ujawnij),
     // fiszka też nie (jej „Jeszcze nie” już liczy się jak błąd)
     nieWiemBtn.hidden = !renderer.ujawnij;
+    // jedna podpowiedź na ćwiczenie; nie ma jej w escape roomie ani w typach bez `podpowiedz`
+    zPodp = false;
+    podpBtn.hidden = !renderer.podpowiedz || boss;
+    podpBtn.disabled = false;
     if (ruch()) karta.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
     if (renderer.pierwszyFokus && window.matchMedia('(pointer:fine)').matches) renderer.pierwszyFokus.focus({ preventScroll: true });
     else { q.tabIndex = -1; q.focus({ preventScroll: true }); }   // nie na wyłączonym „Sprawdź” i nie pod oknem
@@ -450,6 +454,7 @@ function otworz(w) {
       }
     }
     nieWiemBtn.hidden = true;
+    podpBtn.hidden = true;
     spr.hidden = false;
     spr.disabled = false;
     ustawPrzycisk(poz + 1 >= kolejka.length ? 'Zakończ' : 'Dalej', 'dalej');
@@ -462,10 +467,10 @@ function otworz(w) {
     const c = CW.get(biez.k);
     schowajWpisywanie();
     const r = renderer.sprawdz();
-    zastosuj(ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : 'zle', proba: biez.proba, combo, typ: w.typ }), c);
-    if (!r.neutral) dzwiek(r.ok ? 'ok' : (r.fiszka ? 'pyk' : 'zle'));
+    zastosuj(ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : 'zle', zPodpowiedzia: zPodp, proba: biez.proba, combo, typ: w.typ }), c);
+    if (!r.neutral) dzwiek(r.ok ? 'ok' : (r.fiszka ? 'pyk' : 'zle'));   // dobra z podpowiedzią: zwykły dźwięk „dobrze”
 
-    const naglowek = r.naglowek || (r.neutral ? '📝 Porównaj ze wzorem' : (r.ok ? (r.akcent ? (KURS.uwagaPisownia || '✓ Dobrze — uwaga na akcent') : (() => { const p = KURS.pochwaly || ['¡Muy bien!', '¡Perfecto!', '¡Genial!', 'Dobrze!']; return `✓ ${p[Math.floor(Math.random() * p.length)]}`; })()) : '✗ Nie tym razem'));
+    const naglowek = r.naglowek || (r.neutral ? '📝 Porównaj ze wzorem' : (r.ok ? (r.akcent ? (KURS.uwagaPisownia || '✓ Dobrze — uwaga na akcent') : zPodp ? '✓ Dobrze, z podpowiedzią' : (() => { const p = KURS.pochwaly || ['¡Muy bien!', '¡Perfecto!', '¡Genial!', 'Dobrze!']; return `✓ ${p[Math.floor(Math.random() * p.length)]}`; })()) : '✗ Nie tym razem'));
     dol.className = `jz-l-dol ${r.neutral ? 'is-neutral' : (r.ok ? 'is-ok' : 'is-bad')}`;
     fb.innerHTML = `<b class="jz-fb-h">${naglowek}</b>`;
     if (r.poprawnie && (r.akcent || !r.ok)) {
@@ -589,6 +594,14 @@ function otworz(w) {
     else sprawdz();
   });
   nieWiemBtn.addEventListener('click', nieWiem);
+  podpBtn.addEventListener('click', () => {
+    if (faza !== 'cw' || zPodp || !renderer?.podpowiedz) return;
+    if (renderer.podpowiedz()) zPodp = true;
+    podpBtn.disabled = true;   // jedna na ćwiczenie, także gdy nie było czego pokazać
+    // fokus nie zostaje na wyłączonym przycisku: wraca do pola albo do pytania
+    const pole = renderer.aktywnePole?.();
+    (pole && !pole.readOnly ? pole : $('.jz-q', body)).focus({ preventScroll: true });
+  });
 
   function klaw(e) {
     if ($('.jz-modal-tlo')) return;
