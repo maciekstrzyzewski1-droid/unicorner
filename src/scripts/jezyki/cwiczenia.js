@@ -114,7 +114,8 @@ function lukaPrzycisk(alt, nr) {
   const b = h('button', 'jz-luka');
   b.type = 'button';
   b.lang = jezyk();
-  b.setAttribute('aria-label', `Luka ${nr}`);
+  b.setAttribute('aria-label', `Luka ${nr}, pusta`);
+  b.setAttribute('aria-pressed', 'false');
   b.style.setProperty('--luka-n', String(Math.max(3, alt[0].length)));
   return b;
 }
@@ -156,13 +157,17 @@ function lukiZBankiem(c, gotowy) {
   const pierwszaPusta = () => wstawione.findIndex((w) => !w);
   const zaznacz = (nr) => {
     wybrana = nr;
-    luki.forEach((b, k) => b.classList.toggle('is-wybrana', k === nr));
+    luki.forEach((b, k) => {
+      b.classList.toggle('is-wybrana', k === nr);
+      b.setAttribute('aria-pressed', String(k === nr));
+    });
   };
   // jedno miejsce, w którym luka dostaje słowo (ujawnij/podpowiedź z kolejnych zadań wołają to samo)
   const ustawSlowo = (nr, chip) => {
     wstawione[nr] = chip;
     luki[nr].textContent = chip ? chip.textContent : '';
     luki[nr].classList.toggle('is-pusta', !chip);
+    luki[nr].setAttribute('aria-label', chip ? `Luka ${nr + 1}: ${chip.textContent}` : `Luka ${nr + 1}, pusta`);
     if (chip) { chip.classList.add('is-uzyte'); chip.disabled = true; }
   };
   const wyczysc = (nr) => {
@@ -192,24 +197,27 @@ function lukiZBankiem(c, gotowy) {
     sprawdz() {
       el.dataset.zablokuj = '1';
       chipy.forEach((b) => { b.disabled = true; });
-      return wynikLuk(c, luki, dobre);
+      luki.forEach((b) => { b.classList.remove('is-wybrana'); b.setAttribute('aria-pressed', 'false'); });
+      return ocenLuki(c, luki, dobre, (b) => b.textContent);
     },
   };
 }
 
-function wynikLuk(c, luki, dobre) {
+// wspólna ocena luk (z bankiem i bez): klasy is-ok/is-bad, poprawna odpowiedź przy błędzie, wynik ćwiczenia
+function ocenLuki(c, elementy, dobre, wartosc) {
   let ok = true, akcent = false;
   const pisownia = [];
-  luki.forEach((b, i) => {
-    const w = porownaj(b.textContent, dobre[i]);
-    b.classList.remove('is-wybrana');
-    b.classList.add(w ? 'is-ok' : 'is-bad');
+  elementy.forEach((e, i) => {
+    const wpis = wartosc(e);
+    const w = porownaj(wpis, dobre[i]);
+    e.classList.add(w ? 'is-ok' : 'is-bad');
     if (!w) ok = false;
-    const wzor = w === 'akcent' ? (dobre[i].find((d) => bezAkc(d) === bezAkc(b.textContent)) || dobre[i][0]) : dobre[i][0];
+    // przy samym akcencie pokazujemy właściwą pisownię tego słowa, przy błędzie — dobrą odpowiedź
+    const wzor = w === 'akcent' ? (dobre[i].find((d) => bezAkc(d) === bezAkc(wpis)) || dobre[i][0]) : dobre[i][0];
     if (w === 'akcent') { akcent = true; pisownia.push(wzor); }
-    if (w !== 'ok') { const pop = h('span', 'jz-luka-pop'); pop.lang = jezyk(); pop.textContent = wzor; b.after(pop); }
+    if (w !== 'ok') { const pop = h('span', 'jz-luka-pop'); pop.lang = jezyk(); pop.textContent = wzor; e.after(pop); }
   });
-  const pelny = c.tekst.replace(/\[\[(.+?)\]\]/g, (_, a) => a.split('|')[0]);
+  const pelny = c.tekst.replace(/\[\[(.+?)\]\]/g, (_, x) => x.split('|')[0]);
   return { ok, akcent, poprawnie: ok && pisownia.length ? pisownia.join(', ') : null, mowic: pelny };
 }
 
@@ -506,20 +514,8 @@ export const R = {
       gotowe: () => pola.every((p) => p.value.trim()),
       sprawdz() {
         el.dataset.zablokuj = '1';
-        let ok = true, akcent = false;
-        const pisownia = [];
-        pola.forEach((p, i) => {
-          p.readOnly = true;
-          const w = porownaj(p.value, dobre[i]);
-          p.classList.add(w ? 'is-ok' : 'is-bad');
-          if (!w) ok = false;
-          // przy samym akcencie pokazujemy właściwą pisownię tego słowa, przy błędzie — dobrą odpowiedź
-          const wzor = w === 'akcent' ? (dobre[i].find((d) => bezAkc(d) === bezAkc(p.value)) || dobre[i][0]) : dobre[i][0];
-          if (w === 'akcent') { akcent = true; pisownia.push(wzor); }
-          if (w !== 'ok') { const pop = h('span', 'jz-luka-pop'); pop.lang = jezyk(); pop.textContent = wzor; p.after(pop); }
-        });
-        const pelny = c.tekst.replace(/\[\[(.+?)\]\]/g, (_, a) => a.split('|')[0]);
-        return { ok, akcent, poprawnie: ok && pisownia.length ? pisownia.join(', ') : null, mowic: pelny };
+        pola.forEach((p) => { p.readOnly = true; });
+        return ocenLuki(c, pola, dobre, (p) => p.value);
       },
     };
   },
