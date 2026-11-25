@@ -375,9 +375,16 @@ button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08)
   /* skala poza ćwiczeniami (5.8 N6): karty „Nowe”, luki, podpowiedzi, sortowanie, wszystkie pola >=16 px */
   .jz-nowe h2{font-size:clamp(1.5rem,6.4vw,1.75rem);}
   .jz-nowe-t{font-size:18px;line-height:1.6;}
-  .jz-nowe .jz-tab{font-size:16px;display:block;overflow-x:auto;}   /* szerokie tabele (4 kolumny) przewijają się w sobie, nie rozpychają okna */
+  .jz-nowe .jz-tab{font-size:16px;}
   .jz-nowe .jz-tab th,.jz-nowe .jz-tab td{padding:8px;}
   .jz-nowe .jz-tab th{font-size:16px;}
+  /* szerokie tabele (4 kolumny i więcej): przewijają się w sobie, kolumna osób zostaje, prawa krawędź ma wyblaknięcie jako wskazówkę */
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)){display:block;overflow-x:auto;overscroll-behavior-x:contain;padding-right:28px;font-size:15px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);}
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)) th,.jz-nowe .jz-tab:has(tr > :nth-child(4)) td{padding:8px 6px;white-space:nowrap;font-size:15px;}
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)) :is(th,td):first-child{position:sticky;left:0;z-index:1;width:5.5rem;min-width:5.5rem;white-space:normal;font-size:14px;background:var(--jz-s1);box-shadow:1px 0 0 var(--jz-line);}
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)) th:first-child{background:#1a1433;}
+  .jz-mow-mini::after{inset:-8px;}
   .jz-luki-t{font-size:20px;line-height:2.4;}
   .jz-luki-t:has(button.jz-luka){line-height:2.8;}
   .jz-podp{font-size:15px;}
