@@ -23,7 +23,7 @@ export const V = {
   vivir: { pl: 'mieszkać, żyć', reg: 'ir', f: ['vivo', 'vives', 'vive', 'vivimos', 'vivís', 'viven'] },
   escribir: { pl: 'pisać', reg: 'ir', f: ['escribo', 'escribes', 'escribe', 'escribimos', 'escribís', 'escriben'] },
   recibir: { pl: 'przyjmować, dostawać', reg: 'ir', f: ['recibo', 'recibes', 'recibe', 'recibimos', 'recibís', 'reciben'] },
-  hacer: { pl: 'robić', f: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'], uw: 'Nieregularna jest tylko forma „yo”: hago. Reszta jak w czasownikach na -er.' },
+  hacer: { pl: 'robić', f: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'], uw: 'Nieregularna jest tylko forma „yo”: hago. Reszta jak w czasownikach zakończonych na -er.' },
   tener: { pl: 'mieć', f: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], uw: 'TENER: e → ie (tienes, tiene, tienen), ale nosotros i vosotros zostają z „e”. „Yo” ma własną formę: tengo.' },
   querer: { pl: 'chcieć', f: ['quiero', 'quieres', 'quiere', 'queremos', 'queréis', 'quieren'], uw: 'QUERER: e → ie we wszystkich osobach poza nosotros i vosotros (queremos, queréis).' },
   ir: { pl: 'iść, jechać', f: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], uw: 'IR jest całkiem nieregularny: voy, vas, va, vamos, vais, van.' },
@@ -35,10 +35,10 @@ const zwrotny = (v) => nazwa(v).endsWith('se');
 /** Krótki dryl: osoba + bezokolicznik → forma. */
 function dryl(v, idx) {
   return idx.map((i) => P(`<b>${OSOBY[i]}</b> … <i>(${nazwa(v)})</i>${zwrotny(v) ? ' — z zaimkiem' : ''}`, V[v].f[i],
-    `${OSOBY[i]} → ${es(V[v].f[i])}. ${V[v].uw || `Regularny czasownik na -${V[v].reg}: końcówki jak w tabelce.`}`, { pod: 'forma czasownika', forma: { os: i } }));
+    `${OSOBY[i]} → ${es(V[v].f[i])}. ${V[v].uw || `Regularny czasownik z końcówką -${V[v].reg}: końcówki jak w tabelce.`}`, { pod: 'forma czasownika', forma: { os: i } }));
 }
 /** Pełna odmiana w 6 polach. */
-const ODM = (v, x) => ({ t: 'odm', v: nazwa(v), pl: V[v].pl, f: V[v].f, q: `Odmień czasownik ${es(nazwa(v))} (${V[v].pl})`, ...(zwrotny(v) ? { qp: 'Z zaimkiem: me, te, se, nos, os, se' } : {}), x: x || V[v].uw || `Regularny na -${V[v].reg}: odcinasz -${V[v].reg} i dokładasz końcówki.` });
+const ODM = (v, x) => ({ t: 'odm', v: nazwa(v), pl: V[v].pl, f: V[v].f, q: `Odmień czasownik ${es(nazwa(v))} (${V[v].pl})`, ...(zwrotny(v) ? { qp: 'Z zaimkiem: me, te, se, nos, os, se' } : {}), x: x || V[v].uw || `Regularny czasownik z końcówką -${V[v].reg}: odcinasz -${V[v].reg} i dokładasz końcówki.` });
 /** Tabelka odmiany do kart „Nowe”. */
 const tabOdm = (v) => tab(OSOBY.map((o, i) => [o, es(V[v].f[i])]), [`${nazwa(v)} — ${V[v].pl}`, '']);
 
@@ -120,6 +120,7 @@ const MESES = [['enero', 'styczeń'], ['febrero', 'luty'], ['marzo', 'marzec'], 
 const DIRECCION = [['la calle', 'ulica'], ['la avenida', 'aleja'], ['la urbanización', 'osiedle'], ['la plaza', 'plac'], ['el paseo', 'deptak, promenada'], ['el código postal', 'kod pocztowy'], ['la dirección', 'adres'], ['el correo electrónico', 'e-mail'], ['la arroba', 'znak @ (małpa)'], ['el punto', 'kropka']];
 const EMPRESA = [['la empresa', 'firma'], ['el departamento', 'dział (w firmie)'], ['el puesto', 'stanowisko'], ['el departamento comercial', 'dział handlowy'], ['el departamento financiero', 'dział finansowy'], ['el departamento de personal', 'dział kadr'], ['la tarjeta de visita', 'wizytówka'], ['el cumpleaños', 'urodziny'], ['el santo', 'imieniny'], ['la edad', 'wiek']];
 const PAISES = [['Polonia', 'Varsovia'], ['Alemania', 'Berlín'], ['Francia', 'París'], ['Italia', 'Roma'], ['Reino Unido', 'Londres', 'del Reino Unido'], ['Japón', 'Tokio'], ['China', 'Pekín'], ['Cuba', 'La Habana'], ['Colombia', 'Bogotá'], ['España', 'Madrid']];
+const PAISES_PL = { Polonia: ['Polska', 'Warszawa'], Alemania: ['Niemcy', 'Berlin'], Francia: ['Francja', 'Paryż'], Italia: ['Włochy', 'Rzym'], 'Reino Unido': ['Wielka Brytania', 'Londyn'], Japón: ['Japonia', 'Tokio'], China: ['Chiny', 'Pekin'], Cuba: ['Kuba', 'Hawana'], Colombia: ['Kolumbia', 'Bogota'], España: ['Hiszpania', 'Madryt'] };
 const PROF = [['el médico / la médica', 'lekarz / lekarka'], ['el profesor / la profesora', 'nauczyciel / nauczycielka'], ['el / la periodista', 'dziennikarz / dziennikarka'], ['el / la recepcionista', 'recepcjonista / recepcjonistka'], ['el camarero / la camarera', 'kelner / kelnerka'], ['el mecánico / la mecánica', 'mechanik'], ['el abogado / la abogada', 'adwokat, prawnik'], ['el / la contable', 'księgowy / księgowa'], ['el dependiente / la dependienta', 'sprzedawca / sprzedawczyni'], ['el peluquero / la peluquera', 'fryzjer / fryzjerka'], ['el fotógrafo / la fotógrafa', 'fotograf'], ['el ingeniero / la ingeniera', 'inżynier'], ['el / la economista', 'ekonomista / ekonomistka']];
 const FAMILIA = [['el padre', 'ojciec'], ['la madre', 'matka'], ['los padres', 'rodzice'], ['el hijo', 'syn'], ['la hija', 'córka'], ['los hijos', 'dzieci'], ['el hermano', 'brat'], ['la hermana', 'siostra'], ['los hermanos', 'rodzeństwo / bracia'], ['el abuelo', 'dziadek'], ['la abuela', 'babcia'], ['los abuelos', 'dziadkowie'], ['el tío', 'wujek'], ['la tía', 'ciocia'], ['el primo', 'kuzyn'], ['la prima', 'kuzynka']];
 const FISICO = [['alto', 'wysoki'], ['bajo', 'niski'], ['joven', 'młody'], ['mayor', 'starszy, w podeszłym wieku'], ['delgado', 'szczupły'], ['gordo', 'gruby'], ['rubio', 'blondyn (jasne włosy)'], ['moreno', 'brunet (ciemne włosy)'], ['guapo', 'przystojny, ładny'], ['feo', 'brzydki'], ['las gafas', 'okulary'], ['la barba', 'broda'], ['el bigote', 'wąsy']];
@@ -241,7 +242,7 @@ export const KURS = {
               id: 'u2l2', tytul: 'Dni, miesiące, daty', ile: 10,
               nowe: [
                 { h: 'Dni tygodnia', html: tab(DIAS.map(([s, p]) => [es(s), p])) + 'Dni i miesiące piszemy <b>małą literą</b>. ' + `${es('¿Qué día es hoy?')} — ${es('Hoy es lunes, 23 de marzo.')}` },
-                { h: 'Miesiące i liczby 20–32', html: tab([[es('enero'), es('febrero'), es('marzo'), es('abril')], [es('mayo'), es('junio'), es('julio'), es('agosto')], [es('septiembre'), es('octubre'), es('noviembre'), es('diciembre')]]) + `20 ${es('veinte')} · 21 ${es('veintiuno')} · 22 ${es('veintidós')} · 23 ${es('veintitrés')} · 24 ${es('veinticuatro')} · 25 ${es('veinticinco')} · 26 ${es('veintiséis')} · 27 ${es('veintisiete')} · 28 ${es('veintiocho')} · 29 ${es('veintinueve')}<br>21–29 piszemy razem: veinti + jedność.<br>30 ${es('treinta')} · 31 ${es('treinta y uno')} · 32 ${es('treinta y dos')}. Od 31 piszemy osobno, z „y”.<br>${es('¿Cuándo es tu cumpleaños?')} — ${es('Mi cumpleaños es el 6 de febrero.')} (el santo = imieniny)` },
+                { h: 'Miesiące i liczby 20–32', html: tab([[`${es('enero')}<br><small>styczeń</small>`, `${es('febrero')}<br><small>luty</small>`, `${es('marzo')}<br><small>marzec</small>`, `${es('abril')}<br><small>kwiecień</small>`], [`${es('mayo')}<br><small>maj</small>`, `${es('junio')}<br><small>czerwiec</small>`, `${es('julio')}<br><small>lipiec</small>`, `${es('agosto')}<br><small>sierpień</small>`], [`${es('septiembre')}<br><small>wrzesień</small>`, `${es('octubre')}<br><small>październik</small>`, `${es('noviembre')}<br><small>listopad</small>`, `${es('diciembre')}<br><small>grudzień</small>`]]) + `20 ${es('veinte')} · 21 ${es('veintiuno')} · 22 ${es('veintidós')} · 23 ${es('veintitrés')} · 24 ${es('veinticuatro')} · 25 ${es('veinticinco')} · 26 ${es('veintiséis')} · 27 ${es('veintisiete')} · 28 ${es('veintiocho')} · 29 ${es('veintinueve')}<br>21–29 piszemy razem: veinti + jedność.<br>30 ${es('treinta')} · 31 ${es('treinta y uno')} · 32 ${es('treinta y dos')}. Od 31 piszemy osobno, z „y”.<br>${es('¿Cuándo es tu cumpleaños?')} — ${es('Mi cumpleaños es el 6 de febrero.')} (el santo = imieniny)` },
               ],
               pula: [
                 ...paryZ(DIAS, 4, 'Połącz dzień z tłumaczeniem'),
@@ -281,7 +282,7 @@ export const KURS = {
             {
               id: 'u3l1', tytul: 'Kraje i stolice', ile: 9,
               nowe: [
-                { h: 'La capital de…', html: tab(PAISES.map(([p, c]) => [es(p), es(c)]), ['país', 'capital']) + `${es('¿Cuál es la capital de Polonia?')} — ${es('La capital de Polonia es Varsovia.')}` },
+                { h: 'La capital de…', html: tab(PAISES.map(([p, c]) => [`${es(p)}<br><small>${PAISES_PL[p][0]}</small>`, `${es(c)}<br><small>${PAISES_PL[p][1]}</small>`]), ['país (kraj)', 'capital (stolica)']) + `${es('¿Cuál es la capital de Polonia?')} — ${es('La capital de Polonia es Varsovia.')}` },
               ],
               pula: [
                 ...PAISES.slice(1, 9).map(([p, c, de = `de ${p}`], i) => W(`¿Cuál es la capital ${de}?`, [c, ...[1, 2, 3].map((k) => PAISES[(i + 1 + k * 3) % PAISES.length][1]).filter((z) => z !== c)], `${es(`La capital ${de} es ${c}.`)}`)),
@@ -292,7 +293,7 @@ export const KURS = {
             {
               id: 'u3l2', tytul: 'Narodowości', ile: 10,
               nowe: [
-                { h: 'Rodzaj męski i żeński', html: tab([[es('polaco → polaca'), es('italiano → italiana')], [es('alemán → alemana'), es('inglés → inglesa')], [es('francés → francesa'), es('japonés → japonesa')], [es('canadiense'), es('estadounidense')]]) + '<b>Trzy wzory:</b> -o → -a; spółgłoska → dodaj -a (akcent znika: alemán → alemana); -e → bez zmiany (canadiense dla obu rodzajów).' },
+                { h: 'Rodzaj męski i żeński', html: tab([[`${es('polaco → polaca')}<br><small>polski</small>`, `${es('italiano → italiana')}<br><small>włoski</small>`], [`${es('alemán → alemana')}<br><small>niemiecki</small>`, `${es('inglés → inglesa')}<br><small>angielski</small>`], [`${es('francés → francesa')}<br><small>francuski</small>`, `${es('japonés → japonesa')}<br><small>japoński</small>`], [`${es('canadiense')}<br><small>kanadyjski</small>`, `${es('estadounidense')}<br><small>amerykański (z USA)</small>`]]) + '<b>Trzy wzory:</b> -o → -a; spółgłoska → dodaj -a (akcent znika: alemán → alemana); -e → bez zmiany (canadiense dla obu rodzajów).' },
               ],
               pula: [
                 P('Rodzaj żeński: alemán → …', 'alemana', `${es('alemana')} — dodajesz -a, a akcent znika.`),
@@ -300,7 +301,7 @@ export const KURS = {
                 P('Rodzaj żeński: polaco → …', 'polaca', `${es('polaca')} (-o → -a).`),
                 P('Rodzaj żeński: japonés → …', 'japonesa', `japonés → ${es('japonesa')}: dodajemy -a, a akcent znika.`),
                 P('Rodzaj żeński: canadiense → …', 'canadiense', `${es('canadiense')} — końcówka -e, forma ta sama dla obu rodzajów.`),
-                KAT('Jak tworzy się rodzaj żeński?', ['-o → -a', 'dodaj -a', 'bez zmian'], [['italiano', 0], ['mexicano', 0], ['brasileño', 0], ['inglés', 1], ['alemán', 1], ['francés', 1], ['canadiense', 2], ['estadounidense', 2]], 'Słowa na -o zmieniają -o na -a, słowa na spółgłoskę dostają -a, słowa na -e się nie zmieniają.'),
+                KAT('Jak tworzy się rodzaj żeński?', ['-o → -a', 'dodaj -a', 'bez zmian'], [['italiano', 0], ['mexicano', 0], ['brasileño', 0], ['inglés', 1], ['alemán', 1], ['francés', 1], ['canadiense', 2], ['estadounidense', 2]], 'Słowa zakończone na -o zamieniają -o w -a, zakończone na spółgłoskę dostają -a, a zakończone na -e się nie zmieniają.'),
                 W('Eva jest z Niemiec. Eva es…', ['alemana', 'alemán', 'Alemania', 'alemanes'], 'Kobieta → <b>alemana</b>. Alemania to nazwa kraju.'),
                 W('Pedro jest z Kolumbii. Pedro es…', ['colombiano', 'colombiana', 'Colombia', 'colombianos'], 'Mężczyzna → końcówka -o: <b>colombiano</b>. Colombia to nazwa kraju.'),
               ],
@@ -364,7 +365,7 @@ export const KURS = {
             {
               id: 'u4l3', tytul: 'Liczba mnoga', ile: 10,
               nowe: [
-                { h: 'Jak tworzyć liczbę mnogą', html: tab([['samogłoska → +s', es('la médica → las médicas')], ['spółgłoska → +es', es('el profesor → los profesores')], ['akcentowane -í → +es', es('iraní → iraníes')], ['-z → -ces', es('eficaz → eficaces')]]) + `Przymiotnik narodowości stoi po rzeczowniku: ${es('los profesores españoles')}, ${es('las recepcionistas alemanas')}, ${es('los camareros italianos')}, ${es('los periodistas canadienses')}.` },
+                { h: 'Jak tworzyć liczbę mnogą', html: tab([['samogłoska → +s', `${es('la médica → las médicas')}<br><small>lekarka</small>`], ['spółgłoska → +es', `${es('el profesor → los profesores')}<br><small>nauczyciel</small>`], ['akcentowane -í → +es', `${es('iraní → iraníes')}<br><small>irański</small>`], ['-z → -ces', `${es('eficaz → eficaces')}<br><small>skuteczny</small>`]]) + `Przymiotnik narodowości stoi po rzeczowniku: ${es('los profesores españoles')}, ${es('las recepcionistas alemanas')}, ${es('los camareros italianos')}, ${es('los periodistas canadienses')}.` },
               ],
               pula: [
                 P('Liczba mnoga: el profesor → los …', ['profesores', 'los profesores'], `Spółgłoska → +es: ${es('profesores')}.`),
@@ -516,14 +517,14 @@ export const KURS = {
                 P('Przeciwieństwo: delgado ≠ …', 'gordo', `${es('delgado ≠ gordo')}.`),
                 W('Eva mierzy 1,55 m. Eva es…', ['baja', 'bajo', 'alta', 'mayor'], 'Niska kobieta → <b>baja</b>.'),
                 W('„morena” (o włosach) to po polsku:', ['brunetka (ciemne włosy)', 'blondynka', 'ruda', 'siwa'], 'moreno / morena to ciemne włosy (brunet / brunetka). Uwaga: morena może też znaczyć „opalona, śniada”.'),
-                KAT('O kim to można powiedzieć?', ['tylko o kobiecie', 'tylko o mężczyźnie', 'o obojgu'], [['alta', 0], ['rubia', 0], ['delgada', 0], ['bajo', 1], ['moreno', 1], ['gordo', 1], ['joven', 2], ['mayor', 2]], 'Przymiotniki na -o mają dla kobiety formę na -a. Joven i mayor mają jedną formę dla obu rodzajów.'),
+                KAT('O kim to można powiedzieć?', ['tylko o kobiecie', 'tylko o mężczyźnie', 'o obojgu'], [['alta', 0], ['rubia', 0], ['delgada', 0], ['bajo', 1], ['moreno', 1], ['gordo', 1], ['joven', 2], ['mayor', 2]], 'Przymiotniki zakończone na -o mają w rodzaju żeńskim końcówkę -a. Joven i mayor mają jedną formę dla obu rodzajów.'),
                 U('Ułóż: Jest wysoka, młoda i szczupła.', 'Es alta, joven y delgada.', 'joven nie zmienia się w rodzaju żeńskim.', ['alto', 'jovena'], { alt: ['Es alta, delgada y joven.', 'Es joven, alta y delgada.', 'Es joven, delgada y alta.', 'Es delgada, alta y joven.', 'Es delgada, joven y alta.'] }),
               ],
             },
             {
               id: 'u7l2', tytul: 'ser, tener, llevar', ile: 11,
               nowe: [
-                { h: 'Trzy czasowniki do opisu', html: tab([[es('ser'), es('Es alto / joven / rubio.'), 'cechy: wzrost, wiek, budowa, włosy'], [es('tener'), es('Tiene los ojos azules.'), 'oczy (i inne części ciała)'], [es('llevar'), es('Lleva gafas / barba / bigote.'), 'okulary, broda, wąsy (to, co się „nosi”). Przy brodzie i wąsach można też: tiene barba.']]) + `${es('Esta persona es alta, joven y delgada. Tiene los ojos azules. Lleva gafas.')}` },
+                { h: 'Trzy czasowniki do opisu', html: tab([[`${es('ser')} — być`, es('Es alto / joven / rubio.'), 'cechy: wzrost, wiek, budowa, włosy'], [`${es('tener')} — mieć`, es('Tiene los ojos azules.'), 'oczy (i inne części ciała)'], [`${es('llevar')} — nosić`, es('Lleva gafas / barba / bigote.'), 'okulary, broda, wąsy (to, co się „nosi”). Przy brodzie i wąsach można też: tiene barba.']]) + `${es('Esta persona es alta, joven y delgada. Tiene los ojos azules. Lleva gafas.')}` },
                 { h: 'LLEVAR — nosić', html: tabOdm('llevar') + `${es('Muchos estudiantes llevan barba y bigote.')} — wielu studentów nosi brodę i wąsy.` },
               ],
               pula: [
@@ -534,7 +535,7 @@ export const KURS = {
                 W('Jest wysoki:', ['Es alto.', 'Tiene alto.', 'Lleva alto.', 'Es alta.'], 'Cecha wyglądu → <b>ser</b>: es alto. On → końcówka -o.'),
                 KAT('Który czasownik pasuje?', ['es…', 'tiene…', 'lleva…'], [['alto', 0], ['joven', 0], ['rubia', 0], ['los ojos azules', 1], ['los ojos negros', 1], ['gafas', 2], ['barba', [1, 2]], ['bigote', [1, 2]]], 'ser → cechy (es alto). tener → oczy (tiene los ojos…). llevar → okulary (lleva gafas). Brodę i wąsy na zajęciach opisujemy przez lleva. Tiene barba też jest poprawne.'),
                 LUKI('Uzupełnij opis.', 'Mi profesora [[es]] joven y morena. [[Tiene]] los ojos marrones y [[lleva]] gafas. Sus hijos [[son]] rubios y [[tienen]] los ojos azules.', ['es', 'tiene', 'lleva', 'son', 'tienen'], 'Wygląd → ser, oczy → tener, okulary → llevar. Liczba mnoga (sus hijos) → son, tienen.'),
-                P('Uzupełnij: Nosotros … (llevar) gafas.', 'llevamos', `nosotros → ${es('llevamos')}. Llevar to regularny czasownik na -ar.`),
+                P('Uzupełnij: Nosotros … (llevar) gafas.', 'llevamos', `nosotros → ${es('llevamos')}. Llevar to regularny czasownik zakończony na -ar.`),
                 P('Uzupełnij: Mis compañeros … (llevar) barba.', 'llevan', `ellos → ${es('llevan')}.`),
               ],
             },
@@ -542,7 +543,7 @@ export const KURS = {
               id: 'u7l3', tytul: 'Los colores — kolory', ile: 12,
               nowe: [
                 { h: 'Kolory', html: COLORES.map(([s, p, h]) => `<span class="jz-kol"><i style="background:${h}"></i>${es(s)} <small>${p}</small></span>`).join('') },
-                { h: 'Kolor zgadza się z rzeczownikiem', html: tab([['-o / -a', es('el coche rojo · la casa roja · los ojos negros')], ['-e, spółgłoska', es('el ojo verde · la camisa azul · los ojos azules · los ojos marrones')], ['naranja, rosa', es('el coche naranja · la camisa rosa')]]) + 'Kolory na -o mają 4 formy: rojo, roja, rojos, rojas. Kolory na -e i na spółgłoskę mają jedną formę dla obu rodzajów. W liczbie mnogiej dostają +s albo +es: verdes, azules, grises, marrones. W marrones akcent znika. Naranja i rosa nie zmieniają się w rodzaju.' + `<br>Pytanie o kolor: ${es('¿De qué color es el coche?')} — jakiego koloru jest samochód?` },
+                { h: 'Kolor zgadza się z rzeczownikiem', html: tab([['-o / -a', es('el coche rojo · la casa roja · los ojos negros')], ['-e, spółgłoska', es('el ojo verde · la camisa azul · los ojos azules · los ojos marrones')], ['naranja, rosa', es('el coche naranja · la camisa rosa')]]) + 'Kolory zakończone na -o mają 4 formy: rojo, roja, rojos, rojas. Kolory zakończone na -e lub na spółgłoskę mają jedną formę dla obu rodzajów. W liczbie mnogiej dostają +s albo +es: verdes, azules, grises, marrones. W marrones akcent znika. Naranja i rosa nie zmieniają się w rodzaju.' + `<br>Pytanie o kolor: ${es('¿De qué color es el coche?')} — jakiego koloru jest samochód?` },
               ],
               pula: [
                 W('Pomarańczowy samochód:', ['el coche naranja', 'el coche naranjo', 'la coche naranja', 'el coche naranjos'], 'Naranja nie zmienia się w rodzaju: el coche naranja, la camisa naranja. El naranjo to drzewo pomarańczy.'),
@@ -558,7 +559,7 @@ export const KURS = {
                 P('Napisz po hiszpańsku: żółty', 'amarillo', `Żółty to ${es('amarillo')}. W środku jest podwójne „l”.`),
                 P('Napisz po hiszpańsku: szary', 'gris', `Szary to ${es('gris')}.`),
                 W('Jak zapytać o kolor samochodu?', ['¿De qué color es el coche?', '¿Cómo color es el coche?', '¿Qué es color el coche?', '¿Dónde color es el coche?'], `O kolor pytamy: ${es('¿De qué color es…?')} Na początku stoi „de”.`),
-                P('Uzupełnij kolor: los coches (negro) → los coches …', 'negros', `Coches to rodzaj męski, liczba mnoga. Kolor na -o dostaje -os: ${es('negros')}.`),
+                P('Uzupełnij kolor: los coches (negro) → los coches …', 'negros', `Coches to rodzaj męski, liczba mnoga. Kolor zakończony na -o dostaje w liczbie mnogiej -os: ${es('negros')}.`),
                 P('Uzupełnij kolor: las camisas (gris) → las camisas …', 'grises', `Gris kończy się spółgłoską. W liczbie mnogiej dostaje -es: ${es('grises')}.`),
                 P('Uzupełnij kolor: la camisa (naranja) → la camisa …', 'naranja', `Naranja nie zmienia się w rodzaju: ${es('el coche naranja, la camisa naranja')}.`),
                 W('Ona nosi zieloną koszulę:', ['Lleva una camisa verde.', 'Lleva una camisa verda.', 'Tiene una verde camisa.', 'Es una camisa verde.'], 'Ubranie się nosi: llevar. Verde ma jedną formę dla obu rodzajów. Kolor stoi po rzeczowniku.'),
@@ -627,13 +628,13 @@ export const KURS = {
             {
               id: 'u8l3', tytul: 'Trzy grupy przymiotników (Reto 1)', ile: 9,
               nowe: [
-                { h: 'Trzy grupy — to będzie na kolokwium', html: tab([[`<b>-o / -a</b><br>-os / -as`, es('simpático, simpática, simpáticos, simpáticas') + '<br>' + es('ingeniero, médico, secretario, arquitecto')], [`<b>-or / -ora</b><br>-ores / -oras`, es('trabajador, trabajadora, trabajadores, trabajadoras') + '<br>' + es('profesor, programador, asesor')], [`<b>formas invariables</b><br>(ta sama forma, zmienia się tylko liczba)`, es('responsable, inteligente, formal, distante, eficaz, joven, mayor, optimista') + '<br>' + es('agente, periodista, recepcionista, estudiante')]]) + '<b>Przepis:</b> 1) Spójrz na formę męską. 2) Końcówka -o → grupa 1. 3) Końcówka -or → grupa 2. Wyjątek: mayor i menor mają jedną formę (la hermana mayor). 4) Końcówka -e, -ista albo inna spółgłoska (formal, eficaz, joven) → grupa 3. Rodzaj widać wtedy tylko po el / la. Uwaga: narodowości na spółgłoskę dostają -a (español → española, inglés → inglesa). Kilka zawodów na -e też ma formę na -a: el jefe → la jefa.' },
+                { h: 'Trzy grupy — to będzie na kolokwium', html: tab([[`<b>-o / -a</b><br>-os / -as`, es('simpático, simpática, simpáticos, simpáticas') + '<br>' + es('ingeniero, médico, secretario, arquitecto')], [`<b>-or / -ora</b><br>-ores / -oras`, es('trabajador, trabajadora, trabajadores, trabajadoras') + '<br>' + es('profesor, programador, asesor')], [`<b>formas invariables</b><br>(ta sama forma, zmienia się tylko liczba)`, es('responsable, inteligente, formal, distante, eficaz, joven, mayor, optimista') + '<br>' + es('agente, periodista, recepcionista, estudiante')]]) + '<b>Przepis:</b> 1) Spójrz na formę męską. 2) Końcówka -o → grupa 1. 3) Końcówka -or → grupa 2. Wyjątek: mayor i menor mają jedną formę (la hermana mayor). 4) Końcówka -e, -ista albo inna spółgłoska (formal, eficaz, joven) → grupa 3. Rodzaj widać wtedy tylko po el / la. Uwaga: narodowości zakończone na spółgłoskę dostają -a (español → española, inglés → inglesa). Kilka zawodów zakończonych na -e też ma końcówkę -a: el jefe → la jefa.' },
               ],
               pula: [
-                KAT('Posortuj zawody (Reto 1).', K3, [['ingeniero', 0], ['médico', 0], ['secretario', 0], ['arquitecto', 0], ['profesor', 1], ['programador', 1], ['asesor', 1], ['agente', 2], ['periodista', 2], ['recepcionista', 2]], 'Zawody na -o mają formę na -a: médica. Zawody na -or dostają -ora: asesora. Agente, periodista i recepcionista się nie zmieniają. Zmienia się tylko el / la.'),
+                KAT('Posortuj zawody (Reto 1).', K3, [['ingeniero', 0], ['médico', 0], ['secretario', 0], ['arquitecto', 0], ['profesor', 1], ['programador', 1], ['asesor', 1], ['agente', 2], ['periodista', 2], ['recepcionista', 2]], 'Zawody zakończone na -o mają w rodzaju żeńskim końcówkę -a: médica. Zawody zakończone na -or dostają -ora: asesora. Agente, periodista i recepcionista się nie zmieniają. Zmienia się tylko el / la.'),
                 KAT('Posortuj przymiotniki ze str. 33, ćw. 10 (1/2).', K3, [['responsable', 2], ['irresponsable', 2], ['extrovertido', 0], ['introvertido', 0], ['distante', 2], ['cercano', 0], ['formal', 2]], 'Responsable, irresponsable, distante i formal mają jedną formę. Extrovertido, introvertido i cercano mają -o / -a.'),
-                KAT('Posortuj przymiotniki ze str. 33, ćw. 10 (2/2).', K3, [['informal', 2], ['trabajador', 1], ['vago', 0], ['simpático', 0], ['antipático', 0], ['abierto', 0], ['cerrado', 0]], 'Trabajador to jedyny na -or. Informal ma jedną formę. Reszta ma -o / -a.'),
-                KAT('Posortuj niebieskie słówka (str. 31, ćw. 3b).', K3, [['creativo', 0], ['comunicativo', 0], ['habilidoso', 0], ['rápido', 0], ['motivador', 1], ['conciliador', 1], ['innovador', 1], ['formal', 2], ['eficaz', 2], ['abierto', 0]], 'Motivador, conciliador i innovador mają formę na -ora. Formal i eficaz mają jedną formę dla obu rodzajów. W liczbie mnogiej: formales, eficaces.'),
+                KAT('Posortuj przymiotniki ze str. 33, ćw. 10 (2/2).', K3, [['informal', 2], ['trabajador', 1], ['vago', 0], ['simpático', 0], ['antipático', 0], ['abierto', 0], ['cerrado', 0]], 'Trabajador to jedyny przymiotnik zakończony na -or. Informal ma jedną formę. Reszta ma -o / -a.'),
+                KAT('Posortuj niebieskie słówka (str. 31, ćw. 3b).', K3, [['creativo', 0], ['comunicativo', 0], ['habilidoso', 0], ['rápido', 0], ['motivador', 1], ['conciliador', 1], ['innovador', 1], ['formal', 2], ['eficaz', 2], ['abierto', 0]], 'Motivador, conciliador i innovador mają w rodzaju żeńskim końcówkę -ora. Formal i eficaz mają jedną formę dla obu rodzajów. W liczbie mnogiej: formales, eficaces.'),
                 KAT('Mieszanka: posortuj.', K3, [['antipático', 0], ['ordenado', 0], ['delgado', 0], ['guapo', 0], ['trabajador', 1], ['motivador', 1], ['inteligente', 2], ['joven', 2], ['mayor', 2], ['optimista', 2]], 'Joven i mayor to wygląd, ale też grupa 3. Mayor kończy się na -or, a mimo to ma jedną formę (el hermano mayor, la hermana mayor). Optimista kończy się na -a, a mimo to jest taki sam dla obu rodzajów (el chico optimista, la chica optimista).'),
                 P('Rodzaj żeński: innovador → …', 'innovadora', `${es('innovadora')} (-or → -ora).`),
                 P('Rodzaj żeński: eficaz → …', 'eficaz', `${es('eficaz')} — grupa 3, ta sama forma.`),
@@ -765,7 +766,7 @@ export const KURS = {
             {
               id: 'u10l2', tytul: 'Plany i cele (Reto 6)', ile: 10,
               nowe: [
-                { h: 'Quiero + bezokolicznik', html: tab([[es('ir'), es('a la playa · de compras · a un concierto · al cine')], [es('salir'), es('de noche')], [es('hacer'), es('un curso de cocina · deporte')], [es('ganar'), es('mucho dinero')], [es('tener'), es('un buen horario · un jefe amable · un trabajo interesante · un buen salario')], [es('trabajar'), es('en una empresa internacional · en otro país')]], ['czasownik', 'z czym']) + `${es('¿Qué planes tienes para el fin de semana?')} — ${es('Quiero ir al cine y descansar.')}<br>${es('¿Qué quieres para tu futuro profesional?')} — ${es('Quiero trabajar en otro país y ganar mucho dinero.')}` },
+                { h: 'Quiero + bezokolicznik', html: tab([[`${es('ir')}<br><small>iść, jechać</small>`, es('a la playa · de compras · a un concierto · al cine')], [`${es('salir')}<br><small>wychodzić</small>`, es('de noche')], [`${es('hacer')}<br><small>robić</small>`, es('un curso de cocina · deporte')], [`${es('ganar')}<br><small>zarabiać</small>`, es('mucho dinero')], [`${es('tener')}<br><small>mieć</small>`, es('un buen horario · un jefe amable · un trabajo interesante · un buen salario')], [`${es('trabajar')}<br><small>pracować</small>`, es('en una empresa internacional · en otro país')]], ['czasownik', 'z czym']) + `${es('¿Qué planes tienes para el fin de semana?')} — ${es('Quiero ir al cine y descansar.')}<br>${es('¿Qué quieres para tu futuro profesional?')} — ${es('Quiero trabajar en otro país y ganar mucho dinero.')}` },
               ],
               pula: [
                 KAT('Który czasownik pasuje do wyrażenia?', ['ir', 'salir', 'hacer', 'ganar', 'tener', 'trabajar'], [['a la playa', 0], ['de noche', [1, 5]], ['un curso de cocina', 2], ['mucho dinero', [3, 4]], ['un buen horario', 4], ['en otro país', 5], ['a un concierto', 0], ['un jefe amable', 4]], 'ir a la playa, salir de noche, hacer un curso, ganar mucho dinero (zarabiać; tener mucho dinero = mieć dużo pieniędzy też jest poprawne), tener un buen horario, trabajar en otro país. Trabajar de noche (pracować nocą) też jest poprawne.'),

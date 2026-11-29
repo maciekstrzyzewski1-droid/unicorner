@@ -402,7 +402,7 @@ export const KURS = {
             {
               id: 'u2l4', tytul: 'Past tenses — wpisz formę (6A)', ile: 9,
               nowe: [
-                { h: 'Formy nieregularne z ćwiczenia 6A', html: `${tab([[en('run'), en('ran'), en('run')], [en('take over'), en('took over'), en('taken over')], [en('shrink'), en('shrank'), en('shrunk')], [en('bring'), en('brought'), en('brought')], [en('feel'), en('felt'), en('felt')], [en('be'), en('was / were'), en('been')]], ['bezokolicznik', 'Past Simple', 'III forma'])}Pułapka: ${en('found')} (założyć) jest regularny: ${en('found – founded – founded')}. A ${en('found')} jako przeszłość od ${en('find')} to zupełnie inne słowo.` },
+                { h: 'Formy nieregularne z ćwiczenia 6A', html: `${tab([[en('run'), en('ran'), en('run'), 'biegać, prowadzić'], [en('take over'), en('took over'), en('taken over'), 'przejąć'], [en('shrink'), en('shrank'), en('shrunk'), 'kurczyć się'], [en('bring'), en('brought'), en('brought'), 'przynieść'], [en('feel'), en('felt'), en('felt'), 'czuć'], [en('be'), en('was / were'), en('been'), 'być']], ['bezokolicznik', 'Past Simple', 'III forma', 'znaczy'])}Pułapka: ${en('found')} (założyć) jest regularny: ${en('found – founded – founded')}. A ${en('found')} jako przeszłość od ${en('find')} to zupełnie inne słowo.` },
               ],
               pula: [
                 P('In the 1960s, the family … (run) a three-star hotel in Madrid.', ['ran', 'were running'], 'Konkretny okres w przeszłości → Past Simple <b>ran</b> (run – ran – run). „Were running” też pasuje: sytuacja w toku w latach 60.', { pod: 'forma czasownika' }),
