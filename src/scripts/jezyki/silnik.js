@@ -10,6 +10,9 @@ import { dzwiek, dzwiekWl, ustawDzwiek } from './dzwiek.js';
 import { ocena, tekstPokazane } from './punktacja.js';
 import { zablokujStrone, odblokujStrone, wejdzDoLekcji, wyjdzZLekcji, wyczyscAdres } from './ekran.js';
 
+/** Tyle ms po pojawieniu się „Dalej” stuknięcie w niego nic nie robi (podwójne stuknięcie „Nie wiem”). */
+const BLOKADA_DALEJ_MS = 350;
+
 /** Element ze zwykłym tekstem (tekst z odpowiedzi albo z widoku nigdy nie idzie przez innerHTML). */
 const zTekstem = (tag, cls, tekst) => { const e = h(tag, cls); e.textContent = tekst; return e; };
 
@@ -333,6 +336,7 @@ function otworz(w) {
   const pierwszaDobra = new Set();
   const zle = new Set();
   let poz = 0, combo = 0, xpL = 0, faza = 'cw', biez = null, renderer = null, zPodp = false;
+  let dalejOd = 0;   // performance.now() pojawienia się „Dalej”/„Zakończ” (blokada podwójnego stuknięcia)
   const boss = w.typ === 'boss';
   const retoWynik = boss ? w.l.retos.map(() => ({ ok: true, koniec: false })) : [];
 
@@ -403,7 +407,8 @@ function otworz(w) {
     // pasek znaków w dolnej belce (na dotyku ukrywa go CSS): tylko przy ćwiczeniach z polem
     znaki.replaceChildren();
     // KURS.znaki: własny zestaw znaków; pusta lista = bez paska (np. angielski)
-    const zZnakami = renderer.aktywnePole && (!KURS.znaki || KURS.znaki.length > 0);
+    // aktywnePole() === null (luki z bankiem): pole jest, ale nie tekstowe, więc bez paska
+    const zZnakami = Boolean(renderer.aktywnePole?.()) && (!KURS.znaki || KURS.znaki.length > 0);
     if (zZnakami) znaki.append(klawiatura(renderer.aktywnePole, KURS.znaki || undefined));
     znaki.hidden = !zZnakami;
     ustawPrzycisk(c.t === 'pisz' ? 'Pokaż wzór' : 'Sprawdź', 'spr');
@@ -472,6 +477,7 @@ function otworz(w) {
     spr.hidden = false;
     spr.disabled = false;
     ustawPrzycisk(poz + 1 >= kolejka.length ? 'Zakończ' : 'Dalej', 'dalej');
+    dalejOd = performance.now();
     spr.focus({ preventScroll: true });
   }
 
@@ -523,13 +529,14 @@ function otworz(w) {
     } else if (r.mowic) {
       fb.append(liniaOdsluchu(r.mowic));
     }
+    // co dalej z ćwiczeniem i wyjaśnienie przed listą: na telefonie panel jest niski, a lista bywa długa
+    fb.append(zTekstem('p', 'jz-fb-x', tekstPokazane({ typ: w.typ, powtorz: o.powtorz })));
+    dodajWyjasnienie(c);
     if (r.lista?.length) {
       const ul = h('ul', 'jz-lista');
       ul.append(...r.lista.map((t) => zTekstem('li', '', t)));
       fb.append(ul);
     }
-    fb.append(zTekstem('p', 'jz-fb-x', tekstPokazane({ typ: w.typ, powtorz: o.powtorz })));
-    dodajWyjasnienie(c);
     pokazDalej(c);
   }
 
@@ -602,10 +609,14 @@ function otworz(w) {
   }
 
   let nastNowe = null;
-  spr.addEventListener('click', () => {
+  spr.addEventListener('click', (e) => {
     if (faza === 'nowe') nastNowe && nastNowe();
-    else if (spr.dataset.tryb === 'dalej') dalej();
-    else sprawdz();
+    else if (spr.dataset.tryb === 'dalej') {
+      // drugie stuknięcie podwójnego „Nie wiem” trafia w „Dalej” w tym samym miejscu: nie przeskakuje odpowiedzi.
+      // Tylko prawdziwe stuknięcia (isTrusted): .click() z kodu (test przejścia lekcji) działa od razu
+      if (e.isTrusted && performance.now() - dalejOd < BLOKADA_DALEJ_MS) return;
+      dalej();
+    } else sprawdz();
   });
   nieWiemBtn.addEventListener('click', nieWiem);
   podpBtn.addEventListener('click', () => {
@@ -621,8 +632,6 @@ function otworz(w) {
     if ($('.jz-modal-tlo')) return;
     if (e.key === 'Escape') { $('.jz-x', box).click(); return; }
     if (faza === 'cw' && /^[1-4]$/.test(e.key) && renderer?.klawisz && !(e.target instanceof HTMLInputElement)) renderer.klawisz(Number(e.key));
-    // Enter na zaznaczonej opcji jednego wyboru = sprawdź (zamiast klikać ją drugi raz)
-    if (e.key === 'Enter' && faza === 'cw' && e.target instanceof Element && e.target.matches('.jz-opcja.is-sel') && !e.target.closest('.jz-wiele') && renderer?.gotowe()) { e.preventDefault(); sprawdz(); return; }
     // Enter w polu, gdy nie wszystko wypełnione: przejdź do następnego pustego pola (klawiatura „dalej” na telefonie)
     if (e.key === 'Enter' && faza === 'cw' && e.target instanceof HTMLInputElement && renderer && !renderer.gotowe()) {
       e.preventDefault();

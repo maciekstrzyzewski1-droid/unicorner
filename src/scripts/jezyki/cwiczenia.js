@@ -226,8 +226,8 @@ function lukiZBankiem(c, gotowy) {
         luki[nr].classList.add('is-pokazane');
       });
       zablokuj();
-      const t = pelnyTekst(c);
-      return { poprawnie: t, mowic: t };
+      // tekst z dobrymi słowami widać w lukach: panel daje tylko 🔊 całego tekstu
+      return { poprawnie: null, mowic: pelnyTekst(c) };
     },
     podpowiedz() {
       luki.forEach((b, nr) => {
@@ -257,11 +257,17 @@ function ocenLuki(c, elementy, dobre, wartosc) {
 }
 
 /**
- * Każdy renderer zwraca { el, gotowe(), sprawdz() → Wynik, ujawnij?() → Wynik, podpowiedz?() → boolean, pierwszyFokus?, aktywnePole?(), klawisz?(n) }.
- * Wynik = { ok, akcent?, neutral?, poprawnie?, mowic?, info? (HTML tylko z danych kursu), naglowek?, lista? (zwykły tekst) }.
- * aktywnePole() mają renderery z polami tekstowymi: silnik podpina do niego pasek znaków w dolnej belce.
- * ujawnij() („Nie wiem”) blokuje ćwiczenie i pokazuje dobrą odpowiedź w widoku (klasa is-pokazane); nie ma go „pisz”
- * ani „fiszka” (jej „Jeszcze nie” już liczy się jak błąd).
+ * Każdy renderer zwraca { el, gotowe(), sprawdz() → Wynik, natychmiastowy?, ujawnij?() → Wynik, podpowiedz?() → boolean,
+ *   pierwszyFokus?, aktywnePole?() → pole | null, klawisz?(n) }.
+ * Wynik = { ok, akcent?, neutral?, fiszka?, poprawnie?, mowic?, info? (HTML tylko z danych kursu), naglowek?, lista? (zwykły tekst) }.
+ * natychmiastowy: jedno stuknięcie jest odpowiedzią, więc silnik ukrywa „Sprawdź” (jednokrotny wybór, „Posłuchaj”);
+ *   pary i fiszka nie mają „Sprawdź” z racji typu i same wołają natychmiast().
+ * fiszka (w Wyniku): samoocena fiszki; „Jeszcze nie” gra krótki „pyk” zamiast dźwięku złej odpowiedzi.
+ * aktywnePole() zwraca pole tekstowe, do którego silnik podpina pasek znaków w dolnej belce; null (luki z bankiem) = bez paska.
+ * ujawnij() („Nie wiem”) blokuje ćwiczenie i pokazuje dobrą odpowiedź w widoku (klasa is-pokazane); w Wyniku zwraca tylko to,
+ *   czego w widoku nie widać (luki: samo 🔊, kategorie: nic, pary: lista par). Nie ma go „pisz” ani „fiszka”
+ *   (jej „Jeszcze nie” już liczy się jak błąd).
+ * podpowiedz() (💡, jedna na ćwiczenie) pokazuje wskazówkę w widoku; false = nie było czego pokazać.
  */
 export const R = {
   wybor(c, gotowy, natychmiast = () => {}) {
@@ -273,7 +279,7 @@ export const R = {
       b.type = 'button';
       b.dataset.v = o;
       b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', (e) => {
+      b.addEventListener('click', () => {
         if (el.dataset.zablokuj) return;
         $$('.jz-opcja', el).forEach((x) => { x.classList.remove('is-sel'); x.setAttribute('aria-pressed', 'false'); });
         b.classList.add('is-sel');
@@ -281,7 +287,6 @@ export const R = {
         wyb = o;
         gotowy();
         natychmiast();   // jeden wybór = odpowiedź: silnik od razu sprawdza (bez „Sprawdź”)
-        if (e.detail > 0) b.blur(); // klik myszą/palcem: Enter ma sprawdzić, a nie kliknąć opcję drugi raz
       });
       el.append(b);
     });
@@ -573,14 +578,15 @@ export const R = {
         el.dataset.zablokuj = '1';
         if (wybrany) { wybrany.classList.remove('is-sel'); wybrany = null; }
         el.classList.remove('is-wybor');
-        // każde słowo do pierwszej dozwolonej kategorii (kosze są w kolejności c.k)
+        // każde słowo do pierwszej dozwolonej kategorii (kosze są w kolejności c.k); odpowiedź widać w koszach,
+        // więc panel nie wypisuje jej drugi raz
         const wnetrza = $$('.jz-kosz-in', kosze);
         for (const ch of $$('.jz-chip', el)) {
           const e = c.e.find((x) => x[0] === ch.dataset.v);
           wnetrza[dozwolone(e)[0]].append(ch);
           ch.classList.add('is-pokazane');
         }
-        return { poprawnie: null, mowic: null, lista: c.e.map((e) => `${e[0]} → ${dozwolone(e).map((i) => c.k[i]).join(' / ')}`) };
+        return { poprawnie: null, mowic: null };
       },
     };
   },
@@ -606,7 +612,6 @@ export const R = {
       sprawdz() { return sprawdzOdmiane(pola, c); },
       ujawnij() {
         pola.forEach((p, i) => {
-          p.readOnly = true;
           const sp = h('span', 'jz-odm-wart is-pokazane');
           sp.lang = jezyk();
           sp.textContent = c.f[i];
@@ -666,8 +671,8 @@ export const R = {
           p.readOnly = true;
           p.classList.add('is-pokazane');
         });
-        const t = pelnyTekst(c);
-        return { poprawnie: t, mowic: t };
+        // tekst z dobrymi słowami widać w polach: panel daje tylko 🔊 całego tekstu
+        return { poprawnie: null, mowic: pelnyTekst(c) };
       },
       podpowiedz() {
         let jest = false;
