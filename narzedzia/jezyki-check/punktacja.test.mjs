@@ -28,4 +28,9 @@ test('tekstPokazane', () => {
   assert.equal(tekstPokazane({ typ: 'lekcja', powtorz: true }), 'Wróci jeszcze w tej lekcji i trafi do „Powtórz błędy”.');
   assert.equal(tekstPokazane({ typ: 'lekcja', powtorz: false }), 'Trafi do „Powtórz błędy”.');
   assert.equal(tekstPokazane({ typ: 'boss', powtorz: false }), 'W escape roomie liczy się jak błąd etapu.');
+  // „Powtórz błędy”: ćwiczenie już jest na liście, więc zostaje na niej
+  assert.equal(tekstPokazane({ typ: 'bledy', powtorz: true }), 'Wróci jeszcze w tej lekcji i zostaje w „Powtórz błędy”.');
+  assert.equal(tekstPokazane({ typ: 'bledy', powtorz: false }), 'Zostaje w „Powtórz błędy”.');
+  // powtórka sekcji liczy się jak zwykła lekcja
+  assert.equal(tekstPokazane({ typ: 'powtorka', powtorz: true }), 'Wróci jeszcze w tej lekcji i trafi do „Powtórz błędy”.');
 });

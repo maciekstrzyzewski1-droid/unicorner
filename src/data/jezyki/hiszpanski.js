@@ -524,7 +524,7 @@ export const KURS = {
             {
               id: 'u7l2', tytul: 'ser, tener, llevar', ile: 11,
               nowe: [
-                { h: 'Trzy czasowniki do opisu', html: tab([[`${es('ser')} — być`, es('Es alto / joven / rubio.'), 'cechy: wzrost, wiek, budowa, włosy'], [`${es('tener')} — mieć`, es('Tiene los ojos azules.'), 'oczy (i inne części ciała)'], [`${es('llevar')} — nosić`, es('Lleva gafas / barba / bigote.'), 'okulary, broda, wąsy (to, co się „nosi”). Przy brodzie i wąsach można też: tiene barba.']]) + `${es('Esta persona es alta, joven y delgada. Tiene los ojos azules. Lleva gafas.')}` },
+                { h: 'Trzy czasowniki do opisu', html: tab([[`${es('ser')}<br><small>być</small>`, es('Es alto / joven / rubio.'), 'cechy: wzrost, wiek, budowa, włosy'], [`${es('tener')}<br><small>mieć</small>`, es('Tiene los ojos azules.'), 'oczy (i inne części ciała)'], [`${es('llevar')}<br><small>nosić</small>`, es('Lleva gafas / barba / bigote.'), 'okulary, broda, wąsy (to, co się „nosi”). Przy brodzie i wąsach można też: tiene barba.']]) + `${es('Esta persona es alta, joven y delgada. Tiene los ojos azules. Lleva gafas.')}` },
                 { h: 'LLEVAR — nosić', html: tabOdm('llevar') + `${es('Muchos estudiantes llevan barba y bigote.')} — wielu studentów nosi brodę i wąsy.` },
               ],
               pula: [

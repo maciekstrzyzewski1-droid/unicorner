@@ -30,11 +30,13 @@ export function ocena({ wynik, zPodpowiedzia = false, proba, combo, typ }) {
 
 /**
  * Linijka pod odpowiedzią po „Nie wiem”. Obiecuje powrót w tej lekcji tylko wtedy, gdy ćwiczenie naprawdę wróci
- * (powtorz z ocena()); w drugim podejściu i w escape roomie go nie obiecuje.
+ * (powtorz z ocena()); w drugim podejściu i w escape roomie go nie obiecuje. W „Powtórz błędy” ćwiczenie już jest
+ * na tej liście, więc zostaje na niej (nie „trafia”).
  * @param {{ typ: string, powtorz: boolean }} we
  * @returns {string}
  */
 export function tekstPokazane({ typ, powtorz }) {
   if (typ === 'boss') return 'W escape roomie liczy się jak błąd etapu.';
+  if (typ === 'bledy') return powtorz ? 'Wróci jeszcze w tej lekcji i zostaje w „Powtórz błędy”.' : 'Zostaje w „Powtórz błędy”.';
   return powtorz ? 'Wróci jeszcze w tej lekcji i trafi do „Powtórz błędy”.' : 'Trafi do „Powtórz błędy”.';
 }

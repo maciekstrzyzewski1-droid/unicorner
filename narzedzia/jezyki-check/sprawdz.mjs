@@ -119,7 +119,7 @@ for (const [slug, { KURS, ODZNAKI }] of Object.entries(JEZYKI)) {
 
 // „na -o” w znaczeniu końcówki czytało się jak „zaczyna się na o”: wolno tylko po „kończ…” / „zakończ…” (np. „kończy się na -o”, „zakończone na -o”)
 const NA_KONCOWKA = /\bna -\p{L}/gu;
-const PO_KONCZ = /(?:^|[\s>(„"])(?:za)?kończ\p{L}*(?:\s+się)?\s+$/u;
+const PO_KONCZ = /(?:^|[\s>(„"])(?:za)?kończ\p{L}*(?:\s+się)?\s+$/iu;   // i: „Zakończone na -o” na początku zdania
 function szukajNaKoncowke(wartosc, sciezka) {
   if (typeof wartosc === 'string') {
     for (const m of wartosc.matchAll(NA_KONCOWKA)) {
