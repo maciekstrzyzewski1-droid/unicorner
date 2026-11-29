@@ -3,16 +3,22 @@
 //
 // Otwiera /hiszpanski.html w Chromium (Playwright) i przechodzi krótką drogę ucznia:
 //   1. strona ładuje się bez błędów JS (pageerror, console.error) i silnik kursu startuje;
-//   2. „Ucz się dalej” ([data-akcja="dalej"]) otwiera okno lekcji .jz-lekcja z position: fixed;
-//   3. karty „Nowe” przechodzą przyciskiem .jz-spr;
+//   2. „Ucz się dalej” ([data-akcja="dalej"]) otwiera okno lekcji .jz-lekcja z adresem #lekcja-…;
+//      systemowe „wstecz” (page.goBack) na początku lekcji zamyka ją od razu, zdejmuje #lekcja-… i blokadę strony;
+//   3. „Ucz się dalej” otwiera lekcję jeszcze raz: okno .jz-lekcja ma position: fixed, karty „Nowe” przechodzą
+//      przyciskiem .jz-spr;
 //   4. w ćwiczeniu z jednym wyborem (.jz-opcja) samo stuknięcie opcji daje wynik, bez „Sprawdź”; „Zaznacz wszystkie”
 //      (.jz-wiele) wymaga „Sprawdź”, więc je pomijamy; w fiszce (.jz-fk) odwrócenie i „Umiem” (też bez „Sprawdź”);
 //      potem wynik (.jz-l-dol.is-ok albo .is-bad) i przycisk „Dalej”;
-//   5. „Dalej” prowadzi do drugiego ćwiczenia, w którym „Nie wiem” (.jz-nie-wiem) pokazuje odpowiedź:
+//   5. „Dalej” prowadzi do drugiego ćwiczenia; „wstecz” w trakcie lekcji pokazuje pytanie „Przerwać lekcję?”
+//      (.jz-modal-tlo), lekcja zostaje otwarta i wraca na swój wpis #lekcja-…, a „Zostaję” zamyka pytanie;
+//   6. w drugim ćwiczeniu „Nie wiem” (.jz-nie-wiem) pokazuje odpowiedź:
 //      wynik ma klasę .jz-l-dol.is-pokazane (nigdy .is-ok ani .is-bad), a .jz-spr staje się aktywnym „Dalej”.
 //      Fiszka nie ma „Nie wiem” (jej „Jeszcze nie” już liczy się jak błąd): gdy drugie ćwiczenie to fiszka
 //      (lekcje z samych fiszek na początku angielskiego), test otwiera kolejne węzły ścieżki, aż trafi na inne;
-//   6. okno lekcji się zamyka.
+//   7. okno lekcji się zamyka.
+// Kliknięcia Playwrighta są prawdziwe (isTrusted), więc przed „Dalej” test czeka dłużej niż blokada podwójnego
+// stuknięcia w silniku (350 ms).
 // Kolejność ćwiczeń jest losowa. Gdy pierwsze ćwiczenie nie ma opcji, test zamyka lekcję i otwiera ją od nowa.
 // Żądania do obcych originów są przerywane: test nic nie wysyła do internetu.
 //
@@ -29,6 +35,8 @@ const STRONA = process.argv[3] || 'hiszpanski.html'; // drugi argument: inna str
 const MAKS_PROB = 15;        // tyle razy otwieramy lekcję, żeby trafić na ćwiczenie z opcjami
 const MAKS_KART_NOWE = 20;   // bezpiecznik pętli kart „Nowe”
 const LIMIT_MS = 15000;      // limit czekania na element lub akcję
+const BLOKADA_DALEJ_MS = 400; // silnik ignoruje prawdziwe stuknięcia w „Dalej” przez 350 ms po wyniku (silnik.js)
+const ADRES_LEKCJI = '#lekcja-';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -100,6 +108,34 @@ async function nowaStrona(browser, origin) {
 async function otworzLekcje(page) {
   await krok('nie da się kliknąć „Ucz się dalej” ([data-akcja="dalej"])', () => page.locator('[data-akcja="dalej"]').first().click());
   await krok('po kliknięciu „Ucz się dalej” nie pojawiło się okno lekcji .jz-lekcja', () => page.locator('.jz-lekcja').waitFor({ state: 'visible' }));
+}
+
+const hash = (page) => page.evaluate(() => location.hash);
+
+// „wstecz” na początku lekcji (karty „Nowe” albo pierwsze ćwiczenie): lekcja zamyka się bez pytania
+async function wsteczNaPoczatku(page) {
+  await otworzLekcje(page);
+  const przed = await hash(page);
+  if (!przed.startsWith(ADRES_LEKCJI)) porazka(`otwarta lekcja nie ma adresu ${ADRES_LEKCJI}… (jest: „${przed}”)`);
+  await krok('nie da się cofnąć historii (page.goBack)', () => page.goBack());
+  await krok('„wstecz” na początku lekcji nie zamknęło okna .jz-lekcja', () => page.locator('.jz-lekcja').waitFor({ state: 'detached' }));
+  await krok(`po „wstecz” adres dalej ma ${ADRES_LEKCJI}…`, () => page.waitForFunction((a) => !location.hash.startsWith(a), ADRES_LEKCJI));
+  const st = await page.evaluate(() => ({ lock: document.documentElement.classList.contains('jz-lock'), pos: document.body.style.position }));
+  if (st.lock || st.pos) porazka(`po „wstecz” strona została zablokowana (jz-lock: ${st.lock}, body position: „${st.pos}”)`);
+  return przed;
+}
+
+// „wstecz” w trakcie lekcji (po pierwszym „Dalej”): pytanie „Przerwać lekcję?”, lekcja zostaje i wraca na swój wpis
+async function wsteczWTrakcie(page) {
+  const przed = await hash(page);
+  await krok('nie da się cofnąć historii w trakcie lekcji (page.goBack)', () => page.goBack());
+  const pytanie = page.locator('.jz-modal-tlo', { hasText: 'Przerwać lekcję?' });
+  await krok('„wstecz” w trakcie lekcji nie pokazało pytania „Przerwać lekcję?” (.jz-modal-tlo)', () => pytanie.waitFor({ state: 'visible' }));
+  if (!(await page.locator('.jz-lekcja').count())) porazka('„wstecz” w trakcie lekcji zamknęło okno lekcji zamiast zapytać');
+  await krok(`po pytaniu lekcja nie wróciła na swój wpis ${przed}`, () => page.waitForFunction((a) => location.hash === a, przed));
+  await krok('nie da się kliknąć „Zostaję”', () => pytanie.locator('button', { hasText: 'Zostaję' }).click());
+  await krok('pytanie „Przerwać lekcję?” nie zniknęło po „Zostaję”', () => pytanie.waitFor({ state: 'detached' }));
+  if (!(await page.locator('.jz-lekcja .jz-cw').isVisible())) porazka('po „Zostaję” nie widać ćwiczenia lekcji');
 }
 
 async function sprawdzPozycjeOkna(page) {
@@ -176,8 +212,12 @@ async function wezelBezFiszki(page) {
 
 async function nieWiemWDrugimCwiczeniu(page) {
   const spr = page.locator('.jz-lekcja .jz-spr');
+  await page.waitForTimeout(BLOKADA_DALEJ_MS);
   await krok('nie da się przejść do drugiego ćwiczenia przyciskiem „Dalej”', () => spr.click());
+  await krok('po „Dalej” lekcja nie przeszła do drugiego ćwiczenia (.jz-spr dalej w trybie „Dalej”)',
+    () => page.waitForFunction(() => document.querySelector('.jz-lekcja .jz-spr')?.dataset.tryb !== 'dalej'));
   await krok('po „Dalej” nie pojawiło się drugie ćwiczenie (.jz-cw)', () => page.locator('.jz-lekcja .jz-cw').waitFor({ state: 'visible' }));
+  await wsteczWTrakcie(page);
   const gdzie = (await page.locator('.jz-lekcja .jz-cw .jz-fk').count()) ? await wezelBezFiszki(page) : 'w drugim ćwiczeniu';
   const nieWiem = page.locator('.jz-lekcja .jz-nie-wiem');
   await krok(`${gdzie} nie ma przycisku „Nie wiem” (.jz-nie-wiem)`, () => nieWiem.waitFor({ state: 'visible' }));
@@ -197,12 +237,13 @@ async function przebieg(page, origin) {
   const odp = await krok(`nie da się otworzyć /${STRONA}`, () => page.goto(`${origin}/${STRONA}`, { waitUntil: 'load' }));
   if (!odp || odp.status() >= 400) porazka(`/${STRONA} zwraca status ${odp ? odp.status() : 'brak odpowiedzi'}`);
   await krok('silnik kursu nie wystartował (brak klasy jz-js na <html>)', () => page.locator('html.jz-js').waitFor({ state: 'attached' }));
+  const adres = await wsteczNaPoczatku(page);
   const { proba, kartyNowe } = await znajdzCwiczenieZOpcjami(page);
   const { wynik, tekst } = await rozwiazCwiczenieZOpcjami(page);
   const { tekstNieWiem, gdzie } = await nieWiemWDrugimCwiczeniu(page);
   await zamknijLekcje(page);
   if (bledyStrony.length) porazka(`strona zgłosiła błędy (${bledyStrony.length})`);
-  return { proba, kartyNowe, wynik, tekst, tekstNieWiem, gdzie };
+  return { adres, proba, kartyNowe, wynik, tekst, tekstNieWiem, gdzie };
 }
 
 async function main() {
@@ -221,8 +262,10 @@ async function main() {
 }
 
 main().then((r) => {
-  console.log(`OK: ${STRONA}: okno lekcji ma position: fixed, kart „Nowe”: ${r.kartyNowe}, ćwiczenie z jednym wyborem albo fiszka `
+  console.log(`OK: ${STRONA}: „wstecz” na początku lekcji (${r.adres}) zamyka ją i zdejmuje adres; `
+    + `okno lekcji ma position: fixed, kart „Nowe”: ${r.kartyNowe}, ćwiczenie z jednym wyborem albo fiszka `
     + `w ${r.proba}. otwarciu, odpowiedź od razu (bez „Sprawdź”): ${r.wynik}, przycisk „${r.tekst}”; `
+    + `„wstecz” po „Dalej” pyta „Przerwać lekcję?”, a lekcja zostaje; `
     + `${r.gdzie} „Nie wiem” pokazuje odpowiedź (is-pokazane), przycisk „${r.tekstNieWiem}”; lekcja zamknięta. Brak błędów JS.`);
 }).catch((e) => {
   console.log(`::error::${STRONA}: test dymny nie przeszedł: ${e.message}`);

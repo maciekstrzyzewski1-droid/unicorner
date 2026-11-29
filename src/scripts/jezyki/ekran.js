@@ -24,12 +24,21 @@ let nasluch = false;
 const naszWpis = () => typeof history.state?.jzLekcja === 'string';
 const wAdresie = () => location.hash.startsWith(ADRES) || naszWpis();
 const stan = (id) => ({ jzLekcja: id, y: zablokowana ? zapamietaneY : window.scrollY });
+// pushState/replaceState potrafią rzucić (SecurityError przy dziwnym adresie, limit wywołań). Wyjątek nie może
+// zostawić zablokowanej strony ani zatrzymać start(): bez wpisu lekcja dalej działa, tylko „wstecz” jej nie zamyka.
 const wpisz = (id) => {
-  history.scrollRestoration = 'manual';   // wpis strony
-  history.pushState(stan(id), '', ADRES + id);
-  history.scrollRestoration = 'manual';   // wpis lekcji (nie każda przeglądarka przenosi tryb na nowy wpis)
+  try {
+    history.scrollRestoration = 'manual';   // wpis strony
+    history.pushState(stan(id), '', ADRES + id);
+    history.scrollRestoration = 'manual';   // wpis lekcji (nie każda przeglądarka przenosi tryb na nowy wpis)
+  } catch {
+    try { history.scrollRestoration = 'auto'; } catch { /* wpis strony zostaje w trybie, jaki miał */ }
+  }
 };
-const zdejmijZAdresu = () => history.replaceState(null, '', location.pathname + location.search);
+// pełny adres bez #: ścieżka typu //host/ podana jako względna wskazywałaby inny origin
+const zdejmijZAdresu = () => {
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch { /* adres zostaje z #lekcja-… */ }
+};
 // Po lekcji wpis strony znowu zwykły (przeładowanie, powrót z innej strony). Dopiero w następnym zadaniu,
 // bo przeglądarka przywraca przewinięcie w tym samym zadaniu co popstate.
 const zwyklyWpis = () => setTimeout(() => { if (!lekcja && !naszWpis()) history.scrollRestoration = 'auto'; }, 0);
@@ -83,9 +92,12 @@ export function wejdzDoLekcji(id, naWstecz) {
   if (!nasluch) { window.addEventListener('popstate', naPopstate); nasluch = true; }
   const przejmuje = lekcja !== null && naszWpis();
   lekcja = { id, naWstecz };
+  // forward() z „wstecz” poprzedniej lekcji nie dokończył się przed nową lekcją: jego popstate nie może zjeść
+  // pierwszego „wstecz” nowej lekcji
+  naprzod = false;
   if (wracamy) return;                 // wpis po popstate z naszego back()
-  if (przejmuje) history.replaceState(stan(id), '', ADRES + id);
-  else wpisz(id);
+  if (!przejmuje) { wpisz(id); return; }
+  try { history.replaceState(stan(id), '', ADRES + id); } catch { /* wpis zostaje z id poprzedniej lekcji */ }
 }
 
 /** Lekcja się zamyka: „wstecz” przestaje do niej trafiać, a jej wpis znika z historii. */
