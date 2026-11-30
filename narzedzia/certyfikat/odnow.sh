@@ -8,16 +8,19 @@
 # Uruchamia go .github/workflows/certyfikat.yml (co tydzień i ręcznie). Tryby:
 #   sprawdz  tylko raport, niczego nie zmienia
 #   odnow    odnawia, gdy do wygaśnięcia zostało < PROG_DNI dni albo certyfikat jest w złym stanie;
-#            gdy certyfikat jest dobry, a Cloudflare ma „Full”, próbuje wrócić do „Full (strict)”
+#            gdy certyfikat jest dobry: włącza proxy rekordom, które go nie mają, i wraca do „Full (strict)”
 #   wymus    odnawia od razu
 # Odnawianie: Cloudflare „Full” (bezpiecznik) → rekordy DNS domeny i www na „DNS only” → domena
 # w GitHub Pages usunięta i dodana ponownie → czekanie na nowy certyfikat → wymuszanie HTTPS →
 # proxy z powrotem → „Full (strict)” → sprawdzenie strony. Przy każdym błędzie: domena wraca do Pages,
-# proxy wraca, Cloudflare zostaje na „Full” (strona działa), powstaje zgłoszenie (issue) na GitHubie.
+# proxy wraca, Cloudflare zostaje na „Full” (strona działa), powstaje zgłoszenie (issue) na GitHubie
+# z informacją, czy przywracanie się udało. Przebieg przerwany w połowie naprawia następny
+# (brak domeny w Pages → dodaje ją; rekordy bez proxy → włącza proxy).
 #
 # Zmienne: GH_TOKEN, REPO (właściciel/repo), CF_TOKEN, CF_ZONE.
 # Opcjonalne: DOMENA (unicorner.pl), PROG_DNI (30), CZEKAJ_MIN (60), DNS_MIN (5), SEN (sleep; testy podają „true”).
-# Tokenów nigdy nie wypisujemy. Test na atrapach API: narzedzia/certyfikat/test.sh.
+# Tokenów nigdy nie wypisujemy. Repo jest publiczne: do zgłoszeń i podsumowania nie trafia treść obcych
+# rekordów DNS ani data ważności tokenu. Test na atrapach API: narzedzia/certyfikat/test.sh.
 set -euo pipefail
 
 TRYB="${1:-sprawdz}"
@@ -37,6 +40,7 @@ podsumuj() {
 czekaj() { "$SEN" "$1"; }
 
 # --- Cloudflare -----------------------------------------------------------------------------
+# Funkcje zwracają błąd jawnie (return 1): wywołane w „||” albo w trapie nie mają errexit.
 cf() { # cf METODA ŚCIEŻKA [JSON] → wypisuje odpowiedź; błąd API = kod 1
   local metoda="$1" sciezka="$2" dane="${3:-}" odp
   if [ -n "$dane" ]; then
@@ -57,21 +61,25 @@ ssl_ustaw() { # full | strict
   local auto
   auto=$(cf GET "/zones/$CF_ZONE/settings/ssl_automatic_mode" | jq -r '.result.value' 2>/dev/null) || auto="?"
   # w trybie automatycznym Cloudflare sam dobiera tryb; ręczna zmiana wymaga „custom”
-  if [ "$auto" = "auto" ]; then cf PATCH "/zones/$CF_ZONE/settings/ssl_automatic_mode" '{"value":"custom"}' >/dev/null; fi
-  cf PATCH "/zones/$CF_ZONE/settings/ssl" "{\"value\":\"$1\"}" >/dev/null
+  if [ "$auto" = "auto" ]; then cf PATCH "/zones/$CF_ZONE/settings/ssl_automatic_mode" '{"value":"custom"}' >/dev/null || return 1; fi
+  cf PATCH "/zones/$CF_ZONE/settings/ssl" "{\"value\":\"$1\"}" >/dev/null || return 1
   log "Cloudflare SSL/TLS ustawione na: $1"
 }
 rekordy() { # jeden obiekt JSON na linię: id, name, type, content, proxied (A/AAAA/CNAME domeny i www)
   local n
   for n in "$DOMENA" "www.$DOMENA"; do
     cf GET "/zones/$CF_ZONE/dns_records?name=$n&per_page=50" \
-      | jq -c '.result[] | select(.type=="A" or .type=="AAAA" or .type=="CNAME") | {id, name, type, content, proxied}'
+      | jq -c '.result[] | select(.type=="A" or .type=="AAAA" or .type=="CNAME") | {id, name, type, content, proxied}' \
+      || return 1
   done
 }
-proxy_ustaw() { # proxy_ustaw true|false "id id ..."
-  local wartosc="$1" id n=0
-  for id in $2; do cf PATCH "/zones/$CF_ZONE/dns_records/$id" "{\"proxied\":$wartosc}" >/dev/null; n=$((n + 1)); done
-  log "DNS: proxy=$wartosc dla $n rekordów"
+proxy_ustaw() { # proxy_ustaw true|false "id id ..."; błąd, jeśli choć jeden rekord się nie zmienił
+  local wartosc="$1" id n=0 rc=0
+  for id in $2; do
+    if cf PATCH "/zones/$CF_ZONE/dns_records/$id" "{\"proxied\":$wartosc}" >/dev/null; then n=$((n + 1)); else rc=1; fi
+  done
+  log "DNS: proxy=$wartosc dla $n rekordów$([ "$rc" = 1 ] && echo ' (część się nie udała)')"
+  return "$rc"
 }
 wskazuje_na_github() { # czy treść rekordu prowadzi do GitHub Pages
   case "$1" in
@@ -124,7 +132,7 @@ zglos() { # zglos "tytuł" "treść": nowe zgłoszenie albo komentarz w otwartym
 
 # --- Start -------------------------------------------------------------------------------------
 for v in GH_TOKEN REPO CF_TOKEN CF_ZONE; do
-  if [ -z "${!v:-}" ]; then echo "Brak zmiennej $v (sekrety: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID)" >&2; exit 2; fi
+  if [ -z "${!v:-}" ]; then echo "Brak zmiennej $v (sekrety środowiska „cloudflare”: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID)" >&2; exit 2; fi
 done
 case "$TRYB" in sprawdz|odnow|wymus) ;; *) echo "Nieznany tryb: $TRYB (sprawdz | odnow | wymus)" >&2; exit 2 ;; esac
 for p in curl jq gh date; do command -v "$p" >/dev/null || { echo "Brak programu $p" >&2; exit 2; }; done
@@ -143,34 +151,58 @@ SSL=$(ssl_teraz)
 REK=$(rekordy)
 
 podsumuj "## Certyfikat $DOMENA ($TRYB)"
-podsumuj "- GitHub Pages: domena \`$CNAME\`, certyfikat \`$STAN\`, ważny do ${DO:-?} ($DNI dni)"
-podsumuj "- Cloudflare SSL/TLS: \`$SSL\`; token: \`$TOKEN_STATUS\`${TOKEN_DO:+, ważny do $TOKEN_DO}"
+podsumuj "- GitHub Pages: domena \`${CNAME:-(brak)}\`, certyfikat \`$STAN\`, ważny do ${DO:-?} ($DNI dni)"
+podsumuj "- Cloudflare SSL/TLS: \`$SSL\`; token: \`$TOKEN_STATUS\`"
+ZLE_CELE=0
 while IFS= read -r r; do
-  if [ -n "$r" ]; then podsumuj "- DNS: $(jq -r '"\(.type) \(.name) → \(.content), proxy: \(.proxied)"' <<<"$r")"; fi
+  if [ -z "$r" ]; then continue; fi
+  tresc=$(jq -r '.content' <<<"$r")
+  if wskazuje_na_github "$tresc"; then cel="$tresc"; else cel="(nie wskazuje na GitHub Pages)"; ZLE_CELE=1; fi
+  podsumuj "- DNS: $(jq -r '"\(.type) \(.name)"' <<<"$r") → $cel, proxy: $(jq -r '.proxied' <<<"$r")"
 done <<<"$REK"
+MA_APEX=$(jq -s --arg d "$DOMENA" 'map(select(.name == $d)) | length' <<<"$REK")
+MA_WWW=$(jq -s --arg d "www.$DOMENA" 'map(select(.name == $d)) | length' <<<"$REK")
 
 if [ "$TOKEN_STATUS" != active ] && [ "$TOKEN_STATUS" != nieznany ]; then echo "Token Cloudflare ma status $TOKEN_STATUS" >&2; exit 1; fi
 if [ -n "$TOKEN_DO" ] && [ "$(dni_do "${TOKEN_DO:0:10}")" -lt 30 ]; then
   zglos "Token Cloudflare dla automatu certyfikatu wygasa" \
-    "Token z sekretu \`CLOUDFLARE_API_TOKEN\` wygasa ${TOKEN_DO:0:10}. Utwórz nowy (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko $DOMENA) i podmień sekret."
+    "Token z sekretu \`CLOUDFLARE_API_TOKEN\` wygasa w ciągu 30 dni. Utwórz nowy (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko $DOMENA) i podmień sekret w środowisku „cloudflare”."
 fi
-if [ -z "$CNAME" ]; then echo "GitHub Pages nie ma ustawionej domeny — nie ruszam niczego" >&2; exit 1; fi
 
 POTRZEBA=0
-if [ "$TRYB" = wymus ] || ! dobry_stan "$STAN" || [ "$DNI" -lt "$PROG_DNI" ]; then POTRZEBA=1; fi
+if [ "$TRYB" = wymus ] || [ -z "$CNAME" ] || ! dobry_stan "$STAN" || [ "$DNI" -lt "$PROG_DNI" ]; then POTRZEBA=1; fi
 podsumuj "- Odnowienie potrzebne: $([ "$POTRZEBA" = 1 ] && echo tak || echo nie) (próg: $PROG_DNI dni)"
 
-if [ "$TRYB" = sprawdz ]; then exit 0; fi
+if [ "$TRYB" = sprawdz ]; then
+  if [ -z "$CNAME" ] || [ "$ZLE_CELE" = 1 ] || [ "$MA_APEX" = 0 ] || [ "$MA_WWW" = 0 ]; then
+    podsumuj "- **Uwaga:** brak domeny w Pages albo rekordów DNS domeny/www, albo rekord nie wskazuje na GitHub Pages."
+    exit 1
+  fi
+  exit 0
+fi
 
-# --- Certyfikat dobry: najwyżej powrót do „Full (strict)” -------------------------------------
+# --- Zanim cokolwiek zmienimy: rekordy muszą istnieć i prowadzić do GitHuba ------------------------
+if [ "$MA_APEX" = 0 ] || [ "$MA_WWW" = 0 ] || [ "$ZLE_CELE" = 1 ]; then
+  zglos "$TYTUL_BLEDU" "Rekordy DNS \`$DOMENA\` / \`www.$DOMENA\` nie istnieją albo któryś nie wskazuje na GitHub Pages (szczegóły w logu przebiegu). Automat niczego nie zmienił."
+  exit 1
+fi
+WSZYSTKIE_IDS=$(jq -r '.id' <<<"$REK" | tr '\n' ' ')
+BEZ_PROXY_IDS=$(jq -r 'select(.proxied != true) | .id' <<<"$REK" | tr '\n' ' ')
+
+# --- Certyfikat dobry: samonaprawa proxy i powrót do „Full (strict)” ------------------------------
 if [ "$POTRZEBA" = 0 ]; then
+  if [ -n "${BEZ_PROXY_IDS// /}" ]; then
+    proxy_ustaw true "$BEZ_PROXY_IDS" || { zglos "$TYTUL_BLEDU" "Nie udało się włączyć proxy Cloudflare dla rekordów domeny/www. Sprawdź DNS ręcznie."; exit 1; }
+    podsumuj "- Włączone proxy dla rekordów, które go nie miały (np. po przerwanym przebiegu)."
+    czekaj 60
+  fi
   if [ "$SSL" = full ]; then
     ssl_ustaw strict
     czekaj 30
     if strona_dziala; then
       podsumuj "- Cloudflare wrócił na „Full (strict)”, strona działa."
     else
-      ssl_ustaw full
+      ssl_ustaw full || true
       zglos "$TYTUL_BLEDU" "Certyfikat Pages jest dobry ($STAN, do $DO), ale strona nie działała przy „Full (strict)”. Cloudflare wrócił na „Full”, strona działa. Sprawdź ręcznie."
       exit 1
     fi
@@ -179,40 +211,43 @@ if [ "$POTRZEBA" = 0 ]; then
 fi
 
 # --- Odnawianie -------------------------------------------------------------------------------
-PROXY_IDS=$(jq -r 'select(.proxied == true) | .id' <<<"$REK" | tr '\n' ' ')
-while IFS= read -r r; do
-  [ -z "$r" ] && continue
-  tresc=$(jq -r '.content' <<<"$r")
-  if ! wskazuje_na_github "$tresc"; then
-    zglos "$TYTUL_BLEDU" "Rekord DNS $(jq -r '"\(.type) \(.name)"' <<<"$r") wskazuje na \`$tresc\`, a nie na GitHub Pages. Odnawianie przerwane bez żadnych zmian."
-    exit 1
-  fi
-done <<<"$REK"
-
 STARY_DO="$DO"
 ZMIENIONE_DNS=0
 USUNIETA_DOMENA=0
 OK=0
+if [ -z "$CNAME" ]; then
+  # przerwany przebieg zostawił Pages bez domeny: dodajemy ją przy odnawianiu niżej
+  USUNIETA_DOMENA=1
+  CNAME="$DOMENA"
+  podsumuj "- Pages nie ma domeny (przerwany przebieg?) — zostanie dodana ponownie."
+fi
 sprzatanie() {
-  local kod=$?
-  if [ "$USUNIETA_DOMENA" = 1 ]; then pages_ustaw "{\"cname\":\"$CNAME\"}" || log "Nie udało się przywrócić domeny w Pages!"; fi
-  if [ "$ZMIENIONE_DNS" = 1 ]; then proxy_ustaw true "$PROXY_IDS" || log "Nie udało się przywrócić proxy!"; fi
+  local kod=$? uwagi="" stan_strony
+  if [ "$USUNIETA_DOMENA" = 1 ]; then pages_ustaw "{\"cname\":\"$CNAME\"}" || uwagi="$uwagi domena nie wróciła do ustawień Pages;"; fi
+  if [ "$ZMIENIONE_DNS" = 1 ]; then proxy_ustaw true "$WSZYSTKIE_IDS" || uwagi="$uwagi proxy Cloudflare nie wróciło dla wszystkich rekordów;"; fi
   if [ "$OK" != 1 ]; then
-    ssl_ustaw full || log "Nie udało się ustawić Cloudflare na „Full”!"
-    zglos "$TYTUL_BLEDU" "Automat nie odnowił certyfikatu (przebieg: ${GITHUB_SERVER_URL:-https://github.com}/$REPO/actions/runs/${GITHUB_RUN_ID:-?}). Domena wróciła do Pages, proxy Cloudflare przywrócone, tryb SSL „Full”, więc strona działa. Ostatni stan certyfikatu: \`$STAN\`, ważny do ${DO:-?}."
-    podsumuj "- **Odnowienie nie powiodło się.** Strona zostaje na „Full”, zgłoszenie założone."
-    [ "$kod" = 0 ] && kod=1
+    ssl_ustaw full || uwagi="$uwagi tryb SSL nie przestawił się na „Full”;"
+    if [ -z "$uwagi" ]; then
+      stan_strony="Domena jest w Pages, proxy Cloudflare włączone, tryb SSL „Full”, więc strona działa."
+    else
+      stan_strony="**UWAGA — sprawdź ręcznie, strona może nie działać:**$uwagi Następny przebieg spróbuje to naprawić."
+    fi
+    zglos "$TYTUL_BLEDU" "Automat nie odnowił certyfikatu (przebieg: ${GITHUB_SERVER_URL:-https://github.com}/$REPO/actions/runs/${GITHUB_RUN_ID:-?}). $stan_strony Ostatni odczyt certyfikatu: \`$STAN\`, ważny do ${DO:-?}."
+    podsumuj "- **Odnowienie nie powiodło się.** ${uwagi:-Strona zostaje na „Full” i działa.} Zgłoszenie założone."
+    if [ "$kod" = 0 ]; then kod=1; fi
   fi
   exit "$kod"
 }
 trap sprzatanie EXIT
 
 # prawo zapisu do Pages sprawdzamy, zanim cokolwiek zmienimy (ta sama domena = bez zmian)
-pages_ustaw "{\"cname\":\"$CNAME\"}" || { log "Brak prawa zapisu do ustawień Pages"; exit 1; }
+if [ "$USUNIETA_DOMENA" = 0 ]; then
+  pages_ustaw "{\"cname\":\"$CNAME\"}" || { log "Brak prawa zapisu do ustawień Pages"; exit 1; }
+fi
 
 ssl_ustaw full
 ZMIENIONE_DNS=1
-proxy_ustaw false "$PROXY_IDS"
+proxy_ustaw false "$WSZYSTKIE_IDS"
 log "Czekam $DNS_MIN min, aż DNS zacznie wskazywać prosto na GitHub"
 czekaj $((DNS_MIN * 60))
 
@@ -223,8 +258,9 @@ pages_ustaw "{\"cname\":\"$CNAME\"}"
 USUNIETA_DOMENA=0
 log "Domena dodana ponownie w Pages; czekam na certyfikat (do $CZEKAJ_MIN min)"
 
-MINUT=0  # liczone przejściami pętli (każde to ok. minuta), nie zegarem — test na atrapach nie czeka
+MINUT=0        # liczone przejściami pętli (każde to ok. minuta), nie zegarem — test na atrapach nie czeka
 PONOWIONO=0
+WIDZIANO_ZLY=0 # czy po ponownym dodaniu domeny GitHub pokazał stan inny niż gotowy (= wystawia nowy)
 while :; do
   czekaj 60
   MINUT=$((MINUT + 1))
@@ -233,7 +269,10 @@ while :; do
   STAN=$(jq -r '.https_certificate.state // "brak"' <<<"$P")
   DO=$(jq -r '.https_certificate.expires_at // ""' <<<"$P")
   log "Po $MINUT min: certyfikat $STAN, ważny do ${DO:-?}"
-  if dobry_stan "$STAN" && [ -n "$DO" ] && { [ -z "$STARY_DO" ] || [[ "$DO" > "$STARY_DO" ]]; }; then break; fi
+  if ! dobry_stan "$STAN"; then WIDZIANO_ZLY=1; fi
+  # gotowe: dobry stan, ważny dłużej niż próg i naprawdę nowy (późniejsza data albo przeszedł przez wystawianie)
+  if dobry_stan "$STAN" && [ "$(dni_do "$DO")" -gt "$PROG_DNI" ] \
+    && { [ "$WIDZIANO_ZLY" = 1 ] || [ -z "$STARY_DO" ] || [[ "$DO" > "$STARY_DO" ]]; }; then break; fi
   if [ "$PONOWIONO" = 0 ] && [ "$MINUT" -ge 20 ] && { [ "$STAN" = errored ] || [ "$STAN" = bad_authz ]; }; then
     log "Stan $STAN po $MINUT min — dodaję domenę jeszcze raz"
     USUNIETA_DOMENA=1
@@ -248,15 +287,15 @@ podsumuj "- Nowy certyfikat: \`$STAN\`, ważny do $DO"
 
 for i in 1 2 3 4 5 6 7 8 9 10; do
   if pages_ustaw '{"https_enforced":true}' 2>/dev/null; then log "Wymuszanie HTTPS w Pages włączone"; break; fi
-  [ "$i" = 10 ] && log "Uwaga: nie udało się włączyć wymuszania HTTPS w Pages (Cloudflare i tak przekierowuje na HTTPS)"
+  if [ "$i" = 10 ]; then log "Uwaga: nie udało się włączyć wymuszania HTTPS w Pages (Cloudflare i tak przekierowuje na HTTPS)"; fi
   czekaj 30
 done
 
-proxy_ustaw true "$PROXY_IDS"
+proxy_ustaw true "$WSZYSTKIE_IDS"
 ZMIENIONE_DNS=0
 czekaj 60
 ssl_ustaw strict
 czekaj 30
 strona_dziala || exit 1
 OK=1
-podsumuj "- **Gotowe:** certyfikat odnowiony, proxy przywrócone, Cloudflare „Full (strict)”, strona działa."
+podsumuj "- **Gotowe:** certyfikat odnowiony, proxy włączone, Cloudflare „Full (strict)”, strona działa."

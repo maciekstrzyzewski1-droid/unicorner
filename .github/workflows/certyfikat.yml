@@ -1,8 +1,9 @@
 # Certyfikat HTTPS strony: co tydzień sprawdza certyfikat GitHub Pages dla unicorner.pl i w razie potrzeby
 # go odnawia (domena stoi za proxy Cloudflare, więc GitHub nie odnowi go sam). Logika i bezpieczniki:
 # narzedzia/certyfikat/odnow.sh. Ręcznie: Actions → „Certyfikat strony” → Run workflow (sprawdz / odnow / wymus).
-# Sekrety repo: CLOUDFLARE_API_TOKEN (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa unicorner.pl)
-# i CLOUDFLARE_ZONE_ID. Przy niepowodzeniu automat zostawia stronę działającą i zakłada zgłoszenie (issue).
+# Sekrety środowiska „cloudflare” (Settings → Environments; wdrożenia tylko z gałęzi main):
+# CLOUDFLARE_API_TOKEN (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa unicorner.pl) i CLOUDFLARE_ZONE_ID.
+# Przy niepowodzeniu automat zostawia stronę działającą i zakłada zgłoszenie (issue).
 name: Certyfikat strony
 
 on:
@@ -28,6 +29,7 @@ concurrency:
 jobs:
   certyfikat:
     if: github.ref == 'refs/heads/main'
+    environment: cloudflare   # sekrety Cloudflare tylko tu, środowisko dopuszcza wyłącznie main
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:

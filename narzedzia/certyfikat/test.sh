@@ -61,6 +61,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 ok() { echo '{"success":true,"result":{}}'; }
+blad() { echo '{"success":false,"errors":[{"code":10000,"message":"atrapa: błąd"}]}'; }
 case "$url" in
   https://api.cloudflare.com/client/v4/*)
     p="${url#https://api.cloudflare.com/client/v4}"
@@ -70,11 +71,13 @@ case "$url" in
       "PATCH /zones/Z/settings/ssl") jq -r .value <<<"$dane" > "$M/ssl"; echo "SSL $(cat "$M/ssl")" >> "$M/dziennik"; ok ;;
       "GET /zones/Z/settings/ssl_automatic_mode") echo '{"success":true,"result":{"value":"custom"}}' ;;
       "GET /zones/Z/dns_records?name=unicorner.pl&per_page=50")
+        if [ -e "$M/blad_apex" ]; then blad; exit 0; fi
         jq -n --argjson p "$(cat "$M/proxy_r1")" --arg c "$(cat "$M/content_r1")" \
           '{success:true,result:[{id:"r1",name:"unicorner.pl",type:"A",content:$c,proxied:$p},{id:"t1",name:"unicorner.pl",type:"TXT",content:"v=spf1",proxied:false}]}' ;;
       "GET /zones/Z/dns_records?name=www.unicorner.pl&per_page=50")
         jq -n --argjson p "$(cat "$M/proxy_r2")" '{success:true,result:[{id:"r2",name:"www.unicorner.pl",type:"CNAME",content:"maciekstrzyzewski1-droid.github.io",proxied:$p}]}' ;;
       "PATCH /zones/Z/dns_records/r1"|"PATCH /zones/Z/dns_records/r2")
+        if [ -e "$M/blad_proxy_true" ] && [ "$(jq -r .proxied <<<"$dane")" = true ]; then blad; exit 0; fi
         id="${p##*/}"; jq -r .proxied <<<"$dane" > "$M/proxy_$id"; echo "DNS $id $(cat "$M/proxy_$id")" >> "$M/dziennik"; ok ;;
       *) echo "{\"success\":false,\"errors\":[{\"message\":\"atrapa: nieznane $metoda $p\"}]}" ;;
     esac ;;
@@ -87,7 +90,7 @@ ATRAPA
 chmod +x "$TMP/bin/gh" "$TMP/bin/curl"
 
 przygotuj() { # przygotuj SCENARIUSZ STAN_CERT DATA_CERT SSL [ZAPIS_PAGES] [TRESC_R1]
-  M="$TMP/m-$RANDOM"; mkdir -p "$M"
+  M="$TMP/m-$RANDOM$RANDOM"; mkdir -p "$M"
   echo "$1" > "$M/scenariusz"; echo "$2" > "$M/cert_state"; echo "$3" > "$M/cert_expires"; echo "$4" > "$M/ssl"
   echo "${5:-tak}" > "$M/zapis_pages"; echo "${6:-185.199.108.153}" > "$M/content_r1"
   echo unicorner.pl > "$M/cname"; echo true > "$M/enforced"; echo 0 > "$M/polls"
@@ -102,10 +105,12 @@ oczekuj() { # oczekuj OPIS OCZEKIWANE RZECZYWISTE
   if [ "$2" = "$3" ]; then echo "  ok   $1"; else echo "  BŁĄD $1: oczekiwano «$2», jest «$3»"; BLEDY=$((BLEDY + 1)); fi
 }
 stan() { cat "$M/$1"; }
-liczba() { grep -c "$1" "$M/$2" || true; }
+liczba() { grep -c -- "$1" "$M/$2" || true; }
+niezero() { if [ "$KOD" -ne 0 ]; then echo 1; else echo 0; fi; }
 
 WCZORAJ=$(date -u -d '-1 day' +%F)
 ZA_80=$(date -u -d '+80 days' +%F)
+ZA_90=$(date -u -d '+90 days' +%F)
 ZA_10=$(date -u -d '+10 days' +%F)
 
 echo "1. Wygasły certyfikat (bad_authz) → udane odnowienie"
@@ -123,13 +128,14 @@ oczekuj "DNS only przed zmianą domeny" "DNS r1 false" "$(grep -m1 '^DNS' "$M/dz
 
 echo "2. Certyfikat się nie pojawia → bezpiecznik"
 CZEKAJ=25; przygotuj blad bad_authz "$WCZORAJ" strict; uruchom odnow; CZEKAJ=60
-oczekuj "kod wyjścia ≠ 0" 1 "$([ "$KOD" -ne 0 ] && echo 1 || echo 0)"
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
 oczekuj "Cloudflare na Full (strona działa)" full "$(stan ssl)"
 oczekuj "proxy domeny przywrócone" true "$(stan proxy_r1)"
 oczekuj "proxy www przywrócone" true "$(stan proxy_r2)"
 oczekuj "domena wróciła do Pages" unicorner.pl "$(stan cname)"
 oczekuj "ponowne dodanie domeny po 20 min" 2 "$(liczba '"cname":null' dziennik)"
 oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
+oczekuj "zgłoszenie: strona działa (bez UWAGA)" 0 "$(liczba 'UWAGA' zgloszenia)"
 
 echo "3. Tryb sprawdz → bez zmian"
 przygotuj ok bad_authz "$WCZORAJ" full; uruchom sprawdz
@@ -151,16 +157,50 @@ oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
 
 echo "6. Brak prawa zapisu do Pages → przerwane przed zmianą DNS"
 przygotuj ok bad_authz "$WCZORAJ" strict nie; uruchom odnow
-oczekuj "kod wyjścia ≠ 0" 1 "$([ "$KOD" -ne 0 ] && echo 1 || echo 0)"
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
 oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
 oczekuj "Cloudflare na Full" full "$(stan ssl)"
 oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
 
-echo "7. Rekord DNS nie wskazuje na GitHub → przerwane bez zmian"
+echo "7. Rekord DNS nie wskazuje na GitHub → przerwane bez zmian, bez adresu w zgłoszeniu"
 przygotuj ok bad_authz "$WCZORAJ" full tak 203.0.113.7; uruchom odnow
-oczekuj "kod wyjścia ≠ 0" 1 "$([ "$KOD" -ne 0 ] && echo 1 || echo 0)"
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
 oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
 oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
+oczekuj "adres rekordu nie trafia do zgłoszenia" 0 "$(liczba '203.0.113.7' zgloszenia)"
+oczekuj "adres rekordu nie trafia do raportu" 0 "$(liczba '203.0.113.7' wyjscie)"
+
+echo "8. Przerwany przebieg zostawił Pages bez domeny → domena wraca, certyfikat odnowiony"
+przygotuj ok bad_authz "$WCZORAJ" full; echo "" > "$M/cname"; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "domena w Pages" unicorner.pl "$(stan cname)"
+oczekuj "certyfikat" approved "$(stan cert_state)"
+oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
+
+echo "9. Dobry certyfikat, rekordy bez proxy (przerwany przebieg) → proxy włączone"
+przygotuj ok approved "$ZA_80" full; echo false > "$M/proxy_r1"; echo false > "$M/proxy_r2"; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "proxy domeny" true "$(stan proxy_r1)"
+oczekuj "proxy www" true "$(stan proxy_r2)"
+oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
+oczekuj "Pages nietknięte" 0 "$(liczba '^PAGES' dziennik)"
+
+echo "10. Błąd odczytu rekordów domeny → przerwane bez zmian"
+przygotuj ok bad_authz "$WCZORAJ" full; touch "$M/blad_apex"; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
+
+echo "11. wymus na świeżym certyfikacie → nowy certyfikat przyjęty"
+przygotuj ok approved "$ZA_90" strict; uruchom wymus
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
+oczekuj "brak zgłoszeń" 0 "$(liczba . zgloszenia)"
+
+echo "12. Przywracanie proxy się nie udaje → zgłoszenie ostrzega"
+CZEKAJ=5; przygotuj blad bad_authz "$WCZORAJ" full; touch "$M/blad_proxy_true"; uruchom odnow; CZEKAJ=60
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "zgłoszenie z ostrzeżeniem" 1 "$(liczba 'UWAGA' zgloszenia)"
+oczekuj "Cloudflare na Full" full "$(stan ssl)"
 
 if [ "$BLEDY" -gt 0 ]; then echo "Błędów: $BLEDY"; exit 1; fi
 echo "Wszystkie scenariusze OK."

@@ -24,8 +24,10 @@ i przy Cloudflare „Full (strict)” cała strona dawała 526). Robi to `.githu
 i ręcznie: Actions → „Certyfikat strony” → Run workflow), logika w `narzedzia/certyfikat/odnow.sh`, test na atrapach API
 w `narzedzia/certyfikat/test.sh` (uruchamia go CI na PR-ach). Gdy do wygaśnięcia zostaje < 30 dni: Cloudflare „Full”,
 DNS na „DNS only”, ponowne dodanie domeny w Pages, nowy certyfikat, proxy z powrotem, „Full (strict)”. Przy błędzie
-strona zostaje na „Full” (działa) i powstaje zgłoszenie (issue). Sekrety repo: `CLOUDFLARE_API_TOKEN`
-(Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa `unicorner.pl`) i `CLOUDFLARE_ZONE_ID`.
+strona zostaje na „Full” (działa) i powstaje zgłoszenie (issue); przebieg przerwany w połowie naprawia następny.
+Sekrety w środowisku `cloudflare` (Settings → Environments → cloudflare → Environment secrets; środowisko dopuszcza
+tylko gałąź `main`): `CLOUDFLARE_API_TOKEN` (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa `unicorner.pl`)
+i `CLOUDFLARE_ZONE_ID`.
 
 ---
 
