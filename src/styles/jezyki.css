@@ -215,15 +215,19 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
 .jz-l-dol.is-ok{background:#0b1a15;border-top-color:rgba(90,209,160,.55);}
 .jz-l-dol.is-bad{background:#1c0b13;border-top-color:rgba(255,92,138,.55);}
 .jz-l-dol.is-neutral{background:#130f26;border-top-color:var(--jz-line2);}
+/* po „Nie wiem”: neutralny fiolet, nie czerwień (to nie jest pomyłka ucznia, choć liczy się jak błąd) */
+.jz-l-dol.is-pokazane{background:var(--jz-s2);border-top:2px solid var(--jz-line2);}
 .jz-fb{flex:1 1 320px;min-width:0;max-height:40vh;max-height:40dvh;overflow-y:auto;}
 /* pusty region aria-live zostaje w drzewie dostępności (inaczej czytnik nie ogłosi „✓ / ✗”) */
 .jz-fb:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .jz-fb-h{display:block;font-family:var(--disp);font-size:1.15rem;}
 .is-ok .jz-fb-h{color:var(--jz-ok);}
 .is-bad .jz-fb-h{color:var(--jz-bad);}
-.is-neutral .jz-fb-h{color:var(--jz-v3);}
+.is-neutral .jz-fb-h,.is-pokazane .jz-fb-h{color:var(--jz-v3);}
 .jz-fb-pop{margin-top:6px;font-size:.98rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .jz-fb-pop b{color:#fff;}
+.jz-fb-odp{margin-top:6px;font-size:24px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.jz-fb-odp span{min-width:0;overflow-wrap:anywhere;}
 .jz-fb-x{color:#d9d4f5;font-size:.92rem;line-height:1.55;margin-top:6px;}
 .jz-fb-x b{color:#fff;}
 .jz-fb-lit{margin-top:8px;font-family:var(--disp);color:var(--jz-gold);}
@@ -233,6 +237,7 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
 @media (pointer:coarse){ .jz-l-znaki{display:none;} }
 .jz-l-akcje{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
 .jz-l-akcje .jz-btn{min-width:150px;}
+.jz-l-akcje .jz-podpowiedz{min-width:56px;width:56px;height:56px;padding:0;font-size:1.35rem;flex:none;}
 .jz-l-dol.is-ok .jz-btn-glow{background:linear-gradient(115deg,#2fbf71,var(--jz-ok));border-color:#b8f5d9;box-shadow:0 4px 0 #1b6e48,0 0 22px rgba(90,209,160,.35);}
 .jz-l-dol.is-bad .jz-btn-glow{background:linear-gradient(115deg,#ff2e7a,var(--jz-bad));border-color:#ffc1d3;box-shadow:0 4px 0 #8f1f45,0 0 22px rgba(255,92,138,.35);}
 
@@ -287,6 +292,13 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
   box-shadow:0 3px 0 var(--jz-cien);cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent;}
 .jz-kafel:active{transform:translateY(2px);box-shadow:0 1px 0 var(--jz-cien);}
 
+/* „Podpowiedź” 💡: wygaszona zła opcja, wzór odpowiedzi (stała szerokość: jedno podkreślenie to jedna litera), przypięty kafelek */
+.jz-opcja.is-wygaszona{opacity:.35;text-decoration:line-through;cursor:default;}
+.jz-wzor{margin:10px 2px 0;font-family:var(--mono);font-size:18px;letter-spacing:.12em;color:var(--jz-v3);overflow-wrap:anywhere;}
+.jz-pole.has-wzor::placeholder{font-family:var(--mono);font-size:18px;letter-spacing:.12em;color:var(--jz-v3);opacity:.8;}
+button.jz-luka.is-wzor::before{content:attr(data-wzor);font-family:var(--mono);font-size:18px;letter-spacing:.12em;color:var(--jz-v3);opacity:.8;}
+.jz-kafel.is-podpowiedz{border:2px dashed var(--jz-v);cursor:default;}
+
 /* pary */
 .jz-pary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 @media (max-width:400px){ .jz-para{font-size:.9rem;padding:10px 8px;} }
@@ -327,9 +339,23 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
 /* luki */
 .jz-luki-t{font-size:1.08rem;line-height:2.4;margin:0;}
 .jz-pole.jz-luka{display:inline-block;width:auto;max-width:100%;padding:6px 8px;border-radius:9px;margin:0 2px;line-height:1.4;}
+/* luka z bankiem słów: przycisk, nie pole (bez klawiatury) */
+.jz-luki-t:has(button.jz-luka){line-height:2.8;}
+button.jz-luka{display:inline-block;vertical-align:baseline;min-width:calc(var(--luka-n,4) * .62em + 20px);min-height:44px;padding:6px 10px;margin:0 2px;border-radius:10px;border:2px solid rgba(189,139,255,.3);background:#0d0b17;color:var(--text);font:inherit;font-size:18px;line-height:1.4;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+button.jz-luka.is-pusta{border-style:dashed;border-color:rgba(189,139,255,.45);}
+button.jz-luka.is-wybrana{border-style:solid;border-color:var(--jz-v);box-shadow:0 0 0 3px rgba(189,139,255,.18);}
+button.jz-luka.is-ok{border-color:var(--jz-ok);background:rgba(90,209,160,.08);box-shadow:none;cursor:default;}
+button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08);box-shadow:none;cursor:default;}
+.jz-chip:disabled{cursor:default;}
+.jz-luki-bank .jz-chip{min-height:44px;padding:8px 14px;}
 .jz-luka-pop{color:var(--jz-ok);font-weight:600;margin:0 4px;font-size:.92rem;}
-.jz-luki-bank{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;}
+.jz-luki-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;}
 .jz-luki-bank .jz-podp{width:100%;margin:0 0 2px;}
+
+/* dobra odpowiedź pokazana po „Nie wiem”: przerywana zielona ramka (jak brakująca opcja w „Zaznacz wszystkie”) */
+.jz-opcja.is-pokazane,.jz-pole.is-pokazane,.jz-pole.is-pokazane:focus,.jz-linia.is-pokazane,.jz-para.is-pokazane,.jz-chip.is-pokazane,.jz-odm-wart.is-pokazane,button.jz-luka.is-pokazane{
+  border:2px dashed var(--jz-ok);box-shadow:none;}
+.jz-pole.is-pokazane:focus-visible{outline-color:var(--jz-ok)!important;outline-offset:2px!important;}
 
 /* wypowiedź */
 .jz-pisz-t{resize:vertical;min-height:120px;line-height:1.5;}
@@ -346,6 +372,27 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
   .jz-kafel{font-size:18px;min-height:48px;}
   .jz-wpisz .jz-pole{font-size:20px;}
   .jz-odm .jz-pole{font-size:18px;}
+  /* skala poza ćwiczeniami (5.8 N6): karty „Nowe”, luki, podpowiedzi, sortowanie, wszystkie pola >=16 px */
+  .jz-nowe h2{font-size:clamp(1.5rem,6.4vw,1.75rem);}
+  .jz-nowe-t{font-size:18px;line-height:1.6;}
+  .jz-nowe .jz-tab{font-size:16px;}
+  .jz-nowe .jz-tab th,.jz-nowe .jz-tab td{padding:8px;}
+  .jz-nowe .jz-tab th{font-size:16px;}
+  /* szerokie tabele (4 kolumny i więcej): przewijają się w sobie, kolumna osób zostaje, prawa krawędź ma wyblaknięcie jako wskazówkę */
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)){display:block;overflow-x:auto;overscroll-behavior-x:contain;padding-right:28px;font-size:15px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);}
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)) th,.jz-nowe .jz-tab:has(tr > :nth-child(4)) td{padding:8px 6px;white-space:nowrap;font-size:15px;}
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)) :is(th,td):first-child{position:sticky;left:0;z-index:1;width:5.5rem;min-width:5.5rem;white-space:normal;font-size:14px;background:var(--jz-s1);box-shadow:1px 0 0 var(--jz-line);}
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)) th:first-child{background:var(--jz-s3);}
+  /* szeroka tabela bez nagłówka (miesiące): słowo i 🔊 w jednej linii, kolumna rośnie do najdłuższego słowa (septiembre) */
+  .jz-nowe .jz-tab:has(tr > :nth-child(4)):not(:has(thead)) td:first-child :is(span.es,span.obcy){white-space:nowrap;}
+  .jz-lekcja .jz-mow-mini::after{inset:-8px;}   /* tylko w oknie lekcji: ściągi i ścieżka bez zmian */
+  .jz-luki-t{font-size:20px;line-height:2.4;}
+  .jz-luki-t:has(button.jz-luka){line-height:2.8;}
+  .jz-lekcja .jz-podp{font-size:15px;}
+  .jz-chip{font-size:17px;min-height:44px;}
+  .jz-kosz > b{font-size:16px;}
+  .jz-lekcja input,.jz-lekcja textarea{font-size:max(16px,1em);}
   /* strefa odpowiedzi (.jz-odp = renderer.el) zjeżdża na dół karty, nad dolną belkę */
   .jz-l-body{display:flex;flex-direction:column;}
   .jz-cw,.jz-nowe,.jz-koniec{width:100%;}   /* w kolumnie flex margin:auto zwęziłby je do treści */
@@ -356,6 +403,9 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
   .jz-l-akcje{width:100%;flex-wrap:nowrap;}
   .jz-l-akcje .jz-btn{min-width:0;}
   .jz-l-akcje .jz-spr{flex:1;}
+  .jz-l-akcje .jz-nie-wiem{padding:0 16px;}
+  /* „Wybierz”, „Posłuchaj”, „Połącz w pary”: bez „Sprawdź” „Nie wiem” zajmuje całą belkę */
+  .jz-l-akcje:has(.jz-spr[hidden]) .jz-nie-wiem{flex:1;}
   .jz-l-akcje.is-koniec{flex-wrap:wrap;}
   .jz-l-akcje.is-koniec .jz-btn{flex:1;}
   .jz-l-akcje.is-koniec .jz-btn-glow{flex-basis:100%;order:-1;}

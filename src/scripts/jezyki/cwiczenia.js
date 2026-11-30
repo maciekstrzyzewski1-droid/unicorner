@@ -1,5 +1,5 @@
 import { $, $$, h, tasuj, ruch } from './dom.js';
-import { norm, bezAkc, porownaj, porownajForme, zaimekZwrotny } from './porownanie.js';
+import { norm, bezAkc, porownaj, porownajForme, zaimekZwrotny, wzorPodpowiedzi } from './porownanie.js';
 import { jezyk, mow, mowa, wskazowkaGlosu } from './mowa.js';
 
 const lng = () => jezyk().slice(0, 2);
@@ -70,6 +70,15 @@ function sprawdzOdmiane(pola, c) {
   return wynik;
 }
 
+// podpowiedź w typach z opcjami: pierwsza zła opcja (w kolejności DOM) szarzeje i przestaje być klikalna; null, gdy nie ma czego wygasić
+function wygasZlaOpcje(el, czyZla) {
+  const b = $$('.jz-opcja', el).find((x) => !x.classList.contains('is-wygaszona') && czyZla(x.dataset.v));
+  if (!b) return null;
+  b.classList.add('is-wygaszona');
+  b.disabled = true;
+  return b;
+}
+
 export const ETYKIETA = { wybor: 'Wybierz', wiele: 'Zaznacz wszystkie', wpisz: 'Wpisz', uloz: 'Ułóż zdanie', pary: 'Połącz w pary', kat: 'Posortuj', odm: 'Odmień', luki: 'Uzupełnij tekst', sluchaj: 'Posłuchaj', pisz: 'Twoja wypowiedź', fiszka: 'Fiszka' };
 // pasek znaków w dolnej belce (tylko komputer). „ü” nie występuje w żadnej odpowiedzi kursu, więc go nie ma;
 // ¿ i ¡ są, choć porównanie odpowiedzi ignoruje znaki przestankowe
@@ -109,12 +118,159 @@ export function pole(placeholder) {
   return i;
 }
 
+// luki z bankiem słów: luka to przycisk, nie pole, więc na telefonie nie wyskakuje klawiatura i nic się nie przybliża
+function lukaPrzycisk(alt, nr) {
+  const b = h('button', 'jz-luka');
+  b.type = 'button';
+  b.lang = jezyk();
+  b.setAttribute('aria-label', `Luka ${nr}, pusta`);
+  b.setAttribute('aria-pressed', 'false');
+  b.style.setProperty('--luka-n', String(Math.max(3, alt[0].length)));
+  return b;
+}
+
+function bankSlow(slowa, naKlik) {
+  const bank = h('div', 'jz-luki-bank');
+  bank.append(h('span', 'jz-podp', 'Słowa do wyboru (stuknij lukę, potem słowo):'));
+  const chipy = tasuj(slowa).map((s) => {
+    const b = h('button', 'jz-chip');
+    b.type = 'button';
+    b.lang = jezyk();
+    b.textContent = s;
+    b.addEventListener('click', () => naKlik(b));
+    bank.append(b);
+    return b;
+  });
+  return { bank, chipy };
+}
+
+// tekst luk z pierwszą dobrą odpowiedzią w każdej luce (do 🔊 i do „Nie wiem”)
+const pelnyTekst = (c) => c.tekst.replace(/\[\[(.+?)\]\]/g, (_, x) => x.split('|')[0]);
+
+function lukiZBankiem(c, gotowy) {
+  const el = h('div', 'jz-luki');
+  const tekst = h('p', 'jz-luki-t');
+  tekst.lang = jezyk();
+  const dobre = [];
+  const luki = [];      // przyciski-luki
+  const wstawione = []; // wstawione[i] = chip, który stoi w luce i, albo null
+  let wybrana = -1;
+  c.tekst.split(/\[\[(.+?)\]\]/).forEach((cz, i) => {
+    if (i % 2 === 0) { tekst.append(document.createTextNode(cz)); return; }
+    const alt = cz.split('|');
+    const b = lukaPrzycisk(alt, luki.length + 1);
+    const nr = luki.length;
+    dobre.push(alt);
+    luki.push(b);
+    wstawione.push(null);
+    b.addEventListener('click', () => { if (!el.dataset.zablokuj) stukniecieLuki(nr); });
+    tekst.append(b);
+  });
+  const pierwszaPusta = () => wstawione.findIndex((w) => !w);
+  const zaznacz = (nr) => {
+    wybrana = nr;
+    luki.forEach((b, k) => {
+      b.classList.toggle('is-wybrana', k === nr);
+      b.setAttribute('aria-pressed', String(k === nr));
+    });
+  };
+  // jedno miejsce, w którym luka dostaje słowo (ujawnij i podpowiedź wołają to samo); slowo domyślnie z chipa,
+  // „Nie wiem” podaje wzór odpowiedzi (chip może mieć inną wielkość liter albo go nie być)
+  const ustawSlowo = (nr, chip, slowo = chip ? chip.textContent : '') => {
+    wstawione[nr] = chip;
+    luki[nr].textContent = slowo;
+    const wzor = luki[nr].dataset.wzor;
+    luki[nr].classList.toggle('is-pusta', !slowo);
+    luki[nr].classList.toggle('is-wzor', !slowo && Boolean(wzor));   // wzór to tylko ::before z data-wzor, nie tekst luki
+    luki[nr].setAttribute('aria-label', slowo ? `Luka ${nr + 1}: ${slowo}` : `Luka ${nr + 1}, pusta${wzor ? `, podpowiedź: ${wzor}` : ''}`);
+    if (chip) { chip.classList.add('is-uzyte'); chip.disabled = true; }
+  };
+  const wyczysc = (nr) => {
+    const chip = wstawione[nr];
+    if (chip) { chip.classList.remove('is-uzyte'); chip.disabled = false; }
+    ustawSlowo(nr, null);
+  };
+  function stukniecieLuki(nr) {
+    if (wstawione[nr]) wyczysc(nr);
+    zaznacz(nr);
+    gotowy();
+  }
+  const { bank, chipy } = bankSlow(c.bank, (chip) => {
+    if (el.dataset.zablokuj || chip.disabled) return;
+    const cel = (wybrana >= 0 && !wstawione[wybrana]) ? wybrana : pierwszaPusta();
+    if (cel < 0) return;
+    ustawSlowo(cel, chip);
+    zaznacz(pierwszaPusta());
+    gotowy();
+  });
+  luki.forEach((b) => b.classList.add('is-pusta'));
+  zaznacz(0);
+  el.append(tekst, bank);
+  const zablokuj = () => {
+    el.dataset.zablokuj = '1';
+    zaznacz(-1);
+    chipy.forEach((b) => { b.disabled = true; });
+  };
+  return {
+    el, aktywnePole: () => null,
+    gotowe: () => wstawione.every(Boolean),
+    sprawdz() {
+      zablokuj();
+      return ocenLuki(c, luki, dobre, (b) => b.textContent);
+    },
+    ujawnij() {
+      luki.forEach((_, nr) => wyczysc(nr));
+      dobre.forEach((alt, nr) => {
+        const chip = chipy.find((b) => !b.disabled && norm(b.textContent) === norm(alt[0]));
+        ustawSlowo(nr, chip || null, alt[0]);
+        luki[nr].classList.add('is-pokazane');
+      });
+      zablokuj();
+      // tekst z dobrymi słowami widać w lukach: panel daje tylko 🔊 całego tekstu
+      return { poprawnie: null, mowic: pelnyTekst(c) };
+    },
+    podpowiedz() {
+      luki.forEach((b, nr) => {
+        b.dataset.wzor = wzorPodpowiedzi(dobre[nr][0]);
+        if (!wstawione[nr]) ustawSlowo(nr, null);   // odświeża klasę i etykietę pustej luki
+      });
+      return true;
+    },
+  };
+}
+
+// wspólna ocena luk (z bankiem i bez): klasy is-ok/is-bad, poprawna odpowiedź przy błędzie, wynik ćwiczenia
+function ocenLuki(c, elementy, dobre, wartosc) {
+  let ok = true, akcent = false;
+  const pisownia = [];
+  elementy.forEach((e, i) => {
+    const wpis = wartosc(e);
+    const w = porownaj(wpis, dobre[i]);
+    e.classList.add(w ? 'is-ok' : 'is-bad');
+    if (!w) ok = false;
+    // przy samym akcencie pokazujemy właściwą pisownię tego słowa, przy błędzie — dobrą odpowiedź
+    const wzor = w === 'akcent' ? (dobre[i].find((d) => bezAkc(d) === bezAkc(wpis)) || dobre[i][0]) : dobre[i][0];
+    if (w === 'akcent') { akcent = true; pisownia.push(wzor); }
+    if (w !== 'ok') { const pop = h('span', 'jz-luka-pop'); pop.lang = jezyk(); pop.textContent = wzor; e.after(pop); }
+  });
+  return { ok, akcent, poprawnie: ok && pisownia.length ? pisownia.join(', ') : null, mowic: pelnyTekst(c) };
+}
+
 /**
- * Każdy renderer zwraca { el, gotowe(), sprawdz() → { ok, akcent?, poprawnie?, mowic? }, pierwszyFokus?, aktywnePole?() }.
- * aktywnePole() mają renderery z polami tekstowymi: silnik podpina do niego pasek znaków w dolnej belce.
+ * Każdy renderer zwraca { el, gotowe(), sprawdz() → Wynik, natychmiastowy?, ujawnij?() → Wynik, podpowiedz?() → boolean,
+ *   pierwszyFokus?, aktywnePole?() → pole | null, klawisz?(n) }.
+ * Wynik = { ok, akcent?, neutral?, fiszka?, poprawnie?, mowic?, info? (HTML tylko z danych kursu), naglowek?, lista? (zwykły tekst) }.
+ * natychmiastowy: jedno stuknięcie jest odpowiedzią, więc silnik ukrywa „Sprawdź” (jednokrotny wybór, „Posłuchaj”);
+ *   pary i fiszka nie mają „Sprawdź” z racji typu i same wołają natychmiast().
+ * fiszka (w Wyniku): samoocena fiszki; „Jeszcze nie” gra krótki „pyk” zamiast dźwięku złej odpowiedzi.
+ * aktywnePole() zwraca pole tekstowe, do którego silnik podpina pasek znaków w dolnej belce; null (luki z bankiem) = bez paska.
+ * ujawnij() („Nie wiem”) blokuje ćwiczenie i pokazuje dobrą odpowiedź w widoku (klasa is-pokazane); w Wyniku zwraca tylko to,
+ *   czego w widoku nie widać (luki: samo 🔊, kategorie: nic, pary: lista par). Nie ma go „pisz” ani „fiszka”
+ *   (jej „Jeszcze nie” już liczy się jak błąd).
+ * podpowiedz() (💡, jedna na ćwiczenie) pokazuje wskazówkę w widoku; false = nie było czego pokazać.
  */
 export const R = {
-  wybor(c, gotowy) {
+  wybor(c, gotowy, natychmiast = () => {}) {
     const el = h('div', 'jz-opcje');
     const dobra = c.o[0];
     let wyb = null;
@@ -123,19 +279,20 @@ export const R = {
       b.type = 'button';
       b.dataset.v = o;
       b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', (e) => {
+      b.addEventListener('click', () => {
         if (el.dataset.zablokuj) return;
         $$('.jz-opcja', el).forEach((x) => { x.classList.remove('is-sel'); x.setAttribute('aria-pressed', 'false'); });
         b.classList.add('is-sel');
         b.setAttribute('aria-pressed', 'true');
         wyb = o;
         gotowy();
-        if (e.detail > 0) b.blur(); // klik myszą/palcem: Enter ma sprawdzić, a nie kliknąć opcję drugi raz
+        natychmiast();   // jeden wybór = odpowiedź: silnik od razu sprawdza (bez „Sprawdź”)
       });
       el.append(b);
     });
     return {
       el,
+      natychmiastowy: true,
       gotowe: () => wyb !== null,
       klawisz: (k) => { const b = $$('.jz-opcja', el)[k - 1]; if (b) b.click(); },
       sprawdz() {
@@ -143,10 +300,16 @@ export const R = {
         for (const b of $$('.jz-opcja', el)) { if (b.dataset.v === dobra) b.classList.add('is-ok'); else if (b.dataset.v === wyb) b.classList.add('is-bad'); }
         return { ok: wyb === dobra, poprawnie: dobra, mowic: dobra };
       },
+      ujawnij() {
+        el.dataset.zablokuj = '1';
+        for (const b of $$('.jz-opcja', el)) if (b.dataset.v === dobra) b.classList.add('is-pokazane');
+        return { poprawnie: dobra, mowic: dobra };
+      },
+      podpowiedz: () => Boolean(wygasZlaOpcje(el, (v) => v !== dobra)),
     };
   },
-  sluchaj(c, gotowy) {
-    const r = R.wybor(c, gotowy);
+  sluchaj(c, gotowy, natychmiast) {
+    const r = R.wybor(c, gotowy, natychmiast);
     const box = h('div', 'jz-sluchaj');
     const b = h('button', 'jz-gloso', '🔊 <span>Odtwórz</span>');
     b.type = 'button';
@@ -190,6 +353,24 @@ export const R = {
         }
         return { ok, poprawnie: [...dobre].join(' '), mowic: [...dobre].join(' ') };
       },
+      ujawnij() {
+        el.dataset.zablokuj = '1';
+        // zaznaczenia ucznia znikają: zostają tylko dobre odpowiedzi, oznaczone jako pokazane
+        for (const b of $$('.jz-opcja', el)) {
+          b.classList.remove('is-sel');
+          b.setAttribute('aria-pressed', 'false');
+          if (dobre.has(b.dataset.v)) b.classList.add('is-pokazane');
+        }
+        const t = [...dobre].join(' ');
+        return { poprawnie: t, mowic: t };
+      },
+      podpowiedz() {
+        const b = wygasZlaOpcje(el, (v) => !dobre.has(v));
+        if (!b) return false;
+        // zła opcja, którą uczeń już zaznaczył, przestaje być zaznaczona
+        if (wyb.delete(b.dataset.v)) { b.classList.remove('is-sel'); b.setAttribute('aria-pressed', 'false'); gotowy(); }
+        return true;
+      },
     };
   },
   wpisz(c, gotowy) {
@@ -207,6 +388,19 @@ export const R = {
         i.classList.add(w ? 'is-ok' : 'is-bad');
         return { ok: !!w, akcent: w === 'akcent', poprawnie: c.a[0], mowic: c.a[0] };
       },
+      ujawnij() {
+        i.value = c.a[0];
+        i.readOnly = true;
+        i.classList.add('is-pokazane');
+        return { poprawnie: c.a[0], mowic: c.a[0] };
+      },
+      podpowiedz() {
+        const wzor = h('p', 'jz-wzor');
+        wzor.lang = jezyk();
+        wzor.textContent = wzorPodpowiedzi(c.a[0]);
+        el.append(wzor);
+        return true;
+      },
     };
   },
   uloz(c, gotowy) {
@@ -221,7 +415,7 @@ export const R = {
       b.type = 'button';
       b.lang = jezyk();
       b.addEventListener('click', () => {
-        if (el.dataset.zablokuj) return;
+        if (el.dataset.zablokuj || b.dataset.staly) return;
         (b.parentElement === bank ? linia : bank).append(b);
         if (b.parentElement === linia && ruch()) b.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
         gotowy();
@@ -241,6 +435,30 @@ export const R = {
         const ok = wzory.includes(norm(wpis));
         linia.classList.add(ok ? 'is-ok' : 'is-bad');
         return { ok, poprawnie: c.a, mowic: c.a };
+      },
+      ujawnij() {
+        el.dataset.zablokuj = '1';
+        // słowa zdania po kolei do linii (przy powtórzonych słowach każdy kafelek raz), reszta wraca do banku
+        const kafle = $$('.jz-kafel', el);
+        const uzyte = new Set();
+        for (const t of cel) {
+          const k = kafle.find((x) => !uzyte.has(x) && x.textContent === t);
+          if (k) { uzyte.add(k); linia.append(k); }
+        }
+        bank.append(...kafle.filter((k) => !uzyte.has(k)));
+        linia.classList.add('is-pokazane');
+        return { poprawnie: c.a, mowic: c.a };
+      },
+      podpowiedz() {
+        // pierwszy kafelek zdania (najpierw z banku, potem z linii) stoi na początku linii i nie da się go ruszyć
+        const wg = (rodzic) => $$('.jz-kafel', rodzic).find((k) => k.textContent === cel[0]);
+        const k = wg(bank) || wg(linia);
+        if (!k) return false;
+        k.classList.add('is-podpowiedz');
+        k.dataset.staly = '1';
+        linia.prepend(k);
+        gotowy();
+        return true;
       },
     };
   },
@@ -284,6 +502,16 @@ export const R = {
       el,
       gotowe: () => dopasowane === c.p.length,
       sprawdz: () => ({ ok: bledy === 0, info: bledy ? `Pomyłki przy łączeniu: ${bledy}. Pary są już połączone poprawnie — zapamiętaj je.` : '' }),
+      ujawnij() {
+        el.dataset.zablokuj = '1';
+        lewy = prawy = null;
+        // niepołączone przyciski: pokazane i wyłączone; same pary wypisuje panel wyniku
+        for (const b of $$('.jz-para', el)) {
+          b.classList.remove('is-sel');
+          if (!b.disabled) { b.classList.add('is-pokazane'); b.disabled = true; }
+        }
+        return { poprawnie: null, mowic: null, lista: c.p.map(([a, b]) => `${a} = ${b}`) };
+      },
     };
   },
   kat(c, gotowy) {
@@ -346,6 +574,20 @@ export const R = {
         }
         return { ok: zle.length === 0, info: zle.length ? `Popraw: ${zle.join('; ')}.` : '' };
       },
+      ujawnij() {
+        el.dataset.zablokuj = '1';
+        if (wybrany) { wybrany.classList.remove('is-sel'); wybrany = null; }
+        el.classList.remove('is-wybor');
+        // każde słowo do pierwszej dozwolonej kategorii (kosze są w kolejności c.k); odpowiedź widać w koszach,
+        // więc panel nie wypisuje jej drugi raz
+        const wnetrza = $$('.jz-kosz-in', kosze);
+        for (const ch of $$('.jz-chip', el)) {
+          const e = c.e.find((x) => x[0] === ch.dataset.v);
+          wnetrza[dozwolone(e)[0]].append(ch);
+          ch.classList.add('is-pokazane');
+        }
+        return { poprawnie: null, mowic: null };
+      },
     };
   },
   odm(c, gotowy) {
@@ -368,9 +610,29 @@ export const R = {
       el, pierwszyFokus: pola[0], aktywnePole: () => akt,
       gotowe: () => pola.every((p) => p.value.trim()),
       sprawdz() { return sprawdzOdmiane(pola, c); },
+      ujawnij() {
+        pola.forEach((p, i) => {
+          const sp = h('span', 'jz-odm-wart is-pokazane');
+          sp.lang = jezyk();
+          sp.textContent = c.f[i];
+          p.replaceWith(sp);
+        });
+        return { poprawnie: null, mowic: c.f.join(', ') };
+      },
+      podpowiedz() {
+        let jest = false;
+        pola.forEach((p, i) => {
+          if (p.value.trim()) return;
+          p.placeholder = wzorPodpowiedzi(c.f[i]);
+          p.classList.add('has-wzor');
+          jest = true;
+        });
+        return jest;
+      },
     };
   },
   luki(c, gotowy) {
+    if (c.bank && c.bank.length) return lukiZBankiem(c, gotowy);
     const el = h('div', 'jz-luki');
     const dobre = [];
     const tekst = h('p', 'jz-luki-t');
@@ -394,58 +656,35 @@ export const R = {
     akt = pola[0];
     pola.forEach((p, k) => { p.enterKeyHint = k < pola.length - 1 ? 'next' : 'done'; });
     el.append(tekst);
-    if (c.bank && c.bank.length) {
-      const bank = h('div', 'jz-luki-bank');
-      bank.append(h('span', 'jz-podp', 'Słowa do wyboru (stuknij, żeby wstawić):'));
-      const chipy = [];
-      // przygaszone są dokładnie te słowa, które teraz stoją w polach (po skasowaniu albo nadpisaniu wracają)
-      const odswiezBank = () => {
-        const zostalo = pola.map((p) => norm(p.value)).filter(Boolean);
-        for (const b of chipy) {
-          const i = zostalo.indexOf(norm(b.textContent));
-          b.classList.toggle('is-uzyte', i >= 0);
-          if (i >= 0) zostalo.splice(i, 1);
-        }
-      };
-      pola.forEach((p) => p.addEventListener('input', odswiezBank));
-      for (const s of tasuj(c.bank)) {
-        const b = h('button', 'jz-chip', s);
-        b.type = 'button';
-        b.lang = jezyk();
-        chipy.push(b);
-        b.addEventListener('click', () => {
-          if (el.dataset.zablokuj) return;
-          const cel = (akt && !akt.value) ? akt : (pola.find((p) => !p.value) || akt);
-          if (!cel) return;
-          cel.value = s;
-          odswiezBank();
-          const nast = pola.find((p) => !p.value);
-          if (nast) { akt = nast; if (window.matchMedia('(pointer:fine)').matches) nast.focus({ preventScroll: true }); }
-          gotowy();
-        });
-        bank.append(b);
-      }
-      el.append(bank);
-    }
     return {
       el, pierwszyFokus: pola[0], aktywnePole: () => akt,
       gotowe: () => pola.every((p) => p.value.trim()),
       sprawdz() {
         el.dataset.zablokuj = '1';
-        let ok = true, akcent = false;
-        const pisownia = [];
+        pola.forEach((p) => { p.readOnly = true; });
+        return ocenLuki(c, pola, dobre, (p) => p.value);
+      },
+      ujawnij() {
+        el.dataset.zablokuj = '1';
         pola.forEach((p, i) => {
+          p.value = dobre[i][0];
           p.readOnly = true;
-          const w = porownaj(p.value, dobre[i]);
-          p.classList.add(w ? 'is-ok' : 'is-bad');
-          if (!w) ok = false;
-          // przy samym akcencie pokazujemy właściwą pisownię tego słowa, przy błędzie — dobrą odpowiedź
-          const wzor = w === 'akcent' ? (dobre[i].find((d) => bezAkc(d) === bezAkc(p.value)) || dobre[i][0]) : dobre[i][0];
-          if (w === 'akcent') { akcent = true; pisownia.push(wzor); }
-          if (w !== 'ok') { const pop = h('span', 'jz-luka-pop'); pop.lang = jezyk(); pop.textContent = wzor; p.after(pop); }
+          p.classList.add('is-pokazane');
         });
-        const pelny = c.tekst.replace(/\[\[(.+?)\]\]/g, (_, a) => a.split('|')[0]);
-        return { ok, akcent, poprawnie: ok && pisownia.length ? pisownia.join(', ') : null, mowic: pelny };
+        // tekst z dobrymi słowami widać w polach: panel daje tylko 🔊 całego tekstu
+        return { poprawnie: null, mowic: pelnyTekst(c) };
+      },
+      podpowiedz() {
+        let jest = false;
+        pola.forEach((p, i) => {
+          if (p.value.trim()) return;
+          const wzor = wzorPodpowiedzi(dobre[i][0]);
+          p.placeholder = wzor;
+          p.classList.add('has-wzor');
+          p.size = Math.max(p.size, wzor.length + 1);
+          jest = true;
+        });
+        return jest;
       },
     };
   },

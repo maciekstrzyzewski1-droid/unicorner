@@ -4,9 +4,17 @@
 // węzłów, prowadzimy lekcje i zapisujemy postęp w localStorage (bez logowania; prywatne okno = brak zapisu).
 import { awatar } from './awatar.js';
 import { $, $$, h, tasuj, ruch } from './dom.js';
-import { ustawJezyk, mowa, przyciskMowy, ozywMowe } from './mowa.js';
+import { ustawJezyk, jezyk, mowa, przyciskMowy, ozywMowe } from './mowa.js';
 import { R, ETYKIETA, klawiatura, ustawPo } from './cwiczenia.js';
 import { dzwiek, dzwiekWl, ustawDzwiek } from './dzwiek.js';
+import { ocena, tekstPokazane } from './punktacja.js';
+import { zablokujStrone, odblokujStrone, wejdzDoLekcji, wyjdzZLekcji, wyczyscAdres } from './ekran.js';
+
+/** Tyle ms po pojawieniu się „Dalej” stuknięcie w niego nic nie robi (podwójne stuknięcie „Nie wiem”). */
+const BLOKADA_DALEJ_MS = 350;
+
+/** Element ze zwykłym tekstem (tekst z odpowiedzi albo z widoku nigdy nie idzie przez innerHTML). */
+const zTekstem = (tag, cls, tekst) => { const e = h(tag, cls); e.textContent = tekst; return e; };
 
 let KURS = null;
 
@@ -17,6 +25,7 @@ const dzienPrzed = (s) => { const [r, m, d] = s.split('-').map(Number); return d
 const wczoraj = () => dzienPrzed(dzis());
 function nowyStan() { return { xp: 0, dzien: { data: dzis(), xp: 0 }, seria: { n: 0, ostatni: null }, lekcje: {}, odznaki: {}, bledy: [], odblok: {}, comboMax: 0, cel: 30 }; }
 let KLUCZ = '';
+const MAKS_BLEDOW = 80;   // tyle ćwiczeń mieści „Powtórz błędy” (napraw() przycina zapis do tej samej liczby)
 let st = nowyStan();
 const obiekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const liczba = (x, d = 0) => (Number.isFinite(x) && x >= 0 ? x : d);
@@ -273,10 +282,11 @@ function zestaw(w) {
   return [...zwykle.slice(0, n - Math.min(pisz.length, 1)), ...tasuj(pisz).slice(0, 1)];
 }
 
+/** Otwiera okno lekcji; true, gdy się otworzyło. */
 function otworz(w) {
-  if ($('.jz-lekcja')) return;                 // nigdy dwie lekcje naraz
+  if ($('.jz-lekcja')) return false;           // nigdy dwie lekcje naraz
   const klucze = zestaw(w);
-  if (!klucze.length) return;
+  if (!klucze.length) return false;
   const powrot = document.activeElement;       // tu wróci fokus po zamknięciu
   const dzienStartu = dzis();                  // seria liczy dzień rozpoczęcia lekcji
   document.documentElement.classList.add('jz-lock');
@@ -288,7 +298,7 @@ function otworz(w) {
   // .jz-lekcja zawsze kryje cały ekran (tło i kratka); do widocznej części ekranu dopasowuje się tylko ramka
   box.innerHTML = `<div class="jz-l-ramka"><div class="jz-l-top"><button type="button" class="jz-x" aria-label="Zamknij lekcję">✕</button><div class="jz-l-pasek" aria-hidden="true"><i></i></div><span class="jz-combo" aria-live="polite"></span><button type="button" class="jz-dzw" aria-label="Dźwięki lekcji"></button></div>
     <div class="jz-l-haslo" hidden></div><div class="jz-l-body"></div>
-    <div class="jz-l-dol"><div class="jz-fb" aria-live="polite"></div><div class="jz-l-znaki" hidden></div><div class="jz-l-akcje"><button type="button" class="jz-btn jz-btn-glow jz-spr" disabled>Sprawdź</button></div></div></div>`;
+    <div class="jz-l-dol"><div class="jz-fb" aria-live="polite"></div><div class="jz-l-znaki" hidden></div><div class="jz-l-akcje"><button type="button" class="jz-btn jz-btn-ghost jz-nie-wiem" hidden>Nie wiem</button><button type="button" class="jz-btn jz-btn-ghost jz-podpowiedz" aria-label="Podpowiedź" hidden>💡</button><button type="button" class="jz-btn jz-btn-glow jz-spr" disabled>Sprawdź</button></div></div></div>`;
   document.body.append(box);
   // tło za oknem: bez Tab, kliknięć i Entera (aria-modal sam tego nie robi)
   const uspione = [...document.body.children].filter((e) => e !== box && !e.inert);
@@ -296,6 +306,7 @@ function otworz(w) {
   box.focus({ preventScroll: true });
   const body = $('.jz-l-body', box), fb = $('.jz-fb', box), spr = $('.jz-spr', box), dol = $('.jz-l-dol', box);
   const haslo = $('.jz-l-haslo', box), ramka = $('.jz-l-ramka', box), znaki = $('.jz-l-znaki', box);
+  const nieWiemBtn = $('.jz-nie-wiem', box), podpBtn = $('.jz-podpowiedz', box);
   const dzw = $('.jz-dzw', box);
   const pokazDzw = () => { const wl = dzwiekWl(); dzw.textContent = wl ? '🔊' : '🔇'; dzw.setAttribute('aria-pressed', String(wl)); };
   pokazDzw();
@@ -324,11 +335,13 @@ function otworz(w) {
   const unik = new Set(klucze.filter((k) => CW.get(k).t !== 'pisz'));
   const pierwszaDobra = new Set();
   const zle = new Set();
-  let poz = 0, combo = 0, xpL = 0, faza = 'cw', biez = null, renderer = null;
+  let poz = 0, combo = 0, xpL = 0, faza = 'cw', biez = null, renderer = null, zPodp = false;
+  let dalejOd = 0;   // performance.now() pojawienia się „Dalej”/„Zakończ” (blokada podwójnego stuknięcia)
   const boss = w.typ === 'boss';
   const retoWynik = boss ? w.l.retos.map(() => ({ ok: true, koniec: false })) : [];
 
-  const zamknijLekcje = () => {
+  // samo okno: strona zostaje zablokowana, a wpis w historii nasz (przejmie je następna lekcja)
+  const usunOkno = () => {
     box.remove();
     document.removeEventListener('keydown', klaw);
     if (vv) { vv.removeEventListener('resize', dopasuj); vv.removeEventListener('scroll', dopasuj); }
@@ -338,10 +351,20 @@ function otworz(w) {
     odswiez();
     if (powrot?.isConnected) powrot.focus({ preventScroll: true });
   };
-  $('.jz-x', box).addEventListener('click', () => {
+  /** Koniec lekcji: jej wpis znika z historii, a strona wraca w to samo miejsce. */
+  const zamknijLekcje = () => { usunOkno(); wyjdzZLekcji(); odblokujStrone(); };
+  /** „Powtórz” i „Następna lekcja”: bez cofania historii, bo popstate z back() zamknąłby nową lekcję. */
+  const przejdzDo = (nowy) => { usunOkno(); if (!otworz(nowy)) { wyjdzZLekcji(); odblokujStrone(); } };
+  // ✕, Escape i systemowe „wstecz”: na początku i na końcu zamykają od razu, w trakcie lekcji pytają
+  const sprobujZamknac = () => {
     if (faza === 'koniec' || faza === 'nowe' || poz === 0) return zamknijLekcje();
+    if ($('.jz-modal-tlo')) return;            // pytanie już jest na ekranie (drugie „wstecz”)
     modal('<h3>Przerwać lekcję?</h3><p>Postęp tej lekcji przepadnie. XP za już rozwiązane ćwiczenia zostaje.</p>', [['Zostaję', 'jz-btn-glow'], ['Przerwij', 'jz-btn-ghost', zamknijLekcje]]);
-  });
+  };
+  $('.jz-x', box).addEventListener('click', sprobujZamknac);
+  // wpis w historii przed blokadą: przeglądarka zapamięta przy nim prawdziwe miejsce strony
+  wejdzDoLekcji(w.id, sprobujZamknac);
+  zablokujStrone();
 
   const pasek = () => { $('.jz-l-pasek i', box).style.width = `${(poz / kolejka.length) * 100}%`; };
   const pokazHaslo = () => {
@@ -384,66 +407,62 @@ function otworz(w) {
     // pasek znaków w dolnej belce (na dotyku ukrywa go CSS): tylko przy ćwiczeniach z polem
     znaki.replaceChildren();
     // KURS.znaki: własny zestaw znaków; pusta lista = bez paska (np. angielski)
-    const zZnakami = renderer.aktywnePole && (!KURS.znaki || KURS.znaki.length > 0);
+    // aktywnePole() === null (luki z bankiem): pole jest, ale nie tekstowe, więc bez paska
+    const zZnakami = Boolean(renderer.aktywnePole?.()) && (!KURS.znaki || KURS.znaki.length > 0);
     if (zZnakami) znaki.append(klawiatura(renderer.aktywnePole, KURS.znaki || undefined));
     znaki.hidden = !zZnakami;
     ustawPrzycisk(c.t === 'pisz' ? 'Pokaż wzór' : 'Sprawdź', 'spr');
     spr.disabled = !renderer.gotowe();
-    spr.hidden = c.t === 'pary' || c.t === 'fiszka';
+    // „Połącz w pary”, fiszka i jednokrotny wybór sprawdzają się same: „Sprawdź” wraca dopiero jako „Dalej”/„Zakończ”
+    spr.hidden = c.t === 'pary' || c.t === 'fiszka' || Boolean(renderer.natychmiastowy);
+    // „Nie wiem” działa od razu, także przy pustych polach; „Twoja wypowiedź” go nie ma (brak ujawnij),
+    // fiszka też nie (jej „Jeszcze nie” już liczy się jak błąd)
+    nieWiemBtn.hidden = !renderer.ujawnij;
+    // jedna podpowiedź na ćwiczenie; nie ma jej w escape roomie ani w typach bez `podpowiedz`
+    zPodp = false;
+    podpBtn.hidden = !renderer.podpowiedz || boss;
+    podpBtn.disabled = false;
     if (ruch()) karta.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
     if (renderer.pierwszyFokus && window.matchMedia('(pointer:fine)').matches) renderer.pierwszyFokus.focus({ preventScroll: true });
     else { q.tabIndex = -1; q.focus({ preventScroll: true }); }   // nie na wyłączonym „Sprawdź” i nie pod oknem
     body.scrollTop = 0;
   }
 
-  function sprawdz() {
-    if (faza !== 'cw' || !renderer || !renderer.gotowe()) return;
-    faza = 'fb';
-    const c = CW.get(biez.k);
-    // klawiatura ekranowa chowa się, więc panel wyniku jest widoczny; pasek znaków po sprawdzeniu znika
+  /** Wynik ocena() w stanie lekcji i w zapisie; ta sama ścieżka dla odpowiedzi i „Nie wiem”. */
+  function zastosuj(o, c) {
+    combo = o.combo;
+    st.comboMax = Math.max(st.comboMax, combo);
+    if (o.xp) { xpL += o.xp; dodajXp(o.xp); }
+    if (o.pierwszaDobra) pierwszaDobra.add(biez.k);
+    if (o.usunZBledow) st.bledy = st.bledy.filter((k) => k !== biez.k);
+    if (o.doBledow) {
+      zle.add(biez.k);
+      if (!st.bledy.includes(biez.k)) st.bledy = [...st.bledy, biez.k].slice(-MAKS_BLEDOW);
+    }
+    if (o.etapZly) retoWynik[c.reto].ok = false;
+    if (o.powtorz) kolejka.push({ k: biez.k, proba: biez.proba + 1 });
+    zapisz();
+  }
+
+  // klawiatura ekranowa chowa się, więc panel wyniku jest widoczny; pasek znaków po odpowiedzi znika
+  function schowajWpisywanie() {
     if (document.activeElement instanceof Element && document.activeElement.matches('.jz-pole')) document.activeElement.blur();
     znaki.hidden = true;
-    const r = renderer.sprawdz();
-    const pierwsza = biez.proba === 0;
-    if (!r.neutral) {
-      if (r.ok) {
-        if (pierwsza) pierwszaDobra.add(biez.k);
-        combo++;
-        st.comboMax = Math.max(st.comboMax, combo);
-        let z = 1;
-        if (combo > 0 && combo % 5 === 0) z += 2;
-        xpL += z; dodajXp(z);
-        if (w.typ === 'bledy') st.bledy = st.bledy.filter((k) => k !== biez.k);
-      } else {
-        combo = 0;
-        zle.add(biez.k);
-        if (!st.bledy.includes(biez.k)) st.bledy.push(biez.k);
-        if (st.bledy.length > 80) st.bledy = st.bledy.slice(-80);
-        if (boss) retoWynik[c.reto].ok = false;
-        else if (biez.proba < 1) kolejka.push({ k: biez.k, proba: biez.proba + 1 });
-      }
-    }
-    zapisz();
-    if (!r.neutral) dzwiek(r.ok ? 'ok' : (r.fiszka ? 'pyk' : 'zle'));
+  }
+  const liniaOdsluchu = (mowic) => {
+    const p = h('div', 'jz-fb-pop', '');
+    p.append(przyciskMowy(mowic), h('span', 'jz-podp', ' odsłuchaj'));
+    return p;
+  };
+  // wyjaśnienie z danych kursu (HTML tylko z repo)
+  const dodajWyjasnienie = (c) => { if (c.x) { const x = h('div', 'jz-fb-x', c.x); ozywMowe(x); fb.append(x); } };
+
+  // wspólny koniec sprawdz() i nieWiem(): combo, litera hasła po etapie escape roomu, „Dalej”/„Zakończ”, fokus
+  function pokazDalej(c) {
+    if (ruch()) dol.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' });
     const combEl = $('.jz-combo', box);
     combEl.textContent = combo >= 3 ? `×${combo} combo` : '';
     if (combo >= 3 && combo % 5 === 0 && ruch()) combEl.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' });
-
-    const naglowek = r.naglowek || (r.neutral ? '📝 Porównaj ze wzorem' : (r.ok ? (r.akcent ? (KURS.uwagaPisownia || '✓ Dobrze — uwaga na akcent') : (() => { const p = KURS.pochwaly || ['¡Muy bien!', '¡Perfecto!', '¡Genial!', 'Dobrze!']; return `✓ ${p[Math.floor(Math.random() * p.length)]}`; })()) : '✗ Nie tym razem'));
-    dol.className = `jz-l-dol ${r.neutral ? 'is-neutral' : (r.ok ? 'is-ok' : 'is-bad')}`;
-    fb.innerHTML = `<b class="jz-fb-h">${naglowek}</b>`;
-    if (r.poprawnie && (r.akcent || !r.ok)) {
-      const p = h('div', 'jz-fb-pop', `${r.ok ? 'Pisownia' : 'Poprawnie'}: <b lang="${KURS.jezyk.slice(0, 2)}">${r.poprawnie}</b> `);
-      if (r.mowic) p.append(przyciskMowy(r.mowic));
-      fb.append(p);
-    } else if (r.mowic && !r.neutral) {
-      const p = h('div', 'jz-fb-pop', '');
-      p.append(przyciskMowy(r.mowic), h('span', 'jz-podp', ' odsłuchaj'));
-      fb.append(p);
-    }
-    if (r.info) fb.append(h('div', 'jz-fb-x', r.info));
-    if (c.x) { const x = h('div', 'jz-fb-x', c.x); ozywMowe(x); fb.append(x); }
-    if (r.neutral && r.mowic) fb.append(przyciskMowy(r.mowic));
     // boss: koniec etapu → litera hasła
     if (boss) {
       const nast = kolejka[poz + 1];
@@ -453,10 +472,72 @@ function otworz(w) {
         fb.append(h('div', 'jz-fb-lit', `🔓 Litera hasła: <b>${w.l.haslo[c.reto]}</b>`));
       }
     }
+    nieWiemBtn.hidden = true;
+    podpBtn.hidden = true;
     spr.hidden = false;
     spr.disabled = false;
     ustawPrzycisk(poz + 1 >= kolejka.length ? 'Zakończ' : 'Dalej', 'dalej');
+    dalejOd = performance.now();
     spr.focus({ preventScroll: true });
+  }
+
+  function sprawdz() {
+    if (faza !== 'cw' || !renderer || !renderer.gotowe()) return;
+    faza = 'fb';
+    const c = CW.get(biez.k);
+    schowajWpisywanie();
+    const r = renderer.sprawdz();
+    zastosuj(ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : 'zle', zPodpowiedzia: zPodp, proba: biez.proba, combo, typ: w.typ }), c);
+    if (!r.neutral) dzwiek(r.ok ? 'ok' : (r.fiszka ? 'pyk' : 'zle'));   // dobra z podpowiedzią: zwykły dźwięk „dobrze”
+
+    const naglowek = r.naglowek || (r.neutral ? '📝 Porównaj ze wzorem' : (r.ok ? (r.akcent ? (KURS.uwagaPisownia || '✓ Dobrze — uwaga na akcent') : zPodp ? '✓ Dobrze, z podpowiedzią' : (() => { const p = KURS.pochwaly || ['¡Muy bien!', '¡Perfecto!', '¡Genial!', 'Dobrze!']; return `✓ ${p[Math.floor(Math.random() * p.length)]}`; })()) : '✗ Nie tym razem'));
+    dol.className = `jz-l-dol ${r.neutral ? 'is-neutral' : (r.ok ? 'is-ok' : 'is-bad')}`;
+    fb.innerHTML = `<b class="jz-fb-h">${naglowek}</b>`;
+    if (r.poprawnie && (r.akcent || !r.ok)) {
+      const p = h('div', 'jz-fb-pop', `${r.ok ? 'Pisownia' : 'Poprawnie'}: <b lang="${KURS.jezyk.slice(0, 2)}">${r.poprawnie}</b> `);
+      if (r.mowic) p.append(przyciskMowy(r.mowic));
+      fb.append(p);
+    } else if (r.mowic && !r.neutral) {
+      fb.append(liniaOdsluchu(r.mowic));
+    }
+    if (r.info) fb.append(h('div', 'jz-fb-x', r.info));
+    dodajWyjasnienie(c);
+    if (r.neutral && r.mowic) fb.append(przyciskMowy(r.mowic));
+    pokazDalej(c);
+  }
+
+  /** „Nie wiem”: renderer pokazuje dobrą odpowiedź, a punktacja liczy to tak samo jak złą odpowiedź. */
+  function nieWiem() {
+    if (faza !== 'cw' || !renderer?.ujawnij) return;
+    faza = 'fb';
+    const c = CW.get(biez.k);
+    schowajWpisywanie();
+    const r = renderer.ujawnij();
+    const o = ocena({ wynik: 'pokazane', proba: biez.proba, combo, typ: w.typ });
+    zastosuj(o, c);
+    dzwiek('zle');   // liczy się jak błąd, więc brzmi jak zła odpowiedź
+    dol.className = 'jz-l-dol is-pokazane';
+    // wszystko, co pochodzi z odpowiedzi i z widoku, wstawiamy jako zwykły tekst
+    fb.replaceChildren(zTekstem('b', 'jz-fb-h', 'Odpowiedź'));
+    if (r.poprawnie) {
+      const odp = h('div', 'jz-fb-odp');
+      const s = zTekstem('span', '', r.poprawnie);
+      s.lang = jezyk();
+      odp.append(s);
+      if (r.mowic) odp.append(przyciskMowy(r.mowic));
+      fb.append(odp);
+    } else if (r.mowic) {
+      fb.append(liniaOdsluchu(r.mowic));
+    }
+    // co dalej z ćwiczeniem i wyjaśnienie przed listą: na telefonie panel jest niski, a lista bywa długa
+    fb.append(zTekstem('p', 'jz-fb-x', tekstPokazane({ typ: w.typ, powtorz: o.powtorz })));
+    dodajWyjasnienie(c);
+    if (r.lista?.length) {
+      const ul = h('ul', 'jz-lista');
+      ul.append(...r.lista.map((t) => zTekstem('li', '', t)));
+      fb.append(ul);
+    }
+    pokazDalej(c);
   }
 
   function dalej() {
@@ -513,12 +594,12 @@ function otworz(w) {
     akcje.innerHTML = '';
     akcje.classList.add('is-koniec');
     const b1 = h('button', 'jz-btn jz-btn-ghost', 'Powtórz'); b1.type = 'button';
-    b1.addEventListener('click', () => { zamknijLekcje(); otworz(w); });
+    b1.addEventListener('click', () => przejdzDo(w));
     // po naprawieniu wszystkich błędów nie ma czego powtarzać
     if (w.typ !== 'bledy' || st.bledy.some((key) => CW.has(key))) akcje.append(b1);
     if (nast && w.typ !== 'bledy') {
       const b2 = h('button', 'jz-btn jz-btn-glow', 'Następna lekcja →'); b2.type = 'button';
-      b2.addEventListener('click', () => { zamknijLekcje(); otworz(nast); });
+      b2.addEventListener('click', () => przejdzDo(nast));
       akcje.append(b2);
     }
     const b3 = h('button', 'jz-btn', 'Ścieżka'); b3.type = 'button';
@@ -528,18 +609,29 @@ function otworz(w) {
   }
 
   let nastNowe = null;
-  spr.addEventListener('click', () => {
+  spr.addEventListener('click', (e) => {
     if (faza === 'nowe') nastNowe && nastNowe();
-    else if (spr.dataset.tryb === 'dalej') dalej();
-    else sprawdz();
+    else if (spr.dataset.tryb === 'dalej') {
+      // drugie stuknięcie podwójnego „Nie wiem” trafia w „Dalej” w tym samym miejscu: nie przeskakuje odpowiedzi.
+      // Tylko prawdziwe stuknięcia (isTrusted): .click() z kodu (test przejścia lekcji) działa od razu
+      if (e.isTrusted && performance.now() - dalejOd < BLOKADA_DALEJ_MS) return;
+      dalej();
+    } else sprawdz();
+  });
+  nieWiemBtn.addEventListener('click', nieWiem);
+  podpBtn.addEventListener('click', () => {
+    if (faza !== 'cw' || zPodp || !renderer?.podpowiedz) return;
+    if (renderer.podpowiedz()) zPodp = true;
+    podpBtn.disabled = true;   // jedna na ćwiczenie, także gdy nie było czego pokazać
+    // fokus nie zostaje na wyłączonym przycisku: wraca do pola albo do pytania
+    const pole = renderer.aktywnePole?.();
+    (pole && !pole.readOnly ? pole : $('.jz-q', body)).focus({ preventScroll: true });
   });
 
   function klaw(e) {
     if ($('.jz-modal-tlo')) return;
     if (e.key === 'Escape') { $('.jz-x', box).click(); return; }
     if (faza === 'cw' && /^[1-4]$/.test(e.key) && renderer?.klawisz && !(e.target instanceof HTMLInputElement)) renderer.klawisz(Number(e.key));
-    // Enter na zaznaczonej opcji jednego wyboru = sprawdź (zamiast klikać ją drugi raz)
-    if (e.key === 'Enter' && faza === 'cw' && e.target instanceof Element && e.target.matches('.jz-opcja.is-sel') && !e.target.closest('.jz-wiele') && renderer?.gotowe()) { e.preventDefault(); sprawdz(); return; }
     // Enter w polu, gdy nie wszystko wypełnione: przejdź do następnego pustego pola (klawiatura „dalej” na telefonie)
     if (e.key === 'Enter' && faza === 'cw' && e.target instanceof HTMLInputElement && renderer && !renderer.gotowe()) {
       e.preventDefault();
@@ -579,6 +671,7 @@ function otworz(w) {
   } else {
     pokazCwiczenie();
   }
+  return true;
 }
 
 // ── start ──
@@ -589,6 +682,7 @@ function otworz(w) {
  */
 export function start({ kurs, odznaki } = {}) {
   if (!kurs || !document.querySelector('[data-wezel]')) return;
+  wyczyscAdres();   // lekcja nie otwiera się z adresu (przeładowanie z #lekcja-…)
   ustawJezyk(kurs.jezyk);
   ustawPo(kurs.po);
   KURS = kurs;

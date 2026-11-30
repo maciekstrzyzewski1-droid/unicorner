@@ -117,6 +117,26 @@ for (const [slug, { KURS, ODZNAKI }] of Object.entries(JEZYKI)) {
   console.log(`${slug}: ${n} ćwiczeń sprawdzonych`);
 }
 
+// „na -o” w znaczeniu końcówki czytało się jak „zaczyna się na o”: wolno tylko po „kończ…” / „zakończ…” (np. „kończy się na -o”, „zakończone na -o”)
+const NA_KONCOWKA = /\bna -\p{L}/gu;
+const PO_KONCZ = /(?:^|[\s>(„"])(?:za)?kończ\p{L}*(?:\s+się)?\s+$/iu;   // i: „Zakończone na -o” na początku zdania
+/** Tekst bez znaczników: zdejmuje je aż do skutku, potem pojedyncze < i > (jak bezTagow w silniku). */
+function bezZnacznikow(s) {
+  let t = s, poprzedni;
+  do { poprzedni = t; t = t.replace(/<[^<>]*>/g, ''); } while (t !== poprzedni);
+  return t.replace(/[<>]/g, '');
+}
+function szukajNaKoncowke(wartosc, sciezka) {
+  if (typeof wartosc === 'string') {
+    for (const m of wartosc.matchAll(NA_KONCOWKA)) {
+      const przed = bezZnacznikow(wartosc.slice(Math.max(0, m.index - 30), m.index));
+      if (!PO_KONCZ.test(przed)) blad(sciezka, `„${wartosc.slice(Math.max(0, m.index - 25), m.index + 12).replace(/\s+/g, ' ')}” — pisz „zakończone na -o”, „kończy się na -o” albo „z końcówką -o”`);
+    }
+  } else if (Array.isArray(wartosc)) wartosc.forEach((w, i) => szukajNaKoncowke(w, `${sciezka}[${i}]`));
+  else if (wartosc && typeof wartosc === 'object') for (const [k, w] of Object.entries(wartosc)) szukajNaKoncowke(w, `${sciezka}.${k}`);
+}
+for (const [slug, { KURS }] of Object.entries(JEZYKI)) szukajNaKoncowke(KURS, slug);
+
 // odmiana czasowników regularnych liczona z reguły (hiszpański)
 const KONC = { ar: ['o', 'as', 'a', 'amos', 'áis', 'an'], er: ['o', 'es', 'e', 'emos', 'éis', 'en'], ir: ['o', 'es', 'e', 'imos', 'ís', 'en'] };
 for (const [klucz, v] of Object.entries(V)) {
