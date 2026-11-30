@@ -72,6 +72,18 @@ const url = `https://unicorner.pl${courseUrl(COURSE.slug)}`;
       </div>
     </header>
 
+    {COURSE.powtorka && (
+      <section class="k-hub-sec k-kol k-powt">
+        <h2 class="k-hub-h"><span class="k-kol-ic" aria-hidden="true">★</span>{COURSE.powtorka.tytul}</h2>
+        <p class="k-hub-p">{COURSE.powtorka.opis}</p>
+        <div class="k-powt-l">
+          {COURSE.powtorka.linki.map((l: any) => (
+            <a class="k-powt-a" href={`${COURSE.powtorka.url}${l.hash}`}><b>{l.label} →</b><span>{l.meta}</span></a>
+          ))}
+        </div>
+      </section>
+    )}
+
     {KOL.length > 0 && (
       <section class="k-hub-sec k-kol" data-kol={COURSE.slug}>
         <h2 class="k-hub-h"><span class="k-kol-ic" aria-hidden="true">★</span>{KOLOKWIUM.tytul}</h2>

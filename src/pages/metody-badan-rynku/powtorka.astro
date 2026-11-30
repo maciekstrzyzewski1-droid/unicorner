@@ -1,0 +1,40 @@
+---
+// Powtórka do egzaminu z metod badań rynku: quiz (182 pytania, 24 zagadnienia) + artykuł „Anatomia pytania”.
+// Jedna strona, dwa widoki przełączane w menu (#quiz / #artykul).
+// Pliki: dane src/scripts/mbr-powtorka/{pytania,slowniczek}.js, silnik quiz.js, znaczniki src/data/kursy/mbr-powtorka.html,
+// CSS src/styles/mbr-powtorka.css (quiz w palecie strony, artykuł w palecie artykułów Wiedzy).
+import Base from '../../layouts/Base.astro';
+import '../../styles/wiedza.css';
+import Bar from '../../components/wiedza/Bar.astro';
+import css from '../../styles/mbr-powtorka.css?raw';
+import tresc from '../../data/kursy/mbr-powtorka.html?raw';
+import jsPytania from '../../scripts/mbr-powtorka/pytania.js?raw';
+import jsSlowniczek from '../../scripts/mbr-powtorka/slowniczek.js?raw';
+import jsQuiz from '../../scripts/mbr-powtorka/quiz.js?raw';
+
+const url = 'https://unicorner.pl/metody-badan-rynku/powtorka.html';
+const title = 'Metody badań rynku: quiz i powtórka do egzaminu · Unicorner';
+const description = 'Quiz z metod badań rynku: 182 pytania do 24 zagadnień egzaminu, wielokrotny wybór z ujemnymi punktami, wyjaśnienie każdej odpowiedzi i definicje pojęć po najechaniu. Do tego artykuł do nauki „Anatomia pytania”.';
+const html = tresc.replace(/^<!--[\s\S]*?-->\n/, '');
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Metody badań rynku: quiz i powtórka do egzaminu" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:image" content="https://unicorner.pl/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/fonts/fonty-artykul.css" />
+  </Fragment>
+
+  <Bar crumbs={[{ label: 'Metody badań rynku', href: '/metody-badan-rynku.html' }, { label: 'Quiz i powtórka' }]} back={{ label: '← Kurs', href: '/metody-badan-rynku.html' }} />
+
+  <style is:inline set:html={css}></style>
+  <main id="main" class="pw" set:html={html}></main>
+  <script is:inline set:html={jsPytania + '\n' + jsSlowniczek + '\n' + jsQuiz}></script>
+</Base>
