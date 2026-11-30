@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Test odnow.sh na atrapach API: podmienione `gh` i `curl` (katalog tymczasowy na początku PATH)
+# udają GitHub Pages, Cloudflare i stronę. Bez sieci, bez tokenów, bez czekania (SEN=true).
+# Uruchamia: CI (.github/workflows/build-pr.yml). Wymaga bash, jq, GNU date.
+set -euo pipefail
+cd "$(dirname "$0")"
+SKRYPT="$PWD/odnow.sh"
+BLEDY=0
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/bin"
+
+# --- atrapa gh: GitHub Pages i zgłoszenia ---
+cat > "$TMP/bin/gh" <<'ATRAPA'
+#!/usr/bin/env bash
+M="$MOCK"
+if [ "$1" = api ]; then
+  shift; metoda=GET
+  if [ "$1" = -X ]; then metoda="$2"; shift 2; fi
+  if [ "$metoda" = GET ]; then
+    if [ "$(cat "$M/cert_state")" = new ]; then
+      n=$(( $(cat "$M/polls") + 1 )); echo "$n" > "$M/polls"
+      if [ "$(cat "$M/scenariusz")" = ok ] && [ "$n" -ge 3 ]; then echo approved > "$M/cert_state"; date -u -d '+90 days' +%F > "$M/cert_expires"; fi
+      if [ "$(cat "$M/scenariusz")" = blad ] && [ "$n" -ge 2 ]; then echo bad_authz > "$M/cert_state"; fi
+    fi
+    jq -n --arg c "$(cat "$M/cname")" --arg s "$(cat "$M/cert_state")" --arg e "$(cat "$M/cert_expires")" --argjson h "$(cat "$M/enforced")" \
+      '{cname: (if $c == "" then null else $c end), https_enforced: $h, https_certificate: {state: $s, expires_at: $e}}'
+    exit 0
+  fi
+  if [ "$(cat "$M/zapis_pages")" = nie ]; then echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; fi
+  body=$(cat)
+  echo "PAGES $body" >> "$M/dziennik"
+  if jq -e 'has("cname")' <<<"$body" >/dev/null; then
+    c=$(jq -r '.cname // ""' <<<"$body")
+    if [ -z "$c" ]; then echo "" > "$M/cname"; echo new > "$M/cert_state"; echo false > "$M/enforced"
+    elif [ "$c" != "$(cat "$M/cname")" ]; then echo "$c" > "$M/cname"; echo new > "$M/cert_state"; echo 0 > "$M/polls"; fi
+  fi
+  if jq -e 'has("https_enforced")' <<<"$body" >/dev/null; then
+    if [ "$(cat "$M/cert_state")" = approved ]; then jq -r .https_enforced <<<"$body" > "$M/enforced"; else echo "HTTP 422" >&2; exit 1; fi
+  fi
+  exit 0
+fi
+if [ "$1" = issue ]; then
+  case "$2" in create|comment) echo "ZGLOSZENIE $*" >> "$M/zgloszenia" ;; esac
+  exit 0
+fi
+echo "atrapa gh: nieznane $*" >&2; exit 1
+ATRAPA
+
+# --- atrapa curl: Cloudflare API i sama strona ---
+cat > "$TMP/bin/curl" <<'ATRAPA'
+#!/usr/bin/env bash
+M="$MOCK"; metoda=GET; url=""; dane=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -X) metoda="$2"; shift 2 ;;
+    --data) dane="$2"; shift 2 ;;
+    -H|-o|-w|--max-time) shift 2 ;;
+    http*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+ok() { echo '{"success":true,"result":{}}'; }
+case "$url" in
+  https://api.cloudflare.com/client/v4/*)
+    p="${url#https://api.cloudflare.com/client/v4}"
+    case "$metoda $p" in
+      "GET /user/tokens/verify") echo '{"success":true,"result":{"status":"active"}}' ;;
+      "GET /zones/Z/settings/ssl") jq -n --arg v "$(cat "$M/ssl")" '{success:true,result:{value:$v}}' ;;
+      "PATCH /zones/Z/settings/ssl") jq -r .value <<<"$dane" > "$M/ssl"; echo "SSL $(cat "$M/ssl")" >> "$M/dziennik"; ok ;;
+      "GET /zones/Z/settings/ssl_automatic_mode") echo '{"success":true,"result":{"value":"custom"}}' ;;
+      "GET /zones/Z/dns_records?name=unicorner.pl&per_page=50")
+        jq -n --argjson p "$(cat "$M/proxy_r1")" --arg c "$(cat "$M/content_r1")" \
+          '{success:true,result:[{id:"r1",name:"unicorner.pl",type:"A",content:$c,proxied:$p},{id:"t1",name:"unicorner.pl",type:"TXT",content:"v=spf1",proxied:false}]}' ;;
+      "GET /zones/Z/dns_records?name=www.unicorner.pl&per_page=50")
+        jq -n --argjson p "$(cat "$M/proxy_r2")" '{success:true,result:[{id:"r2",name:"www.unicorner.pl",type:"CNAME",content:"maciekstrzyzewski1-droid.github.io",proxied:$p}]}' ;;
+      "PATCH /zones/Z/dns_records/r1"|"PATCH /zones/Z/dns_records/r2")
+        id="${p##*/}"; jq -r .proxied <<<"$dane" > "$M/proxy_$id"; echo "DNS $id $(cat "$M/proxy_$id")" >> "$M/dziennik"; ok ;;
+      *) echo "{\"success\":false,\"errors\":[{\"message\":\"atrapa: nieznane $metoda $p\"}]}" ;;
+    esac ;;
+  https://unicorner.pl/*|https://www.unicorner.pl/*)
+    # przy „Full (strict)” strona działa tylko z ważnym certyfikatem
+    if [ "$(cat "$M/ssl")" = strict ] && [ "$(cat "$M/cert_state")" != approved ]; then printf 526; else printf 200; fi ;;
+  *) echo "atrapa curl: nieznany adres $url" >&2; exit 6 ;;
+esac
+ATRAPA
+chmod +x "$TMP/bin/gh" "$TMP/bin/curl"
+
+przygotuj() { # przygotuj SCENARIUSZ STAN_CERT DATA_CERT SSL [ZAPIS_PAGES] [TRESC_R1]
+  M="$TMP/m-$RANDOM"; mkdir -p "$M"
+  echo "$1" > "$M/scenariusz"; echo "$2" > "$M/cert_state"; echo "$3" > "$M/cert_expires"; echo "$4" > "$M/ssl"
+  echo "${5:-tak}" > "$M/zapis_pages"; echo "${6:-185.199.108.153}" > "$M/content_r1"
+  echo unicorner.pl > "$M/cname"; echo true > "$M/enforced"; echo 0 > "$M/polls"
+  echo true > "$M/proxy_r1"; echo true > "$M/proxy_r2"; : > "$M/dziennik"; : > "$M/zgloszenia"
+}
+uruchom() { # uruchom TRYB → kod wyjścia w $KOD
+  KOD=0
+  PATH="$TMP/bin:$PATH" MOCK="$M" SEN=true CZEKAJ_MIN="${CZEKAJ:-60}" GITHUB_STEP_SUMMARY="" \
+    GH_TOKEN=x REPO=wlasciciel/repo CF_TOKEN=x CF_ZONE=Z bash "$SKRYPT" "$1" > "$M/wyjscie" 2>&1 || KOD=$?
+}
+oczekuj() { # oczekuj OPIS OCZEKIWANE RZECZYWISTE
+  if [ "$2" = "$3" ]; then echo "  ok   $1"; else echo "  BŁĄD $1: oczekiwano «$2», jest «$3»"; BLEDY=$((BLEDY + 1)); fi
+}
+stan() { cat "$M/$1"; }
+liczba() { grep -c "$1" "$M/$2" || true; }
+
+WCZORAJ=$(date -u -d '-1 day' +%F)
+ZA_80=$(date -u -d '+80 days' +%F)
+ZA_10=$(date -u -d '+10 days' +%F)
+
+echo "1. Wygasły certyfikat (bad_authz) → udane odnowienie"
+przygotuj ok bad_authz "$WCZORAJ" full; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
+oczekuj "proxy domeny przywrócone" true "$(stan proxy_r1)"
+oczekuj "proxy www przywrócone" true "$(stan proxy_r2)"
+oczekuj "domena w Pages" unicorner.pl "$(stan cname)"
+oczekuj "certyfikat" approved "$(stan cert_state)"
+oczekuj "wymuszanie HTTPS" true "$(stan enforced)"
+oczekuj "domena usunięta i dodana raz" 1 "$(liczba '"cname":null' dziennik)"
+oczekuj "brak zgłoszeń" 0 "$(liczba . zgloszenia)"
+oczekuj "DNS only przed zmianą domeny" "DNS r1 false" "$(grep -m1 '^DNS' "$M/dziennik")"
+
+echo "2. Certyfikat się nie pojawia → bezpiecznik"
+CZEKAJ=25; przygotuj blad bad_authz "$WCZORAJ" strict; uruchom odnow; CZEKAJ=60
+oczekuj "kod wyjścia ≠ 0" 1 "$([ "$KOD" -ne 0 ] && echo 1 || echo 0)"
+oczekuj "Cloudflare na Full (strona działa)" full "$(stan ssl)"
+oczekuj "proxy domeny przywrócone" true "$(stan proxy_r1)"
+oczekuj "proxy www przywrócone" true "$(stan proxy_r2)"
+oczekuj "domena wróciła do Pages" unicorner.pl "$(stan cname)"
+oczekuj "ponowne dodanie domeny po 20 min" 2 "$(liczba '"cname":null' dziennik)"
+oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
+
+echo "3. Tryb sprawdz → bez zmian"
+przygotuj ok bad_authz "$WCZORAJ" full; uruchom sprawdz
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
+oczekuj "raport mówi o potrzebie odnowienia" 1 "$(liczba 'Odnowienie potrzebne: tak' wyjscie)"
+
+echo "4. Dobry certyfikat i SSL Full → tylko powrót do Full (strict)"
+przygotuj ok approved "$ZA_80" full; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
+oczekuj "bez zmian DNS i Pages" 0 "$(liczba '^DNS\|^PAGES' dziennik)"
+
+echo "5. Certyfikat ważny jeszcze 10 dni → odnowienie z wyprzedzeniem"
+przygotuj ok approved "$ZA_10" strict; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "nowy certyfikat dłuższy" 1 "$([[ "$(stan cert_expires)" > "$ZA_10" ]] && echo 1 || echo 0)"
+oczekuj "Cloudflare na Full (strict)" strict "$(stan ssl)"
+
+echo "6. Brak prawa zapisu do Pages → przerwane przed zmianą DNS"
+przygotuj ok bad_authz "$WCZORAJ" strict nie; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$([ "$KOD" -ne 0 ] && echo 1 || echo 0)"
+oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
+oczekuj "Cloudflare na Full" full "$(stan ssl)"
+oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
+
+echo "7. Rekord DNS nie wskazuje na GitHub → przerwane bez zmian"
+przygotuj ok bad_authz "$WCZORAJ" full tak 203.0.113.7; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$([ "$KOD" -ne 0 ] && echo 1 || echo 0)"
+oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
+oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
+
+if [ "$BLEDY" -gt 0 ]; then echo "Błędów: $BLEDY"; exit 1; fi
+echo "Wszystkie scenariusze OK."

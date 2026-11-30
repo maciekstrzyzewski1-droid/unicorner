@@ -1,0 +1,46 @@
+# Certyfikat HTTPS strony: co tydzień sprawdza certyfikat GitHub Pages dla unicorner.pl i w razie potrzeby
+# go odnawia (domena stoi za proxy Cloudflare, więc GitHub nie odnowi go sam). Logika i bezpieczniki:
+# narzedzia/certyfikat/odnow.sh. Ręcznie: Actions → „Certyfikat strony” → Run workflow (sprawdz / odnow / wymus).
+# Sekrety repo: CLOUDFLARE_API_TOKEN (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa unicorner.pl)
+# i CLOUDFLARE_ZONE_ID. Przy niepowodzeniu automat zostawia stronę działającą i zakłada zgłoszenie (issue).
+name: Certyfikat strony
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # poniedziałki 03:17 UTC
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: 'sprawdz = tylko raport · odnow = odnów, jeśli trzeba · wymus = odnów teraz'
+        type: choice
+        options: [sprawdz, odnow, wymus]
+        default: sprawdz
+
+permissions:
+  contents: read
+  pages: write    # zmiana domeny w ustawieniach Pages (ponowne wystawienie certyfikatu)
+  issues: write   # zgłoszenie przy niepowodzeniu
+
+concurrency:
+  group: certyfikat-strony
+  cancel-in-progress: false
+
+jobs:
+  certyfikat:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Pobranie repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sprawdzenie i odnowienie certyfikatu
+        env:
+          TRYB: ${{ inputs.tryb || 'odnow' }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: bash narzedzia/certyfikat/odnow.sh "$TRYB"

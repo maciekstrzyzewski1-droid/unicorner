@@ -17,6 +17,16 @@ test sieciowy i test dymny strony kursu językowego w Chromium. GitHub uruchamia
 (akcje i npm co tydzień, zgrupowane).
 Treść strony edytuje się w `src/` i `public/`.
 
+### Certyfikat HTTPS (automat)
+
+Domena stoi za proxy Cloudflare, więc GitHub Pages nie odnawia sam certyfikatu `unicorner.pl` (29–30.11.2026 wygasł
+i przy Cloudflare „Full (strict)” cała strona dawała 526). Robi to `.github/workflows/certyfikat.yml` (co poniedziałek
+i ręcznie: Actions → „Certyfikat strony” → Run workflow), logika w `narzedzia/certyfikat/odnow.sh`, test na atrapach API
+w `narzedzia/certyfikat/test.sh` (uruchamia go CI na PR-ach). Gdy do wygaśnięcia zostaje < 30 dni: Cloudflare „Full”,
+DNS na „DNS only”, ponowne dodanie domeny w Pages, nowy certyfikat, proxy z powrotem, „Full (strict)”. Przy błędzie
+strona zostaje na „Full” (działa) i powstaje zgłoszenie (issue). Sekrety repo: `CLOUDFLARE_API_TOKEN`
+(Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa `unicorner.pl`) i `CLOUDFLARE_ZONE_ID`.
+
 ---
 
 ## Worker (`worker.js`, Cloudflare)

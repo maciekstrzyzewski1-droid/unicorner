@@ -35,6 +35,8 @@ jobs:
         run: node narzedzia/jezyki-check/sprawdz.mjs
       - name: Testy jednostkowe kursu jezykowego
         run: node --test "narzedzia/jezyki-check/*.test.mjs"
+      - name: Test automatu certyfikatu (atrapy API, bez sieci i sekretow)
+        run: bash narzedzia/certyfikat/test.sh
       - name: Playwright (do testu sieciowego i dymnego, poza zaleznosciami projektu)
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright@1.63.0
