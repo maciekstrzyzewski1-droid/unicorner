@@ -1,7 +1,7 @@
 // Kurs „Metody badań rynku” (UEP) — opis kursu i lista modułów.
 // status: 'live' = strona istnieje w src/pages/metody-badan-rynku/<slug>.mdx i jest linkowana; 'soon' = kafelek „wkrótce”.
 // Moduły 1 (liczebność próby) i 4 (skale i kafeteria) opublikowane 2026-11-09, moduł 2 (dobór kwotowy) dodany 2026-11-11.
-// Teoria doboru próby pod egzamin (błędy doboru, operat losowania, metody nielosowe i internetowe) czeka na materiały z wykładów.
+// Teoria pod 24 zagadnienia egzaminu: strona „Quiz i powtórka” (COURSE.powtorka), dodana 2026-11-30.
 import { SLOWNICZEK } from './metody-badan-rynku-slowniczek.js';
 
 export const COURSE = {
@@ -15,6 +15,16 @@ export const COURSE = {
   dlaKogo: 'pierwszy kurs badań rynku, ekonomia i zarządzanie',
   wymagania: 'nic — wzór rozbieramy od zera',
   slowniczek: { tytul: 'Słowniczek pojęć', url: '/metody-badan-rynku/pojecia.html', kolumna: 'Symbol' },
+  // Karta na stronie kursu (KursHub): powtórka do egzaminu z teorii, strona src/pages/metody-badan-rynku/powtorka.astro.
+  powtorka: {
+    tytul: 'Quiz i powtórka do egzaminu',
+    opis: 'Wszystkie 24 zagadnienia z teorii w jednym miejscu. Quiz w formacie z egzaminu (wielokrotny wybór, ujemne punkty) z wyjaśnieniem każdej odpowiedzi i artykuł do nauki „Anatomia pytania”. Trudne pojęcia mają definicję po najechaniu.',
+    url: '/metody-badan-rynku/powtorka.html',
+    linki: [
+      { label: 'Rozwiąż quiz', hash: '#quiz', meta: '182 pytania' },
+      { label: 'Czytaj artykuł', hash: '#artykul', meta: 'ok. 24 min' },
+    ],
+  },
 };
 
 export const MODULES = [
