@@ -12,10 +12,15 @@ Nic nie trzeba wgrywać ręcznie. Push na `main` uruchamia `.github/workflows/de
 
 ### Drugi cel publikacji: Cloudflare Workers
 
-Do czasu przeprowadzki `deploy.yml` publikuje `dist/` w dwóch miejscach: na GitHub Pages (job `deploy`, bez zmian) i na
-Cloudflare Workers (job `deploy-cloudflare`, tylko z `main`). Worker `unicorner-strona` serwuje same pliki statyczne
-(`wrangler.jsonc`), podgląd: https://unicorner-strona.unicorner.workers.dev. Przekierowania (`_redirects`) generuje
-integracja Astro przy buildzie, nagłówki są w `public/_headers`.
+Od 1.12.2026 stronę unicorner.pl serwuje Cloudflare Workers: Worker `unicorner-strona` (same pliki statyczne,
+`wrangler.jsonc`) jest podpięty trasą `unicorner.pl/*` (Route na rekordach DNS z proxy, bez zmiany DNS), adres zapasowy:
+https://unicorner-strona.unicorner.workers.dev. Przekierowania (`_redirects`) generuje integracja Astro przy buildzie,
+nagłówki cache są w `public/_headers`, nagłówki bezpieczeństwa dokłada reguła strefy. `www.unicorner.pl` przekierowuje
+na `https://unicorner.pl/…` reguła Redirect Rules w strefie.
+Do sprzątania `deploy.yml` publikuje `dist/` także na GitHub Pages (job `deploy`) — to cel wycofania.
+- Wycofanie (gdyby Worker zawiódł): Cloudflare → Workers → `unicorner-strona` → Domains → trasa `unicorner.pl/*` → usuń.
+  Ruch wraca wtedy do GitHub Pages (rekordy A wskazują na GitHub do czasu sprzątania). Trasa ma też tryb „fail open”:
+  przy awarii Workera żądania same idą do GitHub Pages.
 - Worker `unicorner-strona` utworzono raz ręcznie w panelu Cloudflare (rola Editor nie potrafi tworzyć Workerów).
 - Środowisko `cloudflare` (Settings → Environments → cloudflare; wdrożenia tylko z `main`) ma sekret
   `CLOUDFLARE_WORKERS_TOKEN` i zmienną `CLOUDFLARE_ACCOUNT_ID`.
