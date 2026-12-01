@@ -34,6 +34,7 @@ if [ "$1" = api ]; then
   # pat_zly = PAGES_TOKEN wygasł/usunięty (401); pat_bez_admin = token bez uprawnienia Administration
   if [ "$GH_TOKEN" = pages ] && [ -e "$M/pat_zly" ]; then odmowa "401 Unauthorized"; fi
   if [ "$sciezka" = repos/wlasciciel/repo/pages/health ]; then
+    if [ -e "$M/health_503" ]; then odmowa "503 Service Unavailable"; fi   # przejściowa awaria GitHuba
     # kontrola DNS Pages wymaga Administration + Pages (zapis), jak zmiana domeny
     if [ "$GH_TOKEN" != pages ] || [ -e "$M/pat_bez_admin" ]; then odmowa "403 Forbidden"; fi
     if [ "$naglowki" = 1 ]; then
@@ -42,6 +43,7 @@ if [ "$1" = api ]; then
     echo '{}'; exit 0
   fi
   if [ "$metoda" = GET ]; then
+    if [ -e "$M/blad_odczytu" ]; then odmowa "502 Bad Gateway"; fi   # GitHub nie oddaje ustawień Pages
     if [ "$(cat "$M/cert_state")" = new ]; then
       n=$(( $(cat "$M/polls") + 1 )); echo "$n" > "$M/polls"
       if [ "$(cat "$M/scenariusz")" = ok ] && [ "$n" -ge 3 ]; then echo approved > "$M/cert_state"; date -u -d '+90 days' +%F > "$M/cert_expires"; fi
@@ -172,10 +174,11 @@ oczekuj "zgłoszenie: strona działa (bez UWAGA)" 0 "$(liczba 'UWAGA' zgloszenia
 oczekuj "zgłoszenie podaje przyczynę" 1 "$(liczba 'Przyczyna: GitHub nie wystawił' zgloszenia)"
 oczekuj "zgłoszenia wbudowanym tokenem, nie PAGES_TOKEN" 0 "$(liczba 'ZGLOSZENIE\[pages\]' zgloszenia)"
 
-echo "3. Tryb sprawdz → bez zmian"
-przygotuj ok bad_authz "$WCZORAJ" full; uruchom sprawdz
+echo "3. Tryb sprawdz → bez zmian i bez ruszania zgłoszeń"
+przygotuj ok bad_authz "$WCZORAJ" full; touch "$M/otwarte"; uruchom sprawdz
 oczekuj "kod wyjścia" 0 "$KOD"
 oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
+oczekuj "zgłoszenia nietknięte" 0 "$(liczba . zgloszenia)"
 oczekuj "raport mówi o potrzebie odnowienia" 1 "$(liczba 'Odnowienie potrzebne: tak' wyjscie)"
 
 echo "4. Dobry certyfikat i SSL Full → tylko powrót do Full (strict)"
@@ -247,7 +250,7 @@ oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień
 oczekuj "zgłoszenie o błędzie z przyczyną" 1 "$(liczba 'Przyczyna: zapis ustawień Pages nie udał' zgloszenia)"
 
 echo "14. Tryb sprawdz bez PAGES_TOKEN → raport z uwagą, bez zmian i zgłoszeń"
-PAT=""; przygotuj ok approved "$ZA_80" strict; uruchom sprawdz; PAT=pages
+PAT=""; przygotuj ok approved "$ZA_80" strict; touch "$M/otwarte"; uruchom sprawdz; PAT=pages
 oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
 oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
 oczekuj "brak zgłoszeń" 0 "$(liczba . zgloszenia)"
@@ -302,6 +305,22 @@ oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
 oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
 oczekuj "Cloudflare na Full" full "$(stan ssl)"
 oczekuj "zgłoszenie z ostrzeżeniem (domeny brak)" 1 "$(liczba 'UWAGA.*domena nie wróciła' zgloszenia)"
+
+echo "22. GitHub nie oddaje ustawień Pages (502) przy Full (strict) → Full na wszelki wypadek, zgłoszenie"
+przygotuj ok approved "$ZA_80" strict; touch "$M/blad_odczytu"; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "Cloudflare na Full" full "$(stan ssl)"
+oczekuj "DNS i Pages nietknięte" 0 "$(liczba '^DNS\|^PAGES' dziennik)"
+oczekuj "trzy próby odczytu" 3 "$(liczba 'GET repos/wlasciciel/repo/pages$' tokeny)"
+oczekuj "zgłoszenie" 1 "$(liczba 'nie mógł odczytać ustawień GitHub Pages' zgloszenia)"
+
+echo "23. Przejściowa awaria przy sprawdzaniu tokenu (503) → nic nie rozstrzygnięte, zgłoszenia nietknięte"
+przygotuj ok approved "$ZA_80" strict; touch "$M/health_503" "$M/otwarte"; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "zgłoszenie o dostępie nie zamknięte" 0 "$(liczba 'close 95 .*ma dostęp do ustawień Pages' zgloszenia)"
+oczekuj "ostrzeżenie o tokenie nie zamknięte" 0 "$(liczba 'close 95 .*PAGES_TOKEN. ma ponad 30 dni' zgloszenia)"
+oczekuj "bez nowych zgłoszeń o tokenie" 0 "$(liczba 'issue create\|issue comment' zgloszenia)"
+oczekuj "raport mówi o niesprawdzonym tokenie" 1 "$(liczba 'nie udało się sprawdzić (HTTP 503)' wyjscie)"
 
 if [ "$BLEDY" -gt 0 ]; then echo "Błędów: $BLEDY"; exit 1; fi
 echo "Wszystkie scenariusze OK."

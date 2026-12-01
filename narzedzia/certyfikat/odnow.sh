@@ -6,7 +6,7 @@
 # „Full (strict)” to błąd 526 na całej stronie (tak było 29–30.11.2026).
 #
 # Uruchamia go .github/workflows/certyfikat.yml (co tydzień i ręcznie). Tryby:
-#   sprawdz  tylko raport, niczego nie zmienia
+#   sprawdz  tylko raport: niczego nie zmienia ani nie zgłasza (zgłoszenia robią odnow i wymus)
 #   odnow    odnawia, gdy do wygaśnięcia zostało < PROG_DNI dni albo certyfikat jest w złym stanie;
 #            gdy certyfikat jest dobry: włącza proxy rekordom, które go nie mają, i wraca do „Full (strict)”
 #   wymus    odnawia od razu
@@ -139,6 +139,7 @@ zgloszenie_nr() { # numer otwartego zgłoszenia automatu o tym tytule albo pusto
 }
 zglos() { # zglos "tytuł" "treść": nowe zgłoszenie albo komentarz w otwartym o tym samym tytule
   local nr
+  if [ "$TRYB" = sprawdz ]; then log "(sprawdz: bez zgłoszenia) $1"; return 0; fi
   nr=$(zgloszenie_nr "$1")
   if [ -n "$nr" ]; then
     gh issue comment "$nr" -R "$REPO" --body "$2" >/dev/null 2>&1 || log "Nie udało się dopisać do zgłoszenia #$nr"
@@ -149,6 +150,7 @@ zglos() { # zglos "tytuł" "treść": nowe zgłoszenie albo komentarz w otwartym
 }
 zamknij() { # zamknij "tytuł" "komentarz": zamyka otwarte zgłoszenie automatu o tym tytule, jeśli jest
   local nr
+  if [ "$TRYB" = sprawdz ]; then return 0; fi
   nr=$(zgloszenie_nr "$1")
   if [ -z "$nr" ]; then return 0; fi
   if gh issue close "$nr" -R "$REPO" --comment "$2" >/dev/null 2>&1; then log "Zamknięte zgłoszenie #$nr: $1"
@@ -175,13 +177,29 @@ if [ -n "${PAGES_TOKEN:-}" ]; then
   ODP_GH=$(dostep_pages | tr -d '\r')
   KOD_GH=$(grep -oE '^HTTP/[0-9.]+ [0-9]{3}|\(HTTP [0-9]{3}\)' <<<"$ODP_GH" | head -n 1 | grep -oE '[0-9]{3}' | tail -n 1 || true)
   TOKEN_GH_DO=$(sed -n 's/^github-authentication-token-expiration: *//Ip' <<<"$ODP_GH" | head -n 1 | cut -c1-10 || true)
+  # uprawnienia GitHub sprawdza przed walidacją, więc 400/422 też znaczą „dostęp jest”;
+  # 5xx, 429 i brak odpowiedzi to awaria przejściowa: niczego nie rozstrzygamy
   case "$KOD_GH" in
+    2??|400|422) TOKEN_GH="działa" ;;
     401|403|404) TOKEN_GH="bez dostępu (HTTP $KOD_GH)" ;;
-    "") TOKEN_GH="nie udało się sprawdzić" ;;
-    *) TOKEN_GH="działa" ;;
+    *) TOKEN_GH="nie udało się sprawdzić${KOD_GH:+ (HTTP $KOD_GH)}" ;;
   esac
 fi
-P=$(pages)
+# Odczyt Pages z ponowieniem; gdy się nie da, nie wiemy, czy certyfikat jest ważny: bezpiecznie przechodzimy
+# na „Full” (strona działa także z wygasłym certyfikatem), a następny udany przebieg wraca do „Full (strict)”.
+P=""
+for i in 1 2 3; do
+  if P=$(pages); then break; fi
+  P=""; if [ "$i" -lt 3 ]; then czekaj 20; fi
+done
+if [ -z "$P" ]; then
+  log "Nie udało się odczytać ustawień GitHub Pages"
+  if [ "$TRYB" != sprawdz ]; then
+    ssl_ustaw full || true
+    zglos "$TYTUL_BLEDU" "Automat nie mógł odczytać ustawień GitHub Pages (przebieg: ${GITHUB_SERVER_URL:-https://github.com}/$REPO/actions/runs/${GITHUB_RUN_ID:-?}). Na wszelki wypadek Cloudflare przestawiony na „Full” (strona działa także z wygasłym certyfikatem); następny udany przebieg wróci do „Full (strict)”."
+  fi
+  exit 1
+fi
 CNAME=$(jq -r '.cname // ""' <<<"$P")
 STAN=$(jq -r '.https_certificate.state // "brak"' <<<"$P")
 DO=$(jq -r '.https_certificate.expires_at // ""' <<<"$P")
