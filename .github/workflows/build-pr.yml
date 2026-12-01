@@ -31,6 +31,10 @@ jobs:
         run: npm run build
       - name: Test tresci (kod zamiast liczby, bledy KaTeX)
         run: node narzedzia/tresc-check/sprawdz.mjs dist
+      - name: Testy jednostkowe hostingu (Cloudflare)
+        run: node --test "narzedzia/hosting/*.test.mjs"
+      - name: Kontrola dist pod hosting Cloudflare (_redirects, _headers, limity)
+        run: node narzedzia/hosting/sprawdz.mjs dist
       - name: Kontrola danych kursow jezykowych
         run: node narzedzia/jezyki-check/sprawdz.mjs
       - name: Testy jednostkowe kursu jezykowego
