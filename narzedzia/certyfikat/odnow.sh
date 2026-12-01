@@ -17,10 +17,12 @@
 # z informacją, czy przywracanie się udało. Przebieg przerwany w połowie naprawia następny
 # (brak domeny w Pages → dodaje ją; rekordy bez proxy → włącza proxy).
 #
-# Zmienne: GH_TOKEN, REPO (właściciel/repo), CF_TOKEN, CF_ZONE.
+# Zmienne: GH_TOKEN (wbudowany token Actions: zgłoszenia), PAGES_TOKEN (token GitHub tylko do tego repo,
+# Administration + Pages: Read and write; zmiana domeny w Pages wymaga Administration, którego wbudowany
+# token nie dostaje, więc bez PAGES_TOKEN automat tylko czyta), REPO (właściciel/repo), CF_TOKEN, CF_ZONE.
 # Opcjonalne: DOMENA (unicorner.pl), PROG_DNI (30), CZEKAJ_MIN (60), DNS_MIN (5), SEN (sleep; testy podają „true”).
 # Tokenów nigdy nie wypisujemy. Repo jest publiczne: do zgłoszeń i podsumowania nie trafia treść obcych
-# rekordów DNS ani data ważności tokenu. Test na atrapach API: narzedzia/certyfikat/test.sh.
+# rekordów DNS ani daty ważności tokenów. Test na atrapach API: narzedzia/certyfikat/test.sh.
 set -euo pipefail
 
 TRYB="${1:-sprawdz}"
@@ -31,6 +33,10 @@ DNS_MIN="${DNS_MIN:-5}"
 SEN="${SEN:-sleep}"
 CF_API="https://api.cloudflare.com/client/v4"
 TYTUL_BLEDU="Certyfikat $DOMENA: odnowienie nie powiodło się"
+TYTUL_DOSTEPU="Certyfikat $DOMENA: automat nie ma dostępu do ustawień Pages"
+TYTUL_TOKEN_CF="Token Cloudflare dla automatu certyfikatu wygasa"
+TYTUL_TOKEN_GH="Token GitHub dla automatu certyfikatu wygasa"
+INSTRUKCJA_TOKENU="Nowy token: GitHub → Settings → Developer settings → Fine-grained tokens → „unicorner-certyfikat-pages” → Regenerate token (albo nowy: tylko repo \`${REPO:-?}\`, Repository permissions: Administration i Pages — Read and write, ważny rok), potem podmień sekret \`PAGES_TOKEN\` w Settings → Environments → cloudflare."
 
 log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 podsumuj() {
@@ -92,9 +98,15 @@ wskazuje_na_github() { # czy treść rekordu prowadzi do GitHub Pages
 }
 
 # --- GitHub Pages ---------------------------------------------------------------------------
-pages() { gh api "repos/$REPO/pages"; }
+# Pages czytamy i zmieniamy tokenem PAGES_TOKEN; bez niego wbudowanym, który umie tylko czytać.
+gh_pages() { GH_TOKEN="${PAGES_TOKEN:-$GH_TOKEN}" gh "$@"; }
+pages() { gh_pages api "repos/$REPO/pages"; }
 pages_ustaw() { # pages_ustaw 'JSON'
-  gh api -X PUT "repos/$REPO/pages" --input - <<<"$1" >/dev/null
+  gh_pages api -X PUT "repos/$REPO/pages" --input - <<<"$1" >/dev/null
+}
+token_pages_do() { # data wygaśnięcia PAGES_TOKEN (RRRR-MM-DD) z nagłówka odpowiedzi GitHuba; pusto = brak daty
+  gh_pages api -i "repos/$REPO" 2>/dev/null | tr -d '\r' \
+    | sed -n 's/^github-authentication-token-expiration: *//Ip' | head -n 1 | cut -c1-10
 }
 dni_do() { # dni od dziś do RRRR-MM-DD; brak daty = -1
   if [ -z "$1" ]; then echo -1; return; fi
@@ -129,6 +141,18 @@ zglos() { # zglos "tytuł" "treść": nowe zgłoszenie albo komentarz w otwartym
   fi
   log "Zgłoszenie: $1"
 }
+zamknij() { # zamknij "tytuł" "komentarz": zamyka otwarte zgłoszenie o tym tytule, jeśli jest
+  local nr
+  nr=$(gh issue list -R "$REPO" --state open --limit 50 --json number,title \
+    --jq "map(select(.title == \"$1\"))[0].number // empty" 2>/dev/null || true)
+  if [ -z "$nr" ]; then return 0; fi
+  if gh issue close "$nr" -R "$REPO" --comment "$2" >/dev/null 2>&1; then log "Zamknięte zgłoszenie #$nr: $1"
+  else log "Nie udało się zamknąć zgłoszenia #$nr"; fi
+}
+zamknij_po_sukcesie() { # po udanym przebiegu zgłoszenia o błędzie i braku dostępu są nieaktualne
+  zamknij "$TYTUL_BLEDU" "Rozwiązane: certyfikat \`$STAN\`, ważny do ${DO:-?}, Cloudflare „Full (strict)”, strona działa."
+  if [ -n "${PAGES_TOKEN:-}" ]; then zamknij "$TYTUL_DOSTEPU" "Rozwiązane: automat ma dostęp do ustawień Pages."; fi
+}
 
 # --- Start -------------------------------------------------------------------------------------
 for v in GH_TOKEN REPO CF_TOKEN CF_ZONE; do
@@ -142,7 +166,11 @@ for p in curl jq gh date; do command -v "$p" >/dev/null || { echo "Brak programu
 TOKEN_CF=$(cf GET "/user/tokens/verify") || TOKEN_CF='{}'
 TOKEN_STATUS=$(jq -r '.result.status // "nieznany"' <<<"$TOKEN_CF")
 TOKEN_DO=$(jq -r '.result.expires_on // ""' <<<"$TOKEN_CF")
-P=$(pages)
+if [ -n "${PAGES_TOKEN:-}" ]; then TOKEN_GH="ustawiony"; else TOKEN_GH="brak (tylko odczyt)"; fi
+if ! P=$(pages); then
+  zglos "$TYTUL_DOSTEPU" "Automat nie może odczytać ustawień GitHub Pages. Najczęściej sekret \`PAGES_TOKEN\` w środowisku „cloudflare” wygasł, został usunięty albo ma za małe uprawnienia. $INSTRUKCJA_TOKENU Automat niczego nie zmienił."
+  exit 1
+fi
 CNAME=$(jq -r '.cname // ""' <<<"$P")
 STAN=$(jq -r '.https_certificate.state // "brak"' <<<"$P")
 DO=$(jq -r '.https_certificate.expires_at // ""' <<<"$P")
@@ -152,7 +180,7 @@ REK=$(rekordy)
 
 podsumuj "## Certyfikat $DOMENA ($TRYB)"
 podsumuj "- GitHub Pages: domena \`${CNAME:-(brak)}\`, certyfikat \`$STAN\`, ważny do ${DO:-?} ($DNI dni)"
-podsumuj "- Cloudflare SSL/TLS: \`$SSL\`; token: \`$TOKEN_STATUS\`"
+podsumuj "- Cloudflare SSL/TLS: \`$SSL\`; token: \`$TOKEN_STATUS\`; token GitHub do Pages (\`PAGES_TOKEN\`): $TOKEN_GH"
 ZLE_CELE=0
 while IFS= read -r r; do
   if [ -z "$r" ]; then continue; fi
@@ -165,8 +193,20 @@ MA_WWW=$(jq -s --arg d "www.$DOMENA" 'map(select(.name == $d)) | length' <<<"$RE
 
 if [ "$TOKEN_STATUS" != active ] && [ "$TOKEN_STATUS" != nieznany ]; then echo "Token Cloudflare ma status $TOKEN_STATUS" >&2; exit 1; fi
 if [ -n "$TOKEN_DO" ] && [ "$(dni_do "${TOKEN_DO:0:10}")" -lt 30 ]; then
-  zglos "Token Cloudflare dla automatu certyfikatu wygasa" \
+  zglos "$TYTUL_TOKEN_CF" \
     "Token z sekretu \`CLOUDFLARE_API_TOKEN\` wygasa w ciągu 30 dni. Utwórz nowy (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko $DOMENA) i podmień sekret w środowisku „cloudflare”."
+else
+  zamknij "$TYTUL_TOKEN_CF" "Rozwiązane: token Cloudflare ma ponad 30 dni ważności albo nie wygasa."
+fi
+if [ -n "${PAGES_TOKEN:-}" ]; then
+  TOKEN_GH_DO=$(token_pages_do || true)
+  if [[ "$TOKEN_GH_DO" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [ "$(dni_do "$TOKEN_GH_DO")" -lt 30 ]; then
+    zglos "$TYTUL_TOKEN_GH" "Token z sekretu \`PAGES_TOKEN\` wygasa w ciągu 30 dni. $INSTRUKCJA_TOKENU"
+  else
+    zamknij "$TYTUL_TOKEN_GH" "Rozwiązane: token \`PAGES_TOKEN\` ma ponad 30 dni ważności."
+  fi
+elif [ "$TRYB" != sprawdz ]; then
+  zglos "$TYTUL_DOSTEPU" "Brak sekretu \`PAGES_TOKEN\` w środowisku „cloudflare”, więc automat nie odnowi certyfikatu (wbudowany token GitHub Actions nie dostaje uprawnienia Administration). $INSTRUKCJA_TOKENU"
 fi
 
 POTRZEBA=0
@@ -174,11 +214,16 @@ if [ "$TRYB" = wymus ] || [ -z "$CNAME" ] || ! dobry_stan "$STAN" || [ "$DNI" -l
 podsumuj "- Odnowienie potrzebne: $([ "$POTRZEBA" = 1 ] && echo tak || echo nie) (próg: $PROG_DNI dni)"
 
 if [ "$TRYB" = sprawdz ]; then
+  KOD_SPRAWDZ=0
   if [ -z "$CNAME" ] || [ "$ZLE_CELE" = 1 ] || [ "$MA_APEX" = 0 ] || [ "$MA_WWW" = 0 ]; then
     podsumuj "- **Uwaga:** brak domeny w Pages albo rekordów DNS domeny/www, albo rekord nie wskazuje na GitHub Pages."
-    exit 1
+    KOD_SPRAWDZ=1
   fi
-  exit 0
+  if [ -z "${PAGES_TOKEN:-}" ]; then
+    podsumuj "- **Uwaga:** brak sekretu \`PAGES_TOKEN\` — automat nie odnowi certyfikatu."
+    KOD_SPRAWDZ=1
+  fi
+  exit "$KOD_SPRAWDZ"
 fi
 
 # --- Zanim cokolwiek zmienimy: rekordy muszą istnieć i prowadzić do GitHuba ------------------------
@@ -207,6 +252,7 @@ if [ "$POTRZEBA" = 0 ]; then
       exit 1
     fi
   fi
+  zamknij_po_sukcesie
   exit 0
 fi
 
@@ -215,6 +261,7 @@ STARY_DO="$DO"
 ZMIENIONE_DNS=0
 USUNIETA_DOMENA=0
 OK=0
+POWOD=""  # zdanie o przyczynie do zgłoszenia (bez sekretów i bez treści rekordów DNS)
 if [ -z "$CNAME" ]; then
   # przerwany przebieg zostawił Pages bez domeny: dodajemy ją przy odnawianiu niżej
   USUNIETA_DOMENA=1
@@ -232,7 +279,7 @@ sprzatanie() {
     else
       stan_strony="**UWAGA — sprawdź ręcznie, strona może nie działać:**$uwagi Następny przebieg spróbuje to naprawić."
     fi
-    zglos "$TYTUL_BLEDU" "Automat nie odnowił certyfikatu (przebieg: ${GITHUB_SERVER_URL:-https://github.com}/$REPO/actions/runs/${GITHUB_RUN_ID:-?}). $stan_strony Ostatni odczyt certyfikatu: \`$STAN\`, ważny do ${DO:-?}."
+    zglos "$TYTUL_BLEDU" "Automat nie odnowił certyfikatu (przebieg: ${GITHUB_SERVER_URL:-https://github.com}/$REPO/actions/runs/${GITHUB_RUN_ID:-?}). ${POWOD:+Przyczyna: $POWOD }$stan_strony Ostatni odczyt certyfikatu: \`$STAN\`, ważny do ${DO:-?}."
     podsumuj "- **Odnowienie nie powiodło się.** ${uwagi:-Strona zostaje na „Full” i działa.} Zgłoszenie założone."
     if [ "$kod" = 0 ]; then kod=1; fi
   fi
@@ -242,7 +289,11 @@ trap sprzatanie EXIT
 
 # prawo zapisu do Pages sprawdzamy, zanim cokolwiek zmienimy (ta sama domena = bez zmian)
 if [ "$USUNIETA_DOMENA" = 0 ]; then
-  pages_ustaw "{\"cname\":\"$CNAME\"}" || { log "Brak prawa zapisu do ustawień Pages"; exit 1; }
+  if ! pages_ustaw "{\"cname\":\"$CNAME\"}"; then
+    POWOD="brak prawa zapisu do ustawień Pages — sekretu \`PAGES_TOKEN\` brak, wygasł albo nie ma uprawnień Administration i Pages (Read and write). $INSTRUKCJA_TOKENU"
+    log "Brak prawa zapisu do ustawień Pages"
+    exit 1
+  fi
 fi
 
 ssl_ustaw full
@@ -264,7 +315,11 @@ WIDZIANO_ZLY=0 # czy po ponownym dodaniu domeny GitHub pokazał stan inny niż g
 while :; do
   czekaj 60
   MINUT=$((MINUT + 1))
-  if [ "$MINUT" -gt "$CZEKAJ_MIN" ]; then log "Brak nowego certyfikatu po $CZEKAJ_MIN min"; exit 1; fi
+  if [ "$MINUT" -gt "$CZEKAJ_MIN" ]; then
+    POWOD="GitHub nie wystawił nowego certyfikatu w ciągu $CZEKAJ_MIN min."
+    log "Brak nowego certyfikatu po $CZEKAJ_MIN min"
+    exit 1
+  fi
   P=$(pages) || continue
   STAN=$(jq -r '.https_certificate.state // "brak"' <<<"$P")
   DO=$(jq -r '.https_certificate.expires_at // ""' <<<"$P")
@@ -296,6 +351,7 @@ ZMIENIONE_DNS=0
 czekaj 60
 ssl_ustaw strict
 czekaj 30
-strona_dziala || exit 1
+if ! strona_dziala; then POWOD="po odnowieniu strona nie odpowiadała przy „Full (strict)”."; exit 1; fi
 OK=1
 podsumuj "- **Gotowe:** certyfikat odnowiony, proxy włączone, Cloudflare „Full (strict)”, strona działa."
+zamknij_po_sukcesie

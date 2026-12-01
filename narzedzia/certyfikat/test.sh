@@ -11,12 +11,30 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
 
 # --- atrapa gh: GitHub Pages i zgłoszenia ---
+# Tokeny: „pages” = PAGES_TOKEN (Administration + Pages: zapis), „x” = wbudowany token Actions (tylko odczyt Pages).
 cat > "$TMP/bin/gh" <<'ATRAPA'
 #!/usr/bin/env bash
 M="$MOCK"
 if [ "$1" = api ]; then
-  shift; metoda=GET
-  if [ "$1" = -X ]; then metoda="$2"; shift 2; fi
+  shift; metoda=GET; naglowki=0; sciezka=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -X) metoda="$2"; shift 2 ;;
+      -i) naglowki=1; shift ;;
+      --input) shift 2 ;;
+      *) sciezka="$1"; shift ;;
+    esac
+  done
+  echo "API[$GH_TOKEN] $metoda $sciezka" >> "$M/tokeny"
+  if [ -e "$M/pat_zly" ] && [ "$GH_TOKEN" = pages ]; then echo "HTTP 401: Bad credentials" >&2; exit 1; fi
+  if [ "$sciezka" = repos/wlasciciel/repo ]; then
+    if [ "$naglowki" = 1 ]; then
+      printf 'HTTP/2.0 200 OK\r\nContent-Type: application/json\r\n'
+      if [ "$GH_TOKEN" = pages ]; then printf 'Github-Authentication-Token-Expiration: %s 00:00:00 UTC\r\n' "$(cat "$M/pat_do")"; fi
+      printf '\r\n'
+    fi
+    echo '{"full_name":"wlasciciel/repo"}'; exit 0
+  fi
   if [ "$metoda" = GET ]; then
     if [ "$(cat "$M/cert_state")" = new ]; then
       n=$(( $(cat "$M/polls") + 1 )); echo "$n" > "$M/polls"
@@ -27,7 +45,8 @@ if [ "$1" = api ]; then
       '{cname: (if $c == "" then null else $c end), https_enforced: $h, https_certificate: {state: $s, expires_at: $e}}'
     exit 0
   fi
-  if [ "$(cat "$M/zapis_pages")" = nie ]; then echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; fi
+  # zapis: tylko token z uprawnieniem Administration (PAGES_TOKEN), o ile scenariusz nie odbiera prawa
+  if [ "$GH_TOKEN" != pages ] || [ "$(cat "$M/zapis_pages")" = nie ]; then echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; fi
   body=$(cat)
   echo "PAGES $body" >> "$M/dziennik"
   if jq -e 'has("cname")' <<<"$body" >/dev/null; then
@@ -41,7 +60,9 @@ if [ "$1" = api ]; then
   exit 0
 fi
 if [ "$1" = issue ]; then
-  case "$2" in create|comment) echo "ZGLOSZENIE $*" >> "$M/zgloszenia" ;; esac
+  # „otwarte” = na GitHubie wisi zgłoszenie #95 (atrapa zwraca je dla każdego tytułu)
+  if [ "$2" = list ] && [ -e "$M/otwarte" ]; then echo 95; fi
+  case "$2" in create|comment|close) echo "ZGLOSZENIE[$GH_TOKEN] $*" >> "$M/zgloszenia" ;; esac
   exit 0
 fi
 echo "atrapa gh: nieznane $*" >&2; exit 1
@@ -94,12 +115,14 @@ przygotuj() { # przygotuj SCENARIUSZ STAN_CERT DATA_CERT SSL [ZAPIS_PAGES] [TRES
   echo "$1" > "$M/scenariusz"; echo "$2" > "$M/cert_state"; echo "$3" > "$M/cert_expires"; echo "$4" > "$M/ssl"
   echo "${5:-tak}" > "$M/zapis_pages"; echo "${6:-185.199.108.153}" > "$M/content_r1"
   echo unicorner.pl > "$M/cname"; echo true > "$M/enforced"; echo 0 > "$M/polls"
-  echo true > "$M/proxy_r1"; echo true > "$M/proxy_r2"; : > "$M/dziennik"; : > "$M/zgloszenia"
+  echo true > "$M/proxy_r1"; echo true > "$M/proxy_r2"; : > "$M/dziennik"; : > "$M/zgloszenia"; : > "$M/tokeny"
+  date -u -d '+300 days' +%F > "$M/pat_do"
 }
+PAT=pages      # wartość PAGES_TOKEN w scenariuszu; pusty = brak sekretu
 uruchom() { # uruchom TRYB → kod wyjścia w $KOD
   KOD=0
   PATH="$TMP/bin:$PATH" MOCK="$M" SEN=true CZEKAJ_MIN="${CZEKAJ:-60}" GITHUB_STEP_SUMMARY="" \
-    GH_TOKEN=x REPO=wlasciciel/repo CF_TOKEN=x CF_ZONE=Z bash "$SKRYPT" "$1" > "$M/wyjscie" 2>&1 || KOD=$?
+    GH_TOKEN=x PAGES_TOKEN="$PAT" REPO=wlasciciel/repo CF_TOKEN=x CF_ZONE=Z bash "$SKRYPT" "$1" > "$M/wyjscie" 2>&1 || KOD=$?
 }
 oczekuj() { # oczekuj OPIS OCZEKIWANE RZECZYWISTE
   if [ "$2" = "$3" ]; then echo "  ok   $1"; else echo "  BŁĄD $1: oczekiwano «$2», jest «$3»"; BLEDY=$((BLEDY + 1)); fi
@@ -125,6 +148,7 @@ oczekuj "wymuszanie HTTPS" true "$(stan enforced)"
 oczekuj "domena usunięta i dodana raz" 1 "$(liczba '"cname":null' dziennik)"
 oczekuj "brak zgłoszeń" 0 "$(liczba . zgloszenia)"
 oczekuj "DNS only przed zmianą domeny" "DNS r1 false" "$(grep -m1 '^DNS' "$M/dziennik")"
+oczekuj "Pages wyłącznie tokenem PAGES_TOKEN" 0 "$(liczba 'API\[x\] .*/pages' tokeny)"
 
 echo "2. Certyfikat się nie pojawia → bezpiecznik"
 CZEKAJ=25; przygotuj blad bad_authz "$WCZORAJ" strict; uruchom odnow; CZEKAJ=60
@@ -136,6 +160,8 @@ oczekuj "domena wróciła do Pages" unicorner.pl "$(stan cname)"
 oczekuj "ponowne dodanie domeny po 20 min" 2 "$(liczba '"cname":null' dziennik)"
 oczekuj "zgłoszenie założone" 1 "$(liczba 'odnowienie nie powiodło' zgloszenia)"
 oczekuj "zgłoszenie: strona działa (bez UWAGA)" 0 "$(liczba 'UWAGA' zgloszenia)"
+oczekuj "zgłoszenie podaje przyczynę" 1 "$(liczba 'Przyczyna: GitHub nie wystawił' zgloszenia)"
+oczekuj "zgłoszenia wbudowanym tokenem, nie PAGES_TOKEN" 0 "$(liczba 'ZGLOSZENIE\[pages\]' zgloszenia)"
 
 echo "3. Tryb sprawdz → bez zmian"
 przygotuj ok bad_authz "$WCZORAJ" full; uruchom sprawdz
@@ -201,6 +227,41 @@ CZEKAJ=5; przygotuj blad bad_authz "$WCZORAJ" full; touch "$M/blad_proxy_true"; 
 oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
 oczekuj "zgłoszenie z ostrzeżeniem" 1 "$(liczba 'UWAGA' zgloszenia)"
 oczekuj "Cloudflare na Full" full "$(stan ssl)"
+
+echo "13. Brak sekretu PAGES_TOKEN (wbudowany token nie zapisze Pages) → przerwane przed zmianą DNS"
+PAT=""; przygotuj ok bad_authz "$WCZORAJ" strict; uruchom odnow; PAT=pages
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
+oczekuj "Pages nietknięte" 0 "$(liczba '^PAGES' dziennik)"
+oczekuj "Cloudflare na Full" full "$(stan ssl)"
+oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień Pages' zgloszenia)"
+oczekuj "zgłoszenie o błędzie z przyczyną" 1 "$(liczba 'Przyczyna: brak prawa zapisu' zgloszenia)"
+
+echo "14. Tryb sprawdz bez PAGES_TOKEN → raport z uwagą, bez zmian i zgłoszeń"
+PAT=""; przygotuj ok approved "$ZA_80" strict; uruchom sprawdz; PAT=pages
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
+oczekuj "brak zgłoszeń" 0 "$(liczba . zgloszenia)"
+oczekuj "raport wskazuje PAGES_TOKEN" 1 "$(liczba 'brak sekretu .PAGES_TOKEN' wyjscie)"
+
+echo "15. PAGES_TOKEN wygasa za 10 dni → zgłoszenie ostrzegawcze bez daty, reszta bez zmian"
+przygotuj ok approved "$ZA_80" strict; echo "$ZA_10" > "$M/pat_do"; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "zgłoszenie o wygasającym tokenie" 1 "$(liczba 'Token GitHub dla automatu certyfikatu wygasa' zgloszenia)"
+oczekuj "data tokenu nie trafia do zgłoszenia ani raportu" 0 "$(cat "$M/zgloszenia" "$M/wyjscie" | grep -c -- "$ZA_10" || true)"
+oczekuj "bez zmian DNS i Pages" 0 "$(liczba '^DNS\|^PAGES' dziennik)"
+
+echo "16. PAGES_TOKEN nieważny (401) → zgłoszenie o braku dostępu, żadnych zmian"
+przygotuj ok approved "$ZA_80" full; touch "$M/pat_zly"; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
+oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień Pages' zgloszenia)"
+
+echo "17. Udane odnowienie przy otwartym zgłoszeniu → zgłoszenie zamknięte, nowe nie powstaje"
+przygotuj ok bad_authz "$WCZORAJ" full; touch "$M/otwarte"; uruchom odnow
+oczekuj "kod wyjścia" 0 "$KOD"
+oczekuj "zgłoszenia zamknięte" 1 "$([ "$(liczba 'close 95' zgloszenia)" -ge 1 ] && echo 1 || echo 0)"
+oczekuj "żadnego nowego zgłoszenia ani komentarza" 0 "$(liczba 'issue create\|issue comment' zgloszenia)"
 
 if [ "$BLEDY" -gt 0 ]; then echo "Błędów: $BLEDY"; exit 1; fi
 echo "Wszystkie scenariusze OK."
