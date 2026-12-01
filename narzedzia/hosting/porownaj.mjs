@@ -1,0 +1,130 @@
+// Porównanie zachowania żywej strony z założonym zachowaniem nowego hostingu.
+// Użycie (z korzenia repo): node narzedzia/hosting/porownaj.mjs <baza> [--domena]
+// Przykład: node narzedzia/hosting/porownaj.mjs https://unicorner-strona.unicorner.workers.dev
+import { pathToFileURL } from 'node:url';
+
+const CZAS_ZAPYTANIA_MS = 20_000;
+const STRONA_404 = /Tej strony tu nie ma/;
+
+// sciezkiHtml: ścieżki z sitemapy (bez https://unicorner.pl). Zwraca listę oczekiwań.
+export function oczekiwania(sciezkiHtml, { domena, zasobAstro } = {}) {
+  const o = [];
+  const strony = sciezkiHtml.filter((s) => s.endsWith('.html'));
+  for (const s of strony) {
+    const bez = s.slice(0, -'.html'.length);
+    o.push({ sciezka: s, status: 200 });
+    o.push({ sciezka: bez, status: 301, lokalizacja: s });
+    o.push({ sciezka: `${s}/`, status: 404, tresc: STRONA_404 });
+  }
+  if (strony.length > 0) {
+    const bez = strony[0].slice(0, -'.html'.length);
+    o.push({ sciezka: `${bez}?x=1`, status: 301, lokalizacja: `${strony[0]}?x=1` });
+  }
+  o.push({ sciezka: '/', status: 200 });
+  o.push({ sciezka: '/index', status: 301, lokalizacja: '/' });
+  o.push({ sciezka: '/matematyka/', status: 404 });
+  o.push({ sciezka: '/nie-ma-takiej-strony', status: 404, tresc: STRONA_404 });
+  o.push({ sciezka: '/sitemap.xml', status: 200 });
+  o.push({ sciezka: '/robots.txt', status: 200 });
+  if (zasobAstro) {
+    o.push({ sciezka: zasobAstro, status: 200, naglowki: { 'cache-control': /max-age=31536000.*immutable/ } });
+  }
+  o.push({ sciezka: '/fonts/fonty.css', status: 200, naglowki: { 'cache-control': /max-age=2592000/ } });
+  if (domena) {
+    o.push({ baza: 'https://www.unicorner.pl', sciezka: '/regulamin.html', status: 301, lokalizacja: 'https://unicorner.pl/regulamin.html' });
+    o.push({ baza: 'http://unicorner.pl', sciezka: '/', status: 301, lokalizacja: 'https://unicorner.pl/' });
+    o.push({
+      sciezka: '/', status: 200,
+      naglowki: {
+        'content-security-policy': /^frame-ancestors 'self'$/,
+        'x-content-type-options': /^nosniff$/,
+        'referrer-policy': /^strict-origin-when-cross-origin$/,
+        'permissions-policy': /^geolocation=\(\), microphone=\(\), payment=\(\), usb=\(\)$/,
+      },
+    });
+  }
+  return o;
+}
+
+// Zwraca null, gdy odpowiedź jest zgodna z oczekiwaniem, inaczej opis różnicy.
+export function ocen(oczekiwanie, odpowiedz, bazaZadania) {
+  const adres = new URL(oczekiwanie.sciezka, `${oczekiwanie.baza ?? bazaZadania}/`).href;
+  const roznice = [];
+  if (odpowiedz.status !== oczekiwanie.status) roznice.push(`status ${odpowiedz.status}, oczekiwano ${oczekiwanie.status}`);
+  if (oczekiwanie.lokalizacja !== undefined) {
+    const chciano = new URL(oczekiwanie.lokalizacja, adres).href;
+    const jest = odpowiedz.location ? new URL(odpowiedz.location, adres).href : null;
+    if (jest !== chciano) roznice.push(`Location ${jest ?? 'brak'}, oczekiwano ${chciano}`);
+  }
+  for (const [nazwa, wzor] of Object.entries(oczekiwanie.naglowki ?? {})) {
+    const wartosc = odpowiedz.headers[nazwa];
+    if (wartosc === undefined || !wzor.test(wartosc)) roznice.push(`nagłówek ${nazwa}: ${wartosc ?? 'brak'}, oczekiwano ${wzor}`);
+  }
+  if (oczekiwanie.tresc && !oczekiwanie.tresc.test(odpowiedz.body)) roznice.push(`treść bez ${oczekiwanie.tresc}`);
+  return roznice.length ? roznice.join('; ') : null;
+}
+
+function opisOczekiwania(o) {
+  const czesci = [String(o.status)];
+  if (o.lokalizacja !== undefined) czesci.push(`-> ${o.lokalizacja}`);
+  for (const [n, w] of Object.entries(o.naglowki ?? {})) czesci.push(`${n} ${w}`);
+  if (o.tresc) czesci.push(`treść ${o.tresc}`);
+  return czesci.join(' ');
+}
+
+async function pobierz(adres) {
+  const r = await fetch(adres, { redirect: 'manual', signal: AbortSignal.timeout(CZAS_ZAPYTANIA_MS) });
+  return {
+    status: r.status,
+    location: r.headers.get('location'),
+    headers: Object.fromEntries(r.headers.entries()),
+    body: await r.text(),
+  };
+}
+
+async function main() {
+  const argumenty = process.argv.slice(2);
+  const domena = argumenty.includes('--domena');
+  const baza = argumenty.find((a) => !a.startsWith('--'))?.replace(/\/+$/, '');
+  if (!baza) {
+    console.error('Użycie: node narzedzia/hosting/porownaj.mjs <baza> [--domena]');
+    process.exit(2);
+  }
+
+  const sitemap = await pobierz(`${baza}/sitemap.xml`);
+  if (sitemap.status !== 200) {
+    console.error(`Nie udało się pobrać ${baza}/sitemap.xml (status ${sitemap.status})`);
+    process.exit(2);
+  }
+  const sciezki = [...sitemap.body.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+
+  const glowna = await pobierz(`${baza}/`);
+  const zasobAstro = glowna.body.match(/(?:src|href)=["'](\/_astro\/[^"']+)["']/)?.[1];
+  if (!zasobAstro) console.log('Uwaga: brak odwołania do /_astro/ na stronie głównej, pomijam sprawdzenie cache /_astro/.');
+
+  let ok = 0;
+  let blad = 0;
+  for (const o of oczekiwania(sciezki, { domena, zasobAstro })) {
+    const bazaZadania = o.baza ?? baza;
+    const adres = `${bazaZadania}${o.sciezka}`;
+    let wynik;
+    let jest;
+    try {
+      const odpowiedz = await pobierz(adres);
+      wynik = ocen(o, odpowiedz, baza);
+      jest = `${odpowiedz.status}${odpowiedz.location ? ` -> ${odpowiedz.location}` : ''}`;
+    } catch (e) {
+      wynik = `błąd żądania: ${e.name === 'TimeoutError' ? `przekroczono ${CZAS_ZAPYTANIA_MS} ms` : e.message}`;
+      jest = 'brak odpowiedzi';
+    }
+    if (wynik === null) ok++; else blad++;
+    const gdzie = o.baza ? `${o.baza}${o.sciezka}` : o.sciezka;
+    console.log(`${gdzie} | ${opisOczekiwania(o)} | ${wynik ?? jest} | ${wynik === null ? 'OK' : 'BŁĄD'}`);
+  }
+  console.log(`porownaj: ${ok} OK, ${blad} BŁĄD`);
+  process.exit(blad > 0 ? 1 : 0);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => { console.error(e); process.exit(2); });
+}

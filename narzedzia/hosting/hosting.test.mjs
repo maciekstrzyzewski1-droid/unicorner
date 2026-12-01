@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { regulyPrzekierowan } from '../../src/lib/hosting-reguly.mjs';
 import { sprawdzDist } from './sprawdz.mjs';
+import { oczekiwania, ocen } from './porownaj.mjs';
 
 test('regulyPrzekierowan: strony, katalogi, wielkie litery', () => {
   const r = regulyPrzekierowan(['index.html', '404.html', 'regulamin.html', 'matematyka/pochodne.html',
@@ -46,4 +47,22 @@ test('sprawdzDist: ponad 2000 reguł w _redirects', () => {
   for (let i = 0; i < 2001; i++) d.pliki.push({ sciezka: `s${i}.html`, rozmiar: 1 });
   d.redirects = regulyPrzekierowan(d.pliki.map((p) => p.sciezka));
   assert.equal(sprawdzDist(d).length, 1);
+});
+
+test('oczekiwania: podstawowe przypadki', () => {
+  const o = oczekiwania(['/regulamin.html', '/matematyka/pochodne.html'], { domena: false });
+  const znajdz = (s) => o.find((x) => x.sciezka === s && !x.baza);
+  assert.equal(znajdz('/regulamin.html').status, 200);
+  assert.deepEqual([znajdz('/regulamin').status, znajdz('/regulamin').lokalizacja], [301, '/regulamin.html']);
+  assert.equal(znajdz('/regulamin?x=1').lokalizacja, '/regulamin.html?x=1');
+  assert.equal(znajdz('/regulamin.html/').status, 404);
+  assert.equal(znajdz('/index').lokalizacja, '/');
+  assert.ok(!o.some((x) => x.baza));                      // bez --domena nie ma www/http
+});
+test('ocen: względne Location i zdublowany nagłówek', () => {
+  const ex = { sciezka: '/regulamin', status: 301, lokalizacja: '/regulamin.html' };
+  assert.equal(ocen(ex, { status: 301, location: 'https://x.dev/regulamin.html', headers: {}, body: '' }, 'https://x.dev'), null);
+  assert.notEqual(ocen(ex, { status: 307, location: '/regulamin.html', headers: {}, body: '' }, 'https://x.dev'), null);
+  const nag = { sciezka: '/', status: 200, naglowki: { 'x-content-type-options': /^nosniff$/ } };
+  assert.notEqual(ocen(nag, { status: 200, location: null, headers: { 'x-content-type-options': 'nosniff, nosniff' }, body: '' }, 'https://unicorner.pl'), null);
 });
