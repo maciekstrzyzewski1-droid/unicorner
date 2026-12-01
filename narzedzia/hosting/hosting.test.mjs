@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { regulyPrzekierowan } from '../../src/lib/hosting-reguly.mjs';
+import { sprawdzDist } from './sprawdz.mjs';
 
 test('regulyPrzekierowan: strony, katalogi, wielkie litery', () => {
   const r = regulyPrzekierowan(['index.html', '404.html', 'regulamin.html', 'matematyka/pochodne.html',
@@ -16,4 +17,33 @@ test('regulyPrzekierowan: strony, katalogi, wielkie litery', () => {
 
 test('regulyPrzekierowan: kolejność niezależna od wejścia', () => {
   assert.equal(regulyPrzekierowan(['b.html', 'a.html']), regulyPrzekierowan(['a.html', 'b.html']));
+});
+
+const ok = () => ({
+  pliki: [{ sciezka: 'index.html', rozmiar: 10 }, { sciezka: '404.html', rozmiar: 10 }, { sciezka: 'a.html', rozmiar: 10 }],
+  redirects: regulyPrzekierowan(['index.html', '404.html', 'a.html']), headers: '/_astro/*\n',
+  wrangler: { name: 'unicorner-strona', assets: { directory: './dist', html_handling: 'none', not_found_handling: '404-page' } },
+});
+test('sprawdzDist: poprawny dist', () => assert.deepEqual(sprawdzDist(ok()), []));
+test('sprawdzDist: brak _redirects albo nieaktualne reguły', () => {
+  assert.equal(sprawdzDist({ ...ok(), redirects: null }).length, 1);
+  assert.equal(sprawdzDist({ ...ok(), redirects: regulyPrzekierowan(['index.html']) }).length, 1);
+});
+test('sprawdzDist: znaki spoza ASCII w nazwie strony', () => {
+  const d = ok(); d.pliki.push({ sciezka: 'zażółć.html', rozmiar: 1 }); d.redirects = regulyPrzekierowan(d.pliki.map((p) => p.sciezka));
+  assert.equal(sprawdzDist(d).length, 1);
+});
+test('sprawdzDist: plik ponad 25 MiB', () => {
+  const d = ok(); d.pliki.push({ sciezka: 'duzy.pdf', rozmiar: 26_214_401 });
+  assert.equal(sprawdzDist(d).length, 1);
+});
+test('sprawdzDist: zła konfiguracja wranglera', () => {
+  const d = ok(); d.wrangler.assets.html_handling = 'auto-trailing-slash';
+  assert.equal(sprawdzDist(d).length, 1);
+});
+test('sprawdzDist: ponad 2000 reguł w _redirects', () => {
+  const d = ok();
+  for (let i = 0; i < 2001; i++) d.pliki.push({ sciezka: `s${i}.html`, rozmiar: 1 });
+  d.redirects = regulyPrzekierowan(d.pliki.map((p) => p.sciezka));
+  assert.equal(sprawdzDist(d).length, 1);
 });
