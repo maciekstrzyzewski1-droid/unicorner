@@ -2,8 +2,10 @@
 # go odnawia (domena stoi za proxy Cloudflare, więc GitHub nie odnowi go sam). Logika i bezpieczniki:
 # narzedzia/certyfikat/odnow.sh. Ręcznie: Actions → „Certyfikat strony” → Run workflow (sprawdz / odnow / wymus).
 # Sekrety środowiska „cloudflare” (Settings → Environments; wdrożenia tylko z gałęzi main):
-# CLOUDFLARE_API_TOKEN (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa unicorner.pl) i CLOUDFLARE_ZONE_ID.
-# Przy niepowodzeniu automat zostawia stronę działającą i zakłada zgłoszenie (issue).
+# CLOUDFLARE_API_TOKEN (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa unicorner.pl), CLOUDFLARE_ZONE_ID
+# i PAGES_TOKEN (token GitHub fine-grained tylko do tego repo: Administration + Pages, Read and write — zmiana
+# domeny w Pages wymaga Administration, którego wbudowany GITHUB_TOKEN nie dostaje).
+# Przy niepowodzeniu automat zostawia stronę działającą i zakłada zgłoszenie (issue); po sukcesie je zamyka.
 name: Certyfikat strony
 
 on:
@@ -19,8 +21,8 @@ on:
 
 permissions:
   contents: read
-  pages: write    # zmiana domeny w ustawieniach Pages (ponowne wystawienie certyfikatu)
-  issues: write   # zgłoszenie przy niepowodzeniu
+  pages: read     # odczyt stanu certyfikatu (działa też przy zepsutym PAGES_TOKEN); zmiany w Pages robi PAGES_TOKEN
+  issues: write   # zgłoszenia: założenie przy niepowodzeniu, zamknięcie po sukcesie
 
 concurrency:
   group: certyfikat-strony
@@ -42,6 +44,7 @@ jobs:
         env:
           TRYB: ${{ inputs.tryb || 'odnow' }}
           GH_TOKEN: ${{ github.token }}
+          PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
           REPO: ${{ github.repository }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}

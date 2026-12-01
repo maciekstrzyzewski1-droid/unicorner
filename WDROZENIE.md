@@ -24,10 +24,18 @@ i przy Cloudflare „Full (strict)” cała strona dawała 526). Robi to `.githu
 i ręcznie: Actions → „Certyfikat strony” → Run workflow), logika w `narzedzia/certyfikat/odnow.sh`, test na atrapach API
 w `narzedzia/certyfikat/test.sh` (uruchamia go CI na PR-ach). Gdy do wygaśnięcia zostaje < 30 dni: Cloudflare „Full”,
 DNS na „DNS only”, ponowne dodanie domeny w Pages, nowy certyfikat, proxy z powrotem, „Full (strict)”. Przy błędzie
-strona zostaje na „Full” (działa) i powstaje zgłoszenie (issue); przebieg przerwany w połowie naprawia następny.
+strona zostaje na „Full” (działa) i powstaje zgłoszenie (issue), które automat sam zamyka po udanym przebiegu;
+przebieg przerwany w połowie naprawia następny.
 Sekrety w środowisku `cloudflare` (Settings → Environments → cloudflare → Environment secrets; środowisko dopuszcza
-tylko gałąź `main`): `CLOUDFLARE_API_TOKEN` (Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa `unicorner.pl`)
-i `CLOUDFLARE_ZONE_ID`.
+tylko gałąź `main`):
+- `CLOUDFLARE_API_TOKEN`: Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa `unicorner.pl`, bez wygaśnięcia.
+- `CLOUDFLARE_ZONE_ID`.
+- `PAGES_TOKEN`: token GitHub fine-grained „unicorner-certyfikat-pages”, tylko repo `unicorner`, Repository permissions
+  Administration + Pages: Read and write, ważny rok. Zmiana domeny w Pages wymaga Administration, a wbudowany
+  `GITHUB_TOKEN` tego uprawnienia nie dostaje (pierwsza próba 1.12.2026: HTTP 403). Każdy przebieg sprawdza dostęp
+  tokenu bez zmian (`GET …/pages/health` wymaga tych samych uprawnień); brak dostępu = zgłoszenie i czerwony przebieg,
+  a strona działa dalej, bo przy odnawianiu bezpiecznik ustawi „Full”. 30 dni przed wygaśnięciem automat zakłada
+  zgłoszenie; wtedy: GitHub → Settings → Developer settings → Fine-grained tokens → Regenerate token i podmiana sekretu.
 
 ---
 
