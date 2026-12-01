@@ -26,14 +26,20 @@ if [ "$1" = api ]; then
     esac
   done
   echo "API[$GH_TOKEN] $metoda $sciezka" >> "$M/tokeny"
-  if [ -e "$M/pat_zly" ] && [ "$GH_TOKEN" = pages ]; then echo "HTTP 401: Bad credentials" >&2; exit 1; fi
-  if [ "$sciezka" = repos/wlasciciel/repo ]; then
+  # odmowa jak w prawdziwym gh: status w nagłówkach (-i) na stdout, komunikat z kodem na stderr
+  odmowa() {
+    if [ "$naglowki" = 1 ]; then printf 'HTTP/2.0 %s\r\n\r\n{"message":"odmowa"}' "$1"; fi
+    echo "gh: odmowa (HTTP ${1%% *})" >&2; exit 1
+  }
+  # pat_zly = PAGES_TOKEN wygasł/usunięty (401); pat_bez_admin = token bez uprawnienia Administration
+  if [ "$GH_TOKEN" = pages ] && [ -e "$M/pat_zly" ]; then odmowa "401 Unauthorized"; fi
+  if [ "$sciezka" = repos/wlasciciel/repo/pages/health ]; then
+    # kontrola DNS Pages wymaga Administration + Pages (zapis), jak zmiana domeny
+    if [ "$GH_TOKEN" != pages ] || [ -e "$M/pat_bez_admin" ]; then odmowa "403 Forbidden"; fi
     if [ "$naglowki" = 1 ]; then
-      printf 'HTTP/2.0 200 OK\r\nContent-Type: application/json\r\n'
-      if [ "$GH_TOKEN" = pages ]; then printf 'Github-Authentication-Token-Expiration: %s 00:00:00 UTC\r\n' "$(cat "$M/pat_do")"; fi
-      printf '\r\n'
+      printf 'HTTP/2.0 202 Accepted\r\nContent-Type: application/json\r\nGithub-Authentication-Token-Expiration: %s 00:00:00 UTC\r\n\r\n' "$(cat "$M/pat_do")"
     fi
-    echo '{"full_name":"wlasciciel/repo"}'; exit 0
+    echo '{}'; exit 0
   fi
   if [ "$metoda" = GET ]; then
     if [ "$(cat "$M/cert_state")" = new ]; then
@@ -46,7 +52,9 @@ if [ "$1" = api ]; then
     exit 0
   fi
   # zapis: tylko token z uprawnieniem Administration (PAGES_TOKEN), o ile scenariusz nie odbiera prawa
-  if [ "$GH_TOKEN" != pages ] || [ "$(cat "$M/zapis_pages")" = nie ]; then echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; fi
+  if [ "$GH_TOKEN" != pages ] || [ -e "$M/pat_bez_admin" ] || [ "$(cat "$M/zapis_pages")" = nie ]; then
+    echo "gh: Resource not accessible by integration (HTTP 403)" >&2; exit 1
+  fi
   body=$(cat)
   echo "PAGES $body" >> "$M/dziennik"
   if jq -e 'has("cname")' <<<"$body" >/dev/null; then
@@ -148,7 +156,8 @@ oczekuj "wymuszanie HTTPS" true "$(stan enforced)"
 oczekuj "domena usunięta i dodana raz" 1 "$(liczba '"cname":null' dziennik)"
 oczekuj "brak zgłoszeń" 0 "$(liczba . zgloszenia)"
 oczekuj "DNS only przed zmianą domeny" "DNS r1 false" "$(grep -m1 '^DNS' "$M/dziennik")"
-oczekuj "Pages wyłącznie tokenem PAGES_TOKEN" 0 "$(liczba 'API\[x\] .*/pages' tokeny)"
+oczekuj "zapis Pages wyłącznie tokenem PAGES_TOKEN" 0 "$(liczba 'API\[x\] PUT' tokeny)"
+oczekuj "odczyt Pages wbudowanym tokenem" 0 "$(liczba 'API\[pages\] GET .*/pages$' tokeny)"
 
 echo "2. Certyfikat się nie pojawia → bezpiecznik"
 CZEKAJ=25; przygotuj blad bad_authz "$WCZORAJ" strict; uruchom odnow; CZEKAJ=60
@@ -235,7 +244,7 @@ oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
 oczekuj "Pages nietknięte" 0 "$(liczba '^PAGES' dziennik)"
 oczekuj "Cloudflare na Full" full "$(stan ssl)"
 oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień Pages' zgloszenia)"
-oczekuj "zgłoszenie o błędzie z przyczyną" 1 "$(liczba 'Przyczyna: brak prawa zapisu' zgloszenia)"
+oczekuj "zgłoszenie o błędzie z przyczyną" 1 "$(liczba 'Przyczyna: zapis ustawień Pages nie udał' zgloszenia)"
 
 echo "14. Tryb sprawdz bez PAGES_TOKEN → raport z uwagą, bez zmian i zgłoszeń"
 PAT=""; przygotuj ok approved "$ZA_80" strict; uruchom sprawdz; PAT=pages
@@ -251,17 +260,48 @@ oczekuj "zgłoszenie o wygasającym tokenie" 1 "$(liczba 'Token GitHub dla autom
 oczekuj "data tokenu nie trafia do zgłoszenia ani raportu" 0 "$(cat "$M/zgloszenia" "$M/wyjscie" | grep -c -- "$ZA_10" || true)"
 oczekuj "bez zmian DNS i Pages" 0 "$(liczba '^DNS\|^PAGES' dziennik)"
 
-echo "16. PAGES_TOKEN nieważny (401) → zgłoszenie o braku dostępu, żadnych zmian"
+echo "16. PAGES_TOKEN nieważny (401), certyfikat dobry → zgłoszenie, przebieg czerwony, DNS i Pages nietknięte"
 przygotuj ok approved "$ZA_80" full; touch "$M/pat_zly"; uruchom odnow
 oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
-oczekuj "żadnych zapisów" 0 "$(liczba . dziennik)"
-oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień Pages' zgloszenia)"
+oczekuj "bez zmian DNS i Pages" 0 "$(liczba '^DNS\|^PAGES' dziennik)"
+oczekuj "certyfikat dobry → Full (strict)" strict "$(stan ssl)"
+oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień Pages (HTTP 401)' zgloszenia)"
 
-echo "17. Udane odnowienie przy otwartym zgłoszeniu → zgłoszenie zamknięte, nowe nie powstaje"
+echo "17. Udane odnowienie przy otwartych zgłoszeniach → zamknięte z właściwym komentarzem, nowych brak"
 przygotuj ok bad_authz "$WCZORAJ" full; touch "$M/otwarte"; uruchom odnow
 oczekuj "kod wyjścia" 0 "$KOD"
-oczekuj "zgłoszenia zamknięte" 1 "$([ "$(liczba 'close 95' zgloszenia)" -ge 1 ] && echo 1 || echo 0)"
+oczekuj "zamknięte zgłoszenie o błędzie (po sukcesie)" 1 "$(liczba 'close 95 .*Rozwiązane: certyfikat' zgloszenia)"
+oczekuj "zamknięte zgłoszenie o dostępie (token działa)" 1 "$(liczba 'close 95 .*ma dostęp do ustawień Pages' zgloszenia)"
 oczekuj "żadnego nowego zgłoszenia ani komentarza" 0 "$(liczba 'issue create\|issue comment' zgloszenia)"
+
+echo "18. PAGES_TOKEN nieważny, certyfikat wygasły, Full (strict) → bezpiecznik ustawia Full, DNS nietknięty"
+przygotuj ok bad_authz "$WCZORAJ" strict; touch "$M/pat_zly"; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "Cloudflare na Full (brak 526)" full "$(stan ssl)"
+oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
+oczekuj "Pages nietknięte" 0 "$(liczba '^PAGES' dziennik)"
+oczekuj "zgłoszenie o braku dostępu" 1 "$(liczba 'nie ma dostępu do ustawień Pages (HTTP 401)' zgloszenia)"
+oczekuj "zgłoszenie o błędzie z przyczyną" 1 "$(liczba 'Przyczyna: zapis ustawień Pages nie udał' zgloszenia)"
+
+echo "19. Token bez uprawnienia Administration, certyfikat dobry → zgłoszenie o dostępie zostaje otwarte"
+przygotuj ok approved "$ZA_80" strict; touch "$M/pat_bez_admin" "$M/otwarte"; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "komentarz w zgłoszeniu o dostępie (HTTP 403)" 1 "$(liczba 'issue comment 95 .*nie ma dostępu do ustawień Pages (HTTP 403)' zgloszenia)"
+oczekuj "zgłoszenie o dostępie nie zamknięte" 0 "$(liczba 'close 95 .*ma dostęp do ustawień Pages' zgloszenia)"
+oczekuj "bez zmian DNS i Pages" 0 "$(liczba '^DNS\|^PAGES' dziennik)"
+
+echo "20. Nieudane odnowienie przy otwartym zgłoszeniu → komentarz, zgłoszenie o błędzie nie zamknięte"
+CZEKAJ=5; przygotuj blad bad_authz "$WCZORAJ" full; touch "$M/otwarte"; uruchom odnow; CZEKAJ=60
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "komentarz w zgłoszeniu o błędzie" 1 "$(liczba 'issue comment 95 .*Automat nie odnowił' zgloszenia)"
+oczekuj "zgłoszenie o błędzie nie zamknięte" 0 "$(liczba 'close 95 .*Rozwiązane: certyfikat' zgloszenia)"
+
+echo "21. Pages bez domeny i brak prawa zapisu → przerwane przed zmianą DNS, zgłoszenie ostrzega"
+przygotuj ok bad_authz "$WCZORAJ" full nie; echo "" > "$M/cname"; uruchom odnow
+oczekuj "kod wyjścia ≠ 0" 1 "$(niezero)"
+oczekuj "DNS nietknięty" 0 "$(liczba '^DNS' dziennik)"
+oczekuj "Cloudflare na Full" full "$(stan ssl)"
+oczekuj "zgłoszenie z ostrzeżeniem (domeny brak)" 1 "$(liczba 'UWAGA.*domena nie wróciła' zgloszenia)"
 
 if [ "$BLEDY" -gt 0 ]; then echo "Błędów: $BLEDY"; exit 1; fi
 echo "Wszystkie scenariusze OK."

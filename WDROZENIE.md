@@ -32,9 +32,10 @@ tylko gałąź `main`):
 - `CLOUDFLARE_ZONE_ID`.
 - `PAGES_TOKEN`: token GitHub fine-grained „unicorner-certyfikat-pages”, tylko repo `unicorner`, Repository permissions
   Administration + Pages: Read and write, ważny rok. Zmiana domeny w Pages wymaga Administration, a wbudowany
-  `GITHUB_TOKEN` tego uprawnienia nie dostaje (pierwsza próba 1.12.2026: HTTP 403). 30 dni przed wygaśnięciem automat
-  zakłada zgłoszenie; wtedy: GitHub → Settings → Developer settings → Fine-grained tokens → Regenerate token
-  i podmiana sekretu.
+  `GITHUB_TOKEN` tego uprawnienia nie dostaje (pierwsza próba 1.12.2026: HTTP 403). Każdy przebieg sprawdza dostęp
+  tokenu bez zmian (`GET …/pages/health` wymaga tych samych uprawnień); brak dostępu = zgłoszenie i czerwony przebieg,
+  a strona działa dalej, bo przy odnawianiu bezpiecznik ustawi „Full”. 30 dni przed wygaśnięciem automat zakłada
+  zgłoszenie; wtedy: GitHub → Settings → Developer settings → Fine-grained tokens → Regenerate token i podmiana sekretu.
 
 ---
 
