@@ -5,10 +5,27 @@ Stan na 2026-11-21, Worker w wersji 15 (`GET /health` → `version: 15`; konta, 
 
 ---
 
-## Strona (Astro → GitHub Pages)
+## Strona (Astro → GitHub Pages i Cloudflare Workers)
 
 Nic nie trzeba wgrywać ręcznie. Push na `main` uruchamia `.github/workflows/deploy.yml`:
-`npm ci` → `npm run build` → test treści (`narzedzia/tresc-check`) → publikacja `dist/`. Domena `unicorner.pl` pochodzi z `public/CNAME`.
+`npm ci` → `npm run build` → test treści (`narzedzia/tresc-check`) → test hostingu (`narzedzia/hosting/sprawdz.mjs`) → publikacja `dist/`. Domena `unicorner.pl` pochodzi z `public/CNAME`.
+
+### Drugi cel publikacji: Cloudflare Workers
+
+Do czasu przeprowadzki `deploy.yml` publikuje `dist/` w dwóch miejscach: na GitHub Pages (job `deploy`, bez zmian) i na
+Cloudflare Workers (job `deploy-cloudflare`, tylko z `main`). Worker `unicorner-strona` serwuje same pliki statyczne
+(`wrangler.jsonc`), podgląd: https://unicorner-strona.unicorner.workers.dev. Przekierowania (`_redirects`) generuje
+integracja Astro przy buildzie, nagłówki są w `public/_headers`.
+- Worker `unicorner-strona` utworzono raz ręcznie w panelu Cloudflare (rola Editor nie potrafi tworzyć Workerów).
+- Środowisko `cloudflare` (Settings → Environments → cloudflare; wdrożenia tylko z `main`) ma sekret
+  `CLOUDFLARE_WORKERS_TOKEN` i zmienną `CLOUDFLARE_ACCOUNT_ID`.
+- Token to token **konta** Cloudflare: Workers w zakresie „Specified Workers” = `unicorner-strona`, rola Editor, plus
+  Zone · Workers Routes · Edit dla `unicorner.pl`. Ważny rok.
+- Gdy token wygaśnie: job `deploy-cloudflare` robi się czerwony, a strona dalej działa na ostatniej wersji. Utwórz nowy token
+  konta z tym samym zakresem (Cloudflare → Manage Account → Account API Tokens) i podmień sekret
+  `CLOUDFLARE_WORKERS_TOKEN`.
+- Narzędzia w `narzedzia/hosting/`: `sprawdz.mjs` (`node narzedzia/hosting/sprawdz.mjs dist`) działa w CI na PR-ach i przy deployu,
+  `porownaj.mjs` uruchamia się ręcznie i porównuje odpowiedzi dwóch adresów.
 
 Jednorazowo w ustawieniach repo: **Settings → Pages → Source = „GitHub Actions"**.
 Przed pushem uruchom lokalnie `npm run build` i `node narzedzia/tresc-check/sprawdz.mjs dist`. Testów jednostkowych nie ma.
@@ -18,6 +35,8 @@ test sieciowy i test dymny strony kursu językowego w Chromium. GitHub uruchamia
 Treść strony edytuje się w `src/` i `public/`.
 
 ### Certyfikat HTTPS (automat)
+
+**Wyłączony 1.12.2026, do usunięcia po przeprowadzce na Cloudflare Workers** (Workers mają własny certyfikat). Poniżej opis na wypadek powrotu.
 
 Domena stoi za proxy Cloudflare, więc GitHub Pages nie odnawia sam certyfikatu `unicorner.pl` (29–30.11.2026 wygasł
 i przy Cloudflare „Full (strict)” cała strona dawała 526). Robi to `.github/workflows/certyfikat.yml` (co poniedziałek
