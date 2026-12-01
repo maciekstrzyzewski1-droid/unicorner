@@ -66,3 +66,43 @@ test('ocen: względne Location i zdublowany nagłówek', () => {
   const nag = { sciezka: '/', status: 200, naglowki: { 'x-content-type-options': /^nosniff$/ } };
   assert.notEqual(ocen(nag, { status: 200, location: null, headers: { 'x-content-type-options': 'nosniff, nosniff' }, body: '' }, 'https://unicorner.pl'), null);
 });
+
+test('oczekiwania: --domena dodaje www, http i nagłówki na /', () => {
+  const o = oczekiwania(['/regulamin.html'], { domena: true });
+  const www = o.find((x) => x.baza === 'https://www.unicorner.pl');
+  assert.deepEqual([www.sciezka, www.status, www.lokalizacja], ['/regulamin.html', 301, 'https://unicorner.pl/regulamin.html']);
+  const http = o.find((x) => x.baza === 'http://unicorner.pl');
+  assert.deepEqual([http.sciezka, http.status, http.lokalizacja], ['/', 301, 'https://unicorner.pl/']);
+  const glowna = o.find((x) => x.sciezka === '/' && x.naglowki);
+  assert.deepEqual(Object.keys(glowna.naglowki).sort(),
+    ['content-security-policy', 'permissions-policy', 'referrer-policy', 'x-content-type-options']);
+});
+test('oczekiwania: cache _astro i pdfjs tylko po podaniu zasobów', () => {
+  const bez = oczekiwania(['/a.html'], { domena: false });
+  assert.ok(!bez.some((x) => x.sciezka.startsWith('/_astro/') || x.sciezka.startsWith('/pdfjs/')));
+  const z = oczekiwania(['/a.html'], { domena: false, zasobAstro: '/_astro/x.css', zasobPdfjs: '/pdfjs/1.0.0/wasm/jbig2.wasm' });
+  for (const s of ['/_astro/x.css', '/pdfjs/1.0.0/wasm/jbig2.wasm']) {
+    const e = z.find((x) => x.sciezka === s);
+    assert.ok(e.naglowki['cache-control'].test('public, max-age=31536000, immutable'));
+    assert.ok(!e.naglowki['cache-control'].test('max-age=14400'));
+    assert.ok(!e.naglowki['cache-control'].test('max-age=315360000, immutable'));
+  }
+});
+test('oczekiwania: strony 404 wymagają treści 404', () => {
+  const o = oczekiwania(['/a.html'], { domena: false });
+  for (const s of ['/a.html/', '/a/', '/matematyka/', '/matematyka/index.html', '/nie-ma-takiej-strony']) {
+    const e = o.find((x) => x.sciezka === s);
+    assert.equal(e.status, 404, s);
+    assert.ok(e.tresc, s);
+  }
+});
+test('ocen: status, query w Location i treść', () => {
+  const odp = (r) => ({ status: 200, location: null, headers: {}, body: '', ...r });
+  assert.notEqual(ocen({ sciezka: '/a', status: 200 }, odp({ status: 404 }), 'https://x.dev'), null);
+  const ex = { sciezka: '/a?x=1', status: 301, lokalizacja: '/a.html?x=1' };
+  assert.equal(ocen(ex, odp({ status: 301, location: '/a.html?x=1' }), 'https://x.dev'), null);
+  assert.notEqual(ocen(ex, odp({ status: 301, location: '/a.html?x=2' }), 'https://x.dev'), null);
+  const tr = { sciezka: '/z', status: 404, tresc: /Tej strony tu nie ma/ };
+  assert.notEqual(ocen(tr, odp({ status: 404, body: 'inna' }), 'https://x.dev'), null);
+  assert.equal(ocen(tr, odp({ status: 404, body: 'Tej strony tu nie ma' }), 'https://x.dev'), null);
+});
