@@ -1,7 +1,7 @@
 // Kontrola zbudowanego dist/ pod Cloudflare Workers Static Assets.
 // Użycie (z korzenia repo): node narzedzia/hosting/sprawdz.mjs dist
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { regulyPrzekierowan } from '../../src/lib/hosting-reguly.mjs';
 
@@ -63,7 +63,7 @@ async function wczytaj(katalog) {
   for (const w of wpisy) {
     if (!w.isFile()) continue;
     const pelna = join(w.parentPath, w.name);
-    const sciezka = pelna.slice(katalog.length).split('\\').join('/').replace(/^\/+/, '');
+    const sciezka = relative(katalog, pelna).split('\\').join('/');
     pliki.push({ sciezka, rozmiar: (await stat(pelna)).size });
   }
   const wrangler = parsujWrangler(await readFile('wrangler.jsonc', 'utf8'));
@@ -81,7 +81,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     console.error('użycie: node narzedzia/hosting/sprawdz.mjs <katalog dist>');
     process.exit(2);
   }
-  const dane = await wczytaj(katalog.replace(/[\\/]+$/, ''));
+  let dane;
+  try {
+    dane = await wczytaj(katalog.replace(/[\\/]+$/, ''));
+  } catch (e) {
+    console.error(`hosting: BŁĄD: nie można wczytać ${katalog} lub wrangler.jsonc: ${e.message}`);
+    process.exit(1);
+  }
   const bledy = sprawdzDist(dane);
   if (bledy.length) {
     for (const b of bledy) console.error(`hosting: BŁĄD: ${b}`);
