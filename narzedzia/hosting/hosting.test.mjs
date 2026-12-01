@@ -79,7 +79,7 @@ test('oczekiwania: --domena dodaje www, http i nagłówki na /', () => {
 });
 test('oczekiwania: cache _astro i pdfjs tylko po podaniu zasobów', () => {
   const bez = oczekiwania(['/a.html'], { domena: false });
-  assert.ok(!bez.some((x) => x.sciezka.startsWith('/_astro/') || x.sciezka.startsWith('/pdfjs/')));
+  assert.ok(!bez.some((x) => x.naglowki?.['cache-control'] && (x.sciezka.startsWith('/_astro/') || x.sciezka.startsWith('/pdfjs/'))));
   const z = oczekiwania(['/a.html'], { domena: false, zasobAstro: '/_astro/x.css', zasobPdfjs: '/pdfjs/1.0.0/wasm/jbig2.wasm' });
   for (const s of ['/_astro/x.css', '/pdfjs/1.0.0/wasm/jbig2.wasm']) {
     const e = z.find((x) => x.sciezka === s);
@@ -105,4 +105,55 @@ test('ocen: status, query w Location i treść', () => {
   const tr = { sciezka: '/z', status: 404, tresc: /Tej strony tu nie ma/ };
   assert.notEqual(ocen(tr, odp({ status: 404, body: 'inna' }), 'https://x.dev'), null);
   assert.equal(ocen(tr, odp({ status: 404, body: 'Tej strony tu nie ma' }), 'https://x.dev'), null);
+});
+
+test('sprawdzDist: assets.binding jest zabronione', () => {
+  const d = ok(); d.wrangler.assets.binding = 'ASSETS';
+  assert.equal(sprawdzDist(d).length, 1);
+});
+test('sprawdzDist: limit 100 reguł w _headers (komentarze i wcięcia się nie liczą)', () => {
+  const zReguly = (n) => '# komentarz\n' + Array.from({ length: n }, (_, i) => `/s${i}/*\n  Cache-Control: x\n`).join('\n');
+  const d = ok();
+  d.headers = zReguly(101);
+  assert.equal(sprawdzDist(d).length, 1);
+  d.headers = zReguly(100);
+  assert.deepEqual(sprawdzDist(d), []);
+});
+
+test('oczekiwania: index.html, 404.html, brakujący _astro, X.html?x=1', () => {
+  const o = oczekiwania(['/regulamin.html'], { domena: false });
+  const znajdz = (x) => o.find((e) => e.sciezka === x && !e.baza);
+  assert.equal(znajdz('/index.html').status, 200);
+  assert.equal(znajdz('/404.html').status, 200);
+  const brak = znajdz('/_astro/nie-ma-takiego-pliku.js');
+  assert.equal(brak.status, 404);
+  assert.ok(brak.tresc);
+  assert.equal(znajdz('/regulamin.html?x=1').status, 200);
+});
+test('oczekiwania: wielkość liter tylko gdy sitemapa ma ścieżkę z wielką literą', () => {
+  const bez = oczekiwania(['/regulamin.html'], { domena: false });
+  assert.ok(!bez.some((e) => e.sciezka === '/regulamin.html'.toLowerCase() && e.status === 404));
+  const z = oczekiwania(['/a.html', '/Statystyka_Navoica_Egzamin.html'], { domena: false });
+  const e = z.find((x) => x.sciezka === '/statystyka_navoica_egzamin.html');
+  assert.equal(e.status, 404);
+  assert.ok(e.tresc);
+});
+test('oczekiwania: --domena sprawdza http://www i nagłówki na 301 i 404', () => {
+  const o = oczekiwania(['/regulamin.html'], { domena: true });
+  const wwwHttp = o.find((x) => x.baza === 'http://www.unicorner.pl');
+  assert.deepEqual([wwwHttp.sciezka, wwwHttp.status, wwwHttp.lokalizacja], ['/regulamin.html', 301, 'https://unicorner.pl/regulamin.html']);
+  const klucze = (x) => Object.keys(x.naglowki ?? {}).sort();
+  const oczekiwane = ['content-security-policy', 'permissions-policy', 'referrer-policy', 'x-content-type-options'];
+  const na301 = o.find((x) => x.sciezka === '/regulamin' && x.naglowki);
+  assert.equal(na301.status, 301);
+  assert.deepEqual(klucze(na301), oczekiwane);
+  const na404 = o.find((x) => x.sciezka === '/nie-ma-takiej-strony' && x.naglowki);
+  assert.equal(na404.status, 404);
+  assert.deepEqual(klucze(na404), oczekiwane);
+});
+test('oczekiwania: workers.dev wymaga noindex na /', () => {
+  const z = oczekiwania(['/a.html'], { domena: false, workersDev: true });
+  const e = z.find((x) => x.sciezka === '/' && x.naglowki);
+  assert.ok(e.naglowki['x-robots-tag'].test('noindex'));
+  assert.ok(!oczekiwania(['/a.html'], { domena: false }).some((x) => x.naglowki?.['x-robots-tag']));
 });

@@ -6,10 +6,21 @@ import { pathToFileURL } from 'node:url';
 const CZAS_ZAPYTANIA_MS = 20_000;
 const STRONA_404 = /Tej strony tu nie ma/;
 const CACHE_ROK_IMMUTABLE = /^(?=.*(?:^|,\s*)max-age=31536000(?:\s*,|$))(?=.*\bimmutable\b)/;
-const CACHE_MIESIAC =/(?:^|,\s*)max-age=2592000(?:\s*,|$)/;
+const CACHE_MIESIAC = /(?:^|,\s*)max-age=2592000(?:\s*,|$)/;
+const NAGLOWKI_BEZPIECZENSTWA = {
+  'content-security-policy': /^frame-ancestors 'self'$/,
+  'x-content-type-options': /^nosniff$/,
+  'referrer-policy': /^strict-origin-when-cross-origin$/,
+  'permissions-policy': /^geolocation=\(\), microphone=\(\), payment=\(\), usb=\(\)$/,
+};
+
+// Pierwsza strona .html z sitemapy, której ścieżka zawiera wielką literę (albo undefined).
+export function stronaZWielkaLitera(sciezkiHtml) {
+  return sciezkiHtml.find((s) => s.endsWith('.html') && /[A-Z]/.test(s));
+}
 
 // sciezkiHtml: ścieżki z sitemapy (bez https://unicorner.pl). Zwraca listę oczekiwań.
-export function oczekiwania(sciezkiHtml, { domena, zasobAstro, zasobPdfjs } = {}) {
+export function oczekiwania(sciezkiHtml, { domena, zasobAstro, zasobPdfjs, workersDev } = {}) {
   const o = [];
   const strony = sciezkiHtml.filter((s) => s.endsWith('.html'));
   for (const s of strony) {
@@ -21,13 +32,16 @@ export function oczekiwania(sciezkiHtml, { domena, zasobAstro, zasobPdfjs } = {}
   if (strony.length > 0) {
     const bez = strony[0].slice(0, -'.html'.length);
     o.push({ sciezka: `${bez}/`, status: 404, tresc: STRONA_404 });
-  }
-  if (strony.length > 0) {
-    const bez = strony[0].slice(0, -'.html'.length);
     o.push({ sciezka: `${bez}?x=1`, status: 301, lokalizacja: `${strony[0]}?x=1` });
+    o.push({ sciezka: `${strony[0]}?x=1`, status: 200 });
   }
-  o.push({ sciezka: '/', status: 200 });
+  const zWielka = stronaZWielkaLitera(sciezkiHtml);
+  if (zWielka) o.push({ sciezka: zWielka.toLowerCase(), status: 404, tresc: STRONA_404 });
+  o.push({ sciezka: '/', status: 200, ...(workersDev ? { naglowki: { 'x-robots-tag': /noindex/ } } : {}) });
+  o.push({ sciezka: '/index.html', status: 200 });
+  o.push({ sciezka: '/404.html', status: 200 });
   o.push({ sciezka: '/index', status: 301, lokalizacja: '/' });
+  o.push({ sciezka: '/_astro/nie-ma-takiego-pliku.js', status: 404, tresc: STRONA_404 });
   o.push({ sciezka: '/matematyka/', status: 404, tresc: STRONA_404 });
   o.push({ sciezka: '/matematyka/index.html', status: 404, tresc: STRONA_404 });
   o.push({ sciezka: '/nie-ma-takiej-strony', status: 404, tresc: STRONA_404 });
@@ -43,15 +57,15 @@ export function oczekiwania(sciezkiHtml, { domena, zasobAstro, zasobPdfjs } = {}
   if (domena) {
     o.push({ baza: 'https://www.unicorner.pl', sciezka: '/regulamin.html', status: 301, lokalizacja: 'https://unicorner.pl/regulamin.html' });
     o.push({ baza: 'http://unicorner.pl', sciezka: '/', status: 301, lokalizacja: 'https://unicorner.pl/' });
-    o.push({
-      sciezka: '/', status: 200,
-      naglowki: {
-        'content-security-policy': /^frame-ancestors 'self'$/,
-        'x-content-type-options': /^nosniff$/,
-        'referrer-policy': /^strict-origin-when-cross-origin$/,
-        'permissions-policy': /^geolocation=\(\), microphone=\(\), payment=\(\), usb=\(\)$/,
-      },
-    });
+    o.push({ baza: 'http://www.unicorner.pl', sciezka: '/regulamin.html', status: 301, lokalizacja: 'https://unicorner.pl/regulamin.html' });
+    o.push({ sciezka: '/', status: 200, naglowki: NAGLOWKI_BEZPIECZENSTWA });
+    o.push({ sciezka: '/nie-ma-takiej-strony', status: 404, naglowki: NAGLOWKI_BEZPIECZENSTWA });
+    if (strony.length > 0) {
+      o.push({
+        sciezka: strony[0].slice(0, -'.html'.length), status: 301, lokalizacja: strony[0],
+        naglowki: NAGLOWKI_BEZPIECZENSTWA,
+      });
+    }
   }
   return o;
 }
@@ -84,12 +98,14 @@ function opisOczekiwania(o) {
 
 async function pobierz(adres, czytajTresc = false) {
   const r = await fetch(adres, { redirect: 'manual', signal: AbortSignal.timeout(CZAS_ZAPYTANIA_MS) });
-  return {
+  const wynik = {
     status: r.status,
     location: r.headers.get('location'),
     headers: Object.fromEntries(r.headers.entries()),
     body: czytajTresc ? await r.text() : '',
   };
+  if (!czytajTresc) await r.body?.cancel();
+  return wynik;
 }
 
 async function main() {
@@ -120,10 +136,12 @@ async function main() {
   }
   if (!zasobAstro) console.log('Uwaga: brak odwołania do /_astro/ na stronie głównej, pomijam sprawdzenie cache /_astro/.');
   if (!zasobPdfjs) console.log('Uwaga: brak odwołania do /pdfjs/<wersja>/wasm/ w generator.html, pomijam sprawdzenie cache /pdfjs/.');
+  if (!stronaZWielkaLitera(sciezki)) console.log('Uwaga: w sitemapie nie ma ścieżki z wielką literą, pomijam sprawdzenie wielkości liter.');
+  const workersDev = new URL(baza).hostname.endsWith('.workers.dev');
 
   let ok = 0;
   let blad = 0;
-  for (const o of oczekiwania(sciezki, { domena, zasobAstro, zasobPdfjs })) {
+  for (const o of oczekiwania(sciezki, { domena, zasobAstro, zasobPdfjs, workersDev })) {
     const bazaZadania = o.baza ?? baza;
     const adres = `${bazaZadania}${o.sciezka}`;
     let wynik;

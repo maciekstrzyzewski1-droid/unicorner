@@ -8,6 +8,7 @@ import { regulyPrzekierowan } from '../../src/lib/hosting-reguly.mjs';
 const MAKS_PLIKOW = 20_000;          // limit Workers Static Assets: mniej niż 20 000 plików
 const MAKS_ROZMIAR = 26_214_400;     // 25 MiB na plik
 const MAKS_REGUL = 2000;             // limit reguł statycznych w _redirects
+const MAKS_REGUL_NAGLOWKOW = 100;    // limit reguł (ścieżek) w _headers
 const BEZPIECZNA_SCIEZKA = /^[A-Za-z0-9._\/-]+$/;
 
 // pliki: [{ sciezka, rozmiar }] względem dist/; redirects/headers: treść pliku albo null;
@@ -24,7 +25,12 @@ export function sprawdzDist({ pliki, redirects, headers, wrangler }) {
     const reguly = redirects.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).length;
     if (reguly > MAKS_REGUL) bledy.push(`dist/_redirects ma ${reguly} reguł, limit to ${MAKS_REGUL}`);
   }
-  if (headers === null) bledy.push('brak dist/_headers');
+  if (headers === null) {
+    bledy.push('brak dist/_headers');
+  } else {
+    const regulyNaglowkow = headers.split('\n').filter((l) => l.trim() && !/^\s/.test(l) && !l.startsWith('#')).length;
+    if (regulyNaglowkow > MAKS_REGUL_NAGLOWKOW) bledy.push(`dist/_headers ma ${regulyNaglowkow} reguł, limit to ${MAKS_REGUL_NAGLOWKOW}`);
+  }
   for (const wymagany of ['404.html', 'index.html']) {
     if (!sciezki.includes(wymagany)) bledy.push(`brak dist/${wymagany}`);
   }
@@ -39,6 +45,7 @@ export function sprawdzDist({ pliki, redirects, headers, wrangler }) {
   if (assets.html_handling !== 'none') bledy.push('wrangler.jsonc: assets.html_handling musi być "none"');
   if (assets.not_found_handling !== '404-page') bledy.push('wrangler.jsonc: assets.not_found_handling musi być "404-page"');
   if (assets.directory !== './dist') bledy.push('wrangler.jsonc: assets.directory musi być "./dist"');
+  if ('binding' in assets) bledy.push('wrangler.jsonc: assets.binding nie może być ustawione (Worker bez skryptu)');
   if (wrangler && 'main' in wrangler) bledy.push('wrangler.jsonc: nie może mieć pola "main" (Worker bez skryptu)');
   return bledy;
 }

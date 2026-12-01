@@ -11,7 +11,7 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
-# Domyslnie tylko odczyt; prawo publikacji ma wylacznie job "deploy".
+# Domyslnie tylko odczyt; publikuja dwa joby: "deploy" (GitHub Pages) i "deploy-cloudflare" (z sekretem w srodowisku "cloudflare").
 permissions:
   contents: read
 
@@ -51,6 +51,7 @@ jobs:
         with:
           name: dist
           path: ./dist
+          retention-days: 1
 
   deploy:
     needs: build
@@ -77,10 +78,18 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Tylko wrangler.jsonc: bez package.json i lockfile wrangler-action instaluje sam wrangler, a nie
+      # cale drzewo zaleznosci projektu w srodowisku z tokenem. Tryb cone zawsze pobieralby pliki z korzenia.
       - name: Checkout (wrangler.jsonc)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: wrangler.jsonc
+          sparse-checkout-cone-mode: false
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
       - name: Pobierz dist
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

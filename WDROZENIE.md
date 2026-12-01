@@ -24,27 +24,29 @@ integracja Astro przy buildzie, nagłówki są w `public/_headers`.
 - Gdy token wygaśnie: job `deploy-cloudflare` robi się czerwony, a strona dalej działa na ostatniej wersji. Utwórz nowy token
   konta z tym samym zakresem (Cloudflare → Manage Account → Account API Tokens) i podmień sekret
   `CLOUDFLARE_WORKERS_TOKEN`.
+- `wranglerVersion` w `deploy.yml` to zwykły tekst, Dependabot go nie podbija. Aktualizuj ręcznie co jakiś czas (`npm view wrangler version`), osobnym PR-em.
+- Pliki w `/fonts/*` (w tym `fonty.css` i `fonty-artykul.css`) mają cache 30 dni. Po zmianie tych plików CSS zmień nazwę pliku
+  (i odwołania do niego), inaczej powracający odwiedzający zobaczą starą wersję do 30 dni.
 - Narzędzia w `narzedzia/hosting/`: `sprawdz.mjs` (`node narzedzia/hosting/sprawdz.mjs dist`) działa w CI na PR-ach i przy deployu,
   `porownaj.mjs` uruchamia się ręcznie i porównuje odpowiedzi dwóch adresów.
 
 Jednorazowo w ustawieniach repo: **Settings → Pages → Source = „GitHub Actions"**.
-Przed pushem uruchom lokalnie `npm run build` i `node narzedzia/tresc-check/sprawdz.mjs dist`. Testów jednostkowych nie ma.
-Na pull requestach CI (`.github/workflows/build-pr.yml`) robi build, test treści, kontrolę danych kursów językowych,
+Przed pushem uruchom lokalnie `npm run build`, `node narzedzia/tresc-check/sprawdz.mjs dist` i `node narzedzia/hosting/sprawdz.mjs dist`.
+Testy jednostkowe mają kurs językowy (`node --test "narzedzia/jezyki-check/*.test.mjs"`) i hosting (`node --test "narzedzia/hosting/*.test.mjs"`).
+Na pull requestach CI (`.github/workflows/build-pr.yml`) robi build, test treści, testy jednostkowe hostingu i kontrolę `dist` pod hosting
+(`sprawdz.mjs`), kontrolę danych kursów językowych, testy jednostkowe kursu językowego,
 test sieciowy i test dymny strony kursu językowego w Chromium. GitHub uruchamia też CodeQL i Dependabota
 (akcje i npm co tydzień, zgrupowane).
 Treść strony edytuje się w `src/` i `public/`.
 
 ### Certyfikat HTTPS (automat)
 
-**Wyłączony 1.12.2026, do usunięcia po przeprowadzce na Cloudflare Workers** (Workers mają własny certyfikat). Poniżej opis na wypadek powrotu.
+Automat nie jest używany i zostanie usunięty po przeniesieniu strony na Cloudflare Workers. Poniżej opis na wypadek powrotu.
 
-Domena stoi za proxy Cloudflare, więc GitHub Pages nie odnawia sam certyfikatu `unicorner.pl` (29–30.11.2026 wygasł
-i przy Cloudflare „Full (strict)” cała strona dawała 526). Robi to `.github/workflows/certyfikat.yml` (co poniedziałek
+Domena stoi za proxy Cloudflare, więc GitHub Pages nie odnawia sam certyfikatu `unicorner.pl`. Robi to `.github/workflows/certyfikat.yml` (co poniedziałek
 i ręcznie: Actions → „Certyfikat strony” → Run workflow), logika w `narzedzia/certyfikat/odnow.sh`, test na atrapach API
-w `narzedzia/certyfikat/test.sh` (uruchamia go CI na PR-ach). Gdy do wygaśnięcia zostaje < 30 dni: Cloudflare „Full”,
-DNS na „DNS only”, ponowne dodanie domeny w Pages, nowy certyfikat, proxy z powrotem, „Full (strict)”. Przy błędzie
-strona zostaje na „Full” (działa) i powstaje zgłoszenie (issue), które automat sam zamyka po udanym przebiegu;
-przebieg przerwany w połowie naprawia następny.
+w `narzedzia/certyfikat/test.sh` (uruchamia go CI na PR-ach). Gdy do wygaśnięcia zostaje < 30 dni, automat odnawia certyfikat (kroki w `odnow.sh`). Przy błędzie
+powstaje zgłoszenie (issue), które automat sam zamyka po udanym przebiegu; przebieg przerwany w połowie naprawia następny.
 Sekrety w środowisku `cloudflare` (Settings → Environments → cloudflare → Environment secrets; środowisko dopuszcza
 tylko gałąź `main`):
 - `CLOUDFLARE_API_TOKEN`: Zone·DNS·Edit + Zone·Zone Settings·Edit, tylko strefa `unicorner.pl`, bez wygaśnięcia.
@@ -52,15 +54,15 @@ tylko gałąź `main`):
 - `PAGES_TOKEN`: token GitHub fine-grained „unicorner-certyfikat-pages”, tylko repo `unicorner`, Repository permissions
   Administration + Pages: Read and write, ważny rok. Zmiana domeny w Pages wymaga Administration, a wbudowany
   `GITHUB_TOKEN` tego uprawnienia nie dostaje (pierwsza próba 1.12.2026: HTTP 403). Każdy przebieg sprawdza dostęp
-  tokenu bez zmian (`GET …/pages/health` wymaga tych samych uprawnień); brak dostępu = zgłoszenie i czerwony przebieg,
-  a strona działa dalej, bo przy odnawianiu bezpiecznik ustawi „Full”. 30 dni przed wygaśnięciem automat zakłada
+  tokenu bez zmian (`GET …/pages/health` wymaga tych samych uprawnień); brak dostępu = zgłoszenie i czerwony przebieg.
+  30 dni przed wygaśnięciem automat zakłada
   zgłoszenie; wtedy: GitHub → Settings → Developer settings → Fine-grained tokens → Regenerate token i podmiana sekretu.
 
 ---
 
 ## Worker (`worker.js`, Cloudflare)
 
-W repo nie ma konfiguracji `wrangler`, więc kod wkleja się ręcznie:
+`wrangler.jsonc` w katalogu głównym dotyczy wyłącznie Workera strony `unicorner-strona`. Worker API (`worker.js`, `red-queen-3002`) nadal wdraża się ręcznie w panelu (wklejenie kodu), **nie** przez `wrangler deploy` z katalogu repo, bo wrangler wziąłby nazwę i pliki strony z `wrangler.jsonc`:
 **Workers → `red-queen-3002` → Edit code → podmień całość na `worker.js` → Deploy.**
 Endpointy i pełna lista zmiennych są w komentarzu na górze `worker.js`.
 

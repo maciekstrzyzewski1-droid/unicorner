@@ -16,6 +16,8 @@ export function regulyPrzekierowan(plikiHtml) {
     .filter((p) => p.endsWith('.html') && !POMIJANE.has(p))
     .map((p) => `/${p.slice(0, -'.html'.length)} /${p} 301`)
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  // Reguła `/ /index.html 200` działa tylko przy assets.html_handling: "none" (przy innych trybach Cloudflare
+  // odrzuca ją jako pętlę); narzedzia/hosting/sprawdz.mjs pilnuje tego ustawienia.
   return [NAGLOWEK, '/ /index.html 200', '/index / 301', ...strony].join('\n') + '\n';
 }
 
