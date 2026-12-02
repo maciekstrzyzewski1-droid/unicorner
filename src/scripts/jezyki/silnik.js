@@ -23,6 +23,8 @@ const dataStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2
 const dzis = () => dataStr(new Date());
 const dzienPrzed = (s) => { const [r, m, d] = s.split('-').map(Number); return dataStr(new Date(r, m - 1, d - 1)); };
 const wczoraj = () => dzienPrzed(dzis());
+// gwiazdki: pełne ★ i przygaszone puste (wcześniej ☆, które w tej czcionce prawie nie różni się od ★)
+function gwiazdki(n) { return '★'.repeat(n) + (n < 3 ? `<span class="jz-gw-puste">${'★'.repeat(3 - n)}</span>` : ''); }
 function nowyStan() { return { xp: 0, dzien: { data: dzis(), xp: 0 }, seria: { n: 0, ostatni: null }, lekcje: {}, odznaki: {}, bledy: [], odblok: {}, comboMax: 0, cel: 30 }; }
 let KLUCZ = '';
 const MAKS_BLEDOW = 80;   // tyle ćwiczeń mieści „Powtórz błędy” (napraw() przycina zapis do tej samej liczby)
@@ -165,7 +167,7 @@ function odswiez() {
     el.classList.toggle('is-locked', !otw);
     const gw = $('.jz-gw', el);
     const ileGw = r ? Math.min(3, r.gw || 0) : 0;
-    if (gw) gw.textContent = ileGw ? '★'.repeat(ileGw) + '☆'.repeat(3 - ileGw) : '';
+    if (gw) gw.innerHTML = ileGw ? gwiazdki(ileGw) : '';
     const stan = !otw ? 'zablokowana' : gotowa ? `ukończona, ${ileGw} z 3 gwiazdek` : 'do zrobienia';
     el.setAttribute('aria-label', `${w.tytul}: ${stan}`);
     el.classList.remove('is-next');
@@ -582,7 +584,7 @@ function otworz(w) {
       <div class="jz-wyniki">
         <div class="jz-wynik"><b>${proc}%</b><span>za pierwszym razem</span></div>
         <div class="jz-wynik"><b>+${xpL}</b><span>XP</span></div>
-        <div class="jz-wynik"><b>${w.typ === 'bledy' ? '🩹' : '★'.repeat(gw) + '☆'.repeat(3 - gw)}</b><span>${w.typ === 'bledy' ? 'naprawione' : 'gwiazdki'}</span></div>
+        <div class="jz-wynik"><b>${w.typ === 'bledy' ? '🩹' : gwiazdki(gw)}</b><span>${w.typ === 'bledy' ? 'naprawione' : 'gwiazdki'}</span></div>
         <div class="jz-wynik"><b>🔥 ${seriaTeraz()}</b><span>dni z rzędu</span></div>
       </div>
       ${zle.size ? `<p class="jz-podp">Ćwiczenia z błędami (${zle.size}) trafiły do „Powtórz błędy”.</p>` : ''}
