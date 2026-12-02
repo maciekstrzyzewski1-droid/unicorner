@@ -17,9 +17,9 @@ const EXTRA = {
   // logowanie Google + dekodery skanów pdf.js (WebAssembly)
   'generator.html': {
     script: ['https://accounts.google.com', "'wasm-unsafe-eval'"],
-    // blok <style>, który gsi/client wstawia sam (hash z komunikatu przeglądarki, 2026-10-26);
+    // blok <style>, który gsi/client wstawia sam (hashe z komunikatu przeglądarki: 2026-10-26 oraz 2026-12-02, Google zmienił CSS);
     // jeśli Google zmieni ten CSS, w konsoli wróci jedno naruszenie — logowanie działa i bez niego
-    style: ['https://accounts.google.com', "'sha256-RU4sU0AaS8IBGZx8XrGt/pa9A5SLA3dQszGeqT5L3Kw='"],
+    style: ['https://accounts.google.com', "'sha256-RU4sU0AaS8IBGZx8XrGt/pa9A5SLA3dQszGeqT5L3Kw=' 'sha256-88QphsXJQwxKP9xXR175ZSMzpaq6Swzj9u3QQ+G2Wig='"],
   },
 };
 
