@@ -1,8 +1,8 @@
 # Monitor dostępności: co ok. 10 minut sprawdza, czy unicorner.pl odpowiada (HTTPS, kod 200, właściwa treść).
-# Przy awarii zakłada zgłoszenie (issue, etykieta „awaria”) — GitHub wysyła o nim mail; po powrocie strony zamyka je.
+# Przy awarii zakłada zgłoszenie (issue, etykieta „awaria”, przypisane do Maćka — to wywołuje mail); po powrocie strony zamyka je.
 # Dlaczego: awaria certyfikatu z 2026-11-29/30 (HTTP 526) trwała ok. 28 h bez żadnego alarmu.
 # Uwaga: harmonogram GitHuba bywa opóźniany o kilka minut, a przy bezczynnym repo (60 dni) jest wyłączany.
-# Ręcznie: Actions → „Monitor dostępności” → Run workflow.
+# Ręcznie: Actions → „Monitor dostępności” → Run workflow (opcja „symuluj_awarie” testuje alarm: zgłoszenie z dopiskiem [TEST]).
 name: Monitor dostępności
 
 on:
@@ -11,12 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       symuluj_awarie:
-        description: "Test alarmu: sprawdza nieistniejący adres (zakłada zgłoszenie; kolejny zwykły przebieg je zamknie)"
+        description: 'Test alarmu: sprawdza nieistniejący adres (zakłada zgłoszenie [TEST]; kolejny zwykły przebieg je zamknie)'
         type: boolean
         default: false
 
 permissions:
-  contents: read
   issues: write   # założenie zgłoszenia przy awarii, zamknięcie po powrocie
 
 concurrency:
@@ -25,7 +24,7 @@ concurrency:
 
 env:
   TYTUL: 'Awaria: unicorner.pl nie odpowiada'
-  GH_TOKEN: ${{ github.token }}
+  WLASCICIEL: maciekstrzyzewski1-droid
 
 jobs:
   sprawdz:
@@ -46,11 +45,13 @@ jobs:
           for proba in 1 2 3; do
             opis=""
             for u in "${urle[@]}"; do
-              kod=$(curl -sS -o /tmp/strona.html -w '%{http_code}' --max-time 20 "$u" 2>/tmp/blad.txt) || kod="000"
+              rm -f /tmp/strona.html
+              kod=$(curl -sS -L --max-redirs 3 --proto '=https' --connect-timeout 10 --max-time 20 \
+                -A 'unicorner-monitor/1.0 (GitHub Actions)' -o /tmp/strona.html -w '%{http_code}' "$u" 2>/tmp/blad.txt) || kod="000"
               if [ "$kod" != "200" ]; then
                 opis+="- $u: kod $kod $(head -c 200 /tmp/blad.txt | tr '\n' ' ')"$'\n'
-              elif ! grep -qi 'unicorner' /tmp/strona.html; then
-                opis+="- $u: kod 200, ale w treści brak słowa „unicorner” (podmieniona strona?)"$'\n'
+              elif ! grep -qiE '<title>[^<]*unicorner' /tmp/strona.html; then
+                opis+="- $u: kod 200, ale <title> nie zawiera „Unicorner” (podmieniona lub pusta strona?)"$'\n'
               fi
             done
             [ -z "$opis" ] && break
@@ -67,15 +68,21 @@ jobs:
         if: steps.test.outputs.ok == 'nie'
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           OPIS: ${{ steps.test.outputs.opis }}
+          SYMULACJA: ${{ inputs.symuluj_awarie }}
         run: |
+          tytul="$TYTUL"
+          [ "${SYMULACJA:-false}" = "true" ] && tytul="[TEST] $TYTUL"
+          export tytul
           gh label create awaria --color d73a4a --description "Strona nie odpowiada" --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
-          numer=$(gh issue list --repo "$GITHUB_REPOSITORY" --label awaria --state open --search "$TYTUL in:title" --json number --jq '.[0].number // empty')
-          tresc=$(printf 'Monitor nie dostał poprawnej odpowiedzi po 3 próbach (%s UTC):\n\n%s\nPrzebieg: %s/%s/actions/runs/%s' "$(date -u +%F\ %H:%M)" "$OPIS" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          numer=$(gh issue list --repo "$GITHUB_REPOSITORY" --label awaria --state open --json number,title \
+            --jq '[.[] | select(.title == env.tytul)][0].number // empty')
           if [ -z "$numer" ]; then
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TYTUL" --label awaria --body "$tresc"
+            tresc=$(printf 'Monitor nie dostał poprawnej odpowiedzi po 3 próbach (%s UTC):\n\n%s\nPrzebieg: %s/%s/actions/runs/%s' "$(date -u +%F\ %H:%M)" "$OPIS" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$tytul" --label awaria --assignee "$WLASCICIEL" --body "$tresc"
           else
-            echo "Zgłoszenie #$numer już otwarte, nie dopisuję komentarza (bez spamu co 10 min)."
+            echo "Zgłoszenie #$numer już otwarte, nie dopisuję komentarza (mail o czerwonym przebiegu i tak przyjdzie)."
           fi
           echo "::error::unicorner.pl nie odpowiada"
           exit 1
@@ -83,7 +90,10 @@ jobs:
       - name: Zamknięcie zgłoszenia po powrocie strony
         if: steps.test.outputs.ok == 'tak'
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          for numer in $(gh issue list --repo "$GITHUB_REPOSITORY" --label awaria --state open --search "$TYTUL in:title" --json number --jq '.[].number'); do
+          for numer in $(gh issue list --repo "$GITHUB_REPOSITORY" --label awaria --state open --json number,title \
+            --jq '.[] | select(.title == env.TYTUL or .title == ("[TEST] " + env.TYTUL)) | .number'); do
             gh issue close "$numer" --repo "$GITHUB_REPOSITORY" --comment "Strona znów odpowiada ($(date -u +%F\ %H:%M) UTC). Zamykam automatycznie."
           done
