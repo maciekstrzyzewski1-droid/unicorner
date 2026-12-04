@@ -3,6 +3,7 @@
 // Cała struktura i ściągi są w HTML-u (działa bez JS i jest indeksowana), a src/scripts/jezyki/silnik.js
 // ożywia stany węzłów, prowadzi lekcje i zapisuje postęp w localStorage.
 import { JEZYKI, statystyki } from '../../data/jezyki/index.js';
+import Flaga from './Flaga.astro';
 
 interface Props { kurs: string }
 const { kurs: slug } = Astro.props;
@@ -17,7 +18,7 @@ const ileKol = KURS.kolokwium ? KURS.sekcje.flatMap((s) => s.jednostki).filter((
 ---
 <div class="jz-app" data-kurs={slug}>
   <header class="jz-hero">
-    <span class="wz-eyebrow"><span class="dot"></span>Języki obce · {KURS.flaga} {KURS.nazwa}</span>
+    <span class="wz-eyebrow"><span class="dot"></span>Języki obce · <Flaga kod={KURS.jezyk.slice(0, 2)} /> {KURS.nazwa}</span>
     <h1>{KURS.h1} <span class="grad">{KURS.h1Grad}</span></h1>
     <p class="jz-lede">{KURS.opis}</p>
     <ul class="jz-fakty">
@@ -56,6 +57,21 @@ const ileKol = KURS.kolokwium ? KURS.sekcje.flatMap((s) => s.jednostki).filter((
     <!-- Znaczniki niżej wyłączają Email Obfuscation Cloudflare dla treści lekcji: przykładowe adresy z ćwiczeń nie mają być linkami mailto -->
     <!--email_off-->
     <div class="jz-sciezka">
+      {KURS.sekcje.length > 1 && (
+        <nav class="jz-spis" id="spis" aria-label="Spis sekcji">
+          <h2 class="jz-spis-h">Spis</h2>
+          <ol>
+            {KURS.sekcje.map((s) => (
+              <li>
+                <a class="jz-spis-s" href={`#${s.id}`}><span>{s.nazwa}</span><b data-spis={s.id}>{s.jednostki.reduce((a, u) => a + u.lekcje.length, 0)} lekcji</b></a>
+                <div class="jz-spis-u">
+                  {s.jednostki.map((u) => <a href={`#j-${u.id}`} lang={lng}><span aria-hidden="true">{u.ikona}</span> {u.tytul}</a>)}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       {KURS.sekcje.map((s, si) => (
         <section class="jz-sekcja" data-sekcja={s.id} id={s.id}>
           <div class="jz-s-h">
@@ -63,10 +79,13 @@ const ileKol = KURS.kolokwium ? KURS.sekcje.flatMap((s) => s.jednostki).filter((
               <h2>{s.nazwa}</h2>
               <p>{s.pl}</p>
             </div>
-            {si > 0 && <button type="button" class="jz-btn jz-btn-ghost jz-btn-maly" data-odblok={s.id}>Zacznij tutaj</button>}
+            <div class="jz-s-akcje">
+              {si > 0 && <button type="button" class="jz-btn jz-btn-ghost jz-btn-maly" data-odblok={s.id}>Zacznij tutaj</button>}
+              {KURS.sekcje.length > 1 && <a class="jz-s-spis" href="#spis">↑ Spis</a>}
+            </div>
           </div>
           {s.jednostki.map((u, ui) => (
-            <div class="jz-jednostka" data-jednostka={u.id}>
+            <div class="jz-jednostka" data-jednostka={u.id} id={`j-${u.id}`}>
               <div class="jz-u-karta">
                 <span class="jz-u-ik" aria-hidden="true">{u.ikona}</span>
                 <div class="jz-u-t">

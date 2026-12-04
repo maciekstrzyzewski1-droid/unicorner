@@ -69,6 +69,21 @@
 /* stukanie seriami: bez zaznaczania napisów, menu kopiowania i zoomu podwójnym stuknięciem */
 .jz-lekcja button,.jz-lekcja [role="button"],.jz-wezel,.jz-btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
 
+/* --- spis sekcji nad ścieżką: skok do sekcji i jednostki (ścieżka angielskiego ma ok. 50 kroków) --- */
+.jz-spis{margin:0 0 30px;padding:14px 16px;border-radius:18px;border:1px solid var(--jz-line);background:var(--jz-s1);scroll-margin-top:80px;}
+.jz-spis-h{font-family:var(--mono);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:500;}
+.jz-spis ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;}
+.jz-spis-s{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--text);text-decoration:none;font-family:var(--disp);font-size:1.02rem;padding:4px 0;}
+.jz-spis-s b{flex-shrink:0;font-family:var(--mono);font-size:.76rem;font-weight:500;color:var(--muted);}
+.jz-spis-s b.is-done{color:var(--jz-ok);}
+.jz-spis-u{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.jz-spis-u a{font-size:.82rem;color:var(--jz-v3);text-decoration:none;border:1px solid var(--jz-line);border-radius:99px;padding:5px 10px;line-height:1.2;}
+@media (hover:hover) and (pointer:fine){ .jz-spis-s:hover span{color:var(--jz-v3);} .jz-spis-u a:hover{border-color:var(--jz-v);} }
+@media (pointer:coarse){ .jz-spis-u a{padding:8px 12px;} }
+.jz-jednostka{scroll-margin-top:80px;}
+.jz-s-akcje{display:flex;align-items:center;gap:12px;}
+.jz-s-spis{font-size:.82rem;color:var(--muted);text-decoration:none;padding:8px 2px;}
+
 /* --- sekcje i jednostki --- */
 .jz-sekcja{margin:4px 0 46px;scroll-margin-top:80px;}
 .jz-s-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:18px;
@@ -397,11 +412,13 @@ button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08)
   .jz-chip{font-size:17px;min-height:44px;}
   .jz-kosz > b{font-size:16px;}
   .jz-lekcja input,.jz-lekcja textarea{font-size:max(16px,1em);}
-  /* strefa odpowiedzi (.jz-odp = renderer.el) zjeżdża na dół karty, nad dolną belkę */
+  /* krótkie ćwiczenie stoi w pionie na środku (odrobinę wyżej), zamiast rozjeżdżać polecenie i odpowiedzi
+     z pustką pomiędzy; długie wypełnia ekran i przewija się od góry. Przyciski zostają w dolnej belce. */
   .jz-l-body{display:flex;flex-direction:column;}
   .jz-cw,.jz-nowe,.jz-koniec{width:100%;}   /* w kolumnie flex margin:auto zwęziłby je do treści */
   .jz-cw{display:flex;flex-direction:column;min-height:100%;flex-shrink:0;}
-  .jz-cw > .jz-odp{margin-top:auto;}
+  .jz-cw::before,.jz-cw::after{content:"";flex:2 1 0;}
+  .jz-cw::after{flex-grow:3;}
   .jz-reto{align-self:flex-start;}
   .jz-aw-box{width:100%;}
   .jz-l-akcje{width:100%;flex-wrap:nowrap;}
@@ -441,7 +458,10 @@ button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08)
 .jz-hub-k a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px;border-radius:20px;border:1px solid var(--jz-line2);
   background:linear-gradient(160deg,#17122e,#0d0b17);text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s;}
 @media (hover:hover) and (pointer:fine){ .jz-hub-k a:hover{transform:translateY(-2px);border-color:var(--jz-v);box-shadow:0 0 30px rgba(189,139,255,.25);} }
-.jz-hub-flaga{font-size:2.6rem;}
+.jz-hub-flaga{font-size:2.6rem;line-height:1;display:inline-flex;}
+.jz-hub-flaga .jz-flaga{height:.8em;}
+/* flaga SVG (Flaga.astro) zamiast emoji: wysokość z tekstu, delikatna ramka na ciemnym tle */
+.jz-flaga{display:inline-block;height:.95em;width:auto;vertical-align:-.12em;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.18);}
 .jz-hub-t{display:grid;gap:6px;}
 .jz-hub-t b{font-family:var(--disp);font-size:1.3rem;}
 .jz-hub-t b small{font-family:var(--mono);font-size:.74rem;color:var(--accent);font-weight:500;margin-left:6px;}

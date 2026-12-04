@@ -1,0 +1,22 @@
+---
+// Flaga jako małe SVG zamiast emoji: Windows nie ma flag w swojej czcionce emoji i pokazuje litery „GB”, „ES”.
+// Uproszczone wzory (bez herbu Hiszpanii), wysokość 1em, więc rośnie z font-size rodzica.
+interface Props { kod: string; class?: string }
+const { kod, class: klasa = '' } = Astro.props;
+const cls = `jz-flaga ${klasa}`.trim();
+---
+{kod === 'en' && (
+  <svg class={cls} viewBox="0 0 60 30" width="2em" height="1em" aria-hidden="true" focusable="false">
+    <rect width="60" height="30" fill="#012169" />
+    <path d="M0 0 60 30M60 0 0 30" stroke="#fff" stroke-width="6" />
+    <path d="M0 0 30 15M60 0 30 15M60 30 30 15M0 30 30 15" stroke="#C8102E" stroke-width="2" />
+    <path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10" />
+    <path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6" />
+  </svg>
+)}
+{kod === 'es' && (
+  <svg class={cls} viewBox="0 0 3 2" width="1.5em" height="1em" aria-hidden="true" focusable="false">
+    <rect width="3" height="2" fill="#AA151B" />
+    <rect y=".5" width="3" height="1" fill="#F1BF00" />
+  </svg>
+)}
