@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/wiedza.css';
 import '../styles/jezyki.css';
 import Bar from '../components/wiedza/Bar.astro';
+import Flaga from '../components/jezyki/Flaga.astro';
 import { JEZYKI, statystyki } from '../data/jezyki/index.js';
 
 const title = 'Języki obce — hiszpański i angielski krok po kroku · Unicorner';
@@ -13,10 +14,10 @@ const es = statystyki(JEZYKI.hiszpanski.KURS);
 const en = statystyki(JEZYKI.angielski.KURS);
 
 const KURSY = [
-  { flaga: '🇪🇸', nazwa: 'Hiszpański', sub: 'w biznesie · A1', file: 'hiszpanski.html', live: true,
+  { flaga: 'es', nazwa: 'Hiszpański', sub: 'w biznesie · A1', file: 'hiszpanski.html', live: true,
     desc: 'Od „¡Hola!” po zaimki dzierżawcze i cele zawodowe z querer. Wszystko z zakresu kolokwium 1 plus próbne kolokwium jako escape room.',
     tags: [`${es.lekcje} lekcji`, `${es.cwiczenia} ćwiczeń`, 'escape room'] },
-  { flaga: '🇬🇧', nazwa: 'Angielski', sub: 'business English · Unit 6', file: 'angielski.html', live: true,
+  { flaga: 'en', nazwa: 'Angielski', sub: 'business English · Unit 6', file: 'angielski.html', live: true,
     desc: 'Słówka z zajęć jako fiszki, czasy z arkuszy z zajęć i cały Unit 6 „The business of tourism” pod kolokwium: turystyka, networking, storytelling i e-mail do partnera. Wszystkie lekcje otwarte od razu.',
     tags: [`${en.lekcje} lekcji`, `${en.cwiczenia} ćwiczeń`, 'escape room'] },
 ];
@@ -47,7 +48,7 @@ const KURSY = [
       {KURSY.map((k) => (
         <li class:list={['jz-hub-k', { 'is-soon': !k.live }]}>
           <a href={k.file}>
-            <span class="jz-hub-flaga" aria-hidden="true">{k.flaga}</span>
+            <span class="jz-hub-flaga" aria-hidden="true"><Flaga kod={k.flaga} /></span>
             <span class="jz-hub-t">
               <b>{k.nazwa} <small>{k.sub}</small></b>
               <span>{k.desc}</span>

@@ -1,7 +1,7 @@
 # Języki obce — kontekst sekcji
 
 Jedno miejsce z tym, jak działa sekcja języków na unicorner.pl, gdzie co leży i jak ją rozwijać.
-Stan na 2026-12-02. Decyzje i historia rozmów: `scratchbook/narzedzia/radar/jezyki-roadmapa.md` (prywatne repo).
+Stan na 2026-12-04. Decyzje i historia rozmów: `scratchbook/narzedzia/radar/jezyki-roadmapa.md` (prywatne repo).
 Przy każdej większej zmianie zaktualizuj sekcje „Stan” i „Co dalej”.
 
 ## Stan
@@ -84,16 +84,14 @@ CI robi to samo poza `przejdz.cjs`. Podgląd na iPhonie: `npx astro preview --ho
 
 #73 platforma + hiszpański · #75 naprawa silnika po Copilot Autofix (nie klikać „Commit fix”) · #77 karta „gotowe” na głównej ·
 #87 bez `email-protection` w lekcjach · #89 angielski: czasy + Unit 6 · #90 słówka z zajęć jako fiszki PL→EN ·
-#91 ekran lekcji na telefon („Nie wiem”, 💡, stuknięcie = odpowiedź, lekcja jako osobny ekran) · #92 drobiazgi po #91.
+#91 ekran lekcji na telefon („Nie wiem”, 💡, stuknięcie = odpowiedź, lekcja jako osobny ekran) · #92 drobiazgi po #91 ·
+4.12: spis sekcji, ćwiczenie wyśrodkowane na telefonie, „Jeszcze nie” bez kary, flagi SVG.
 
 ## Znane problemy i ograniczenia (audyt 2026-12-02)
 
 Wszystkie lekcje obu kursów przechodzą na 100%, 0 błędów JS, bez przewijania w bok przy 390 px.
 
-- Ścieżka angielskiego ma 49 węzłów i ok. 15,8 tys. px wysokości na telefonie. Nie ma spisu sekcji ani zwijania ukończonych.
-- Przy krótkich ćwiczeniach na telefonie ok. 40% ekranu między poleceniem a treścią jest puste (treść przyklejona do dołu, przy kciuku).
-- Fiszka „Jeszcze nie” daje czerwony panel i obniża gwiazdki, choć to uczciwa samoocena.
-- Flagi to emoji (🇪🇸 🇬🇧). Windows nie ma flag w swojej czcionce emoji, więc w Chrome na Windows zwykle widać litery „ES”, „GB”.
+- Ścieżka angielskiego ma 49 węzłów i ok. 15,8 tys. px na telefonie. Od 4.12 jest spis sekcji i jednostek nad ścieżką (skok bez wpisu w historii, „↑ Spis” przy każdej sekcji); zwijania ukończonych jednostek dalej nie ma.
 - Postęp nie przechodzi między urządzeniami. Nie ma danych, czy ktoś poza Maćkiem korzysta.
 - Słówka nie mają powtórek rozłożonych w czasie: fiszka wraca tylko w swojej lekcji, w „Powtórz błędy” i w losowej powtórce sekcji.
 
@@ -108,10 +106,10 @@ M = Maciek, C = Claude. Nic z tego nie jest jeszcze zatwierdzone.
 4. M: daty kolokwium 2 / egzaminu z hiszpańskiego → C: odliczanie przy liczniku gotowości.
 
 **Wygląd i wygoda (małe, kilka godzin razem)**
-5. Spis sekcji na górze ścieżki (skok do „Czasy”, „Unit 6”) i zwijanie ukończonych jednostek.
-6. Ekran ćwiczenia na telefonie: treść wyśrodkowana w pionie, przyciski dalej na dole.
-7. Fiszki: „Jeszcze nie” bez czerwieni i bez kary w gwiazdkach (dalej wraca na końcu i do powtórki).
-8. Flagi jako małe SVG zamiast emoji (Windows).
+5. ~~Spis sekcji~~ (zrobione 4.12); zostaje zwijanie ukończonych jednostek.
+6. ~~Ekran ćwiczenia na telefonie: treść wyśrodkowana w pionie~~ (zrobione 4.12).
+7. ~~Fiszki: „Jeszcze nie” bez czerwieni i bez kary w gwiazdkach~~ (zrobione 4.12: wynik `jeszcze` w `ocena()`, fiszka wraca do 3 pokazań, „Umiem” w kolejnym pokazaniu liczy się do gwiazdek).
+8. ~~Flagi jako SVG~~ (zrobione 4.12: `src/components/jezyki/Flaga.astro`; pole `KURS.flaga` nie jest już nigdzie wyświetlane).
 9. Hub: skrót postępu z obu kursów („Kontynuuj: Angielski, seria 3 dni”) zamiast samego opisu.
 
 **Później, gdy jest sygnał**

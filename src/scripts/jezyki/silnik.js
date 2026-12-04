@@ -186,6 +186,15 @@ function odswiez() {
     const meta = document.querySelector(`[data-meta="${u.id}"]`);
     if (meta) meta.classList.toggle('is-done', ile === u.lekcje.length);
   }
+  // spis sekcji: ukończone lekcje sekcji (bez powtórki i escape roomu)
+  for (const s of KURS.sekcje) {
+    const el = document.querySelector(`[data-spis="${s.id}"]`);
+    if (!el) continue;
+    const lekcje = s.jednostki.flatMap((u) => u.lekcje);
+    const ile = lekcje.filter((l) => zrobione(l.id)).length;
+    el.textContent = `${ile}/${lekcje.length}`;
+    el.classList.toggle('is-done', ile === lekcje.length);
+  }
   // HUD
   const set = (sel, v) => { for (const e of $$(sel)) e.textContent = v; };
   set('[data-hud="seria"]', seriaTeraz());
@@ -418,7 +427,7 @@ function otworz(w) {
     // „Połącz w pary”, fiszka i jednokrotny wybór sprawdzają się same: „Sprawdź” wraca dopiero jako „Dalej”/„Zakończ”
     spr.hidden = c.t === 'pary' || c.t === 'fiszka' || Boolean(renderer.natychmiastowy);
     // „Nie wiem” działa od razu, także przy pustych polach; „Twoja wypowiedź” go nie ma (brak ujawnij),
-    // fiszka też nie (jej „Jeszcze nie” już liczy się jak błąd)
+    // fiszka też nie (jej „Jeszcze nie” już odsyła ją do powtórki)
     nieWiemBtn.hidden = !renderer.ujawnij;
     // jedna podpowiedź na ćwiczenie; nie ma jej w escape roomie ani w typach bez `podpowiedz`
     zPodp = false;
@@ -489,11 +498,13 @@ function otworz(w) {
     const c = CW.get(biez.k);
     schowajWpisywanie();
     const r = renderer.sprawdz();
-    zastosuj(ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : 'zle', zPodpowiedzia: zPodp, proba: biez.proba, combo, typ: w.typ }), c);
+    const jeszcze = r.fiszka && !r.ok;           // fiszka „Jeszcze nie”: samoocena, nie zła odpowiedź
+    const o = ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : jeszcze ? 'jeszcze' : 'zle', zPodpowiedzia: zPodp, fiszka: Boolean(r.fiszka), proba: biez.proba, combo, typ: w.typ });
+    zastosuj(o, c);
     if (!r.neutral) dzwiek(r.ok ? 'ok' : (r.fiszka ? 'pyk' : 'zle'));   // dobra z podpowiedzią: zwykły dźwięk „dobrze”
 
-    const naglowek = r.naglowek || (r.neutral ? '📝 Porównaj ze wzorem' : (r.ok ? (r.akcent ? (KURS.uwagaPisownia || '✓ Dobrze — uwaga na akcent') : zPodp ? '✓ Dobrze, z podpowiedzią' : (() => { const p = KURS.pochwaly || ['¡Muy bien!', '¡Perfecto!', '¡Genial!', 'Dobrze!']; return `✓ ${p[Math.floor(Math.random() * p.length)]}`; })()) : '✗ Nie tym razem'));
-    dol.className = `jz-l-dol ${r.neutral ? 'is-neutral' : (r.ok ? 'is-ok' : 'is-bad')}`;
+    const naglowek = jeszcze ? (o.powtorz ? '↻ Wróci na końcu lekcji' : '↻ Do powtórki') : r.naglowek || (r.neutral ? '📝 Porównaj ze wzorem' : (r.ok ? (r.akcent ? (KURS.uwagaPisownia || '✓ Dobrze — uwaga na akcent') : zPodp ? '✓ Dobrze, z podpowiedzią' : (() => { const p = KURS.pochwaly || ['¡Muy bien!', '¡Perfecto!', '¡Genial!', 'Dobrze!']; return `✓ ${p[Math.floor(Math.random() * p.length)]}`; })()) : '✗ Nie tym razem'));
+    dol.className = `jz-l-dol ${r.neutral ? 'is-neutral' : r.ok ? 'is-ok' : jeszcze ? 'is-pokazane' : 'is-bad'}`;
     fb.innerHTML = `<b class="jz-fb-h">${naglowek}</b>`;
     if (r.poprawnie && (r.akcent || !r.ok)) {
       const p = h('div', 'jz-fb-pop', `${r.ok ? 'Pisownia' : 'Poprawnie'}: <b lang="${KURS.jezyk.slice(0, 2)}">${r.poprawnie}</b> `);
@@ -723,6 +734,15 @@ export function start({ kurs, odznaki } = {}) {
       const k = h('div', 'jz-sciaga-m');
       k.append(...src.cloneNode(true).childNodes);   // kopia węzłów, bez ponownego parsowania HTML
       modal(k);
+    });
+  }
+  // spis sekcji: przewija bez wpisu w historii, więc „wstecz” na telefonie dalej wychodzi z kursu, a nie skacze po kotwicach
+  for (const a of $$('.jz-spis a, .jz-s-spis')) {
+    a.addEventListener('click', (e) => {
+      const cel = document.getElementById(a.getAttribute('href').slice(1));
+      if (!cel) return;
+      e.preventDefault();
+      cel.scrollIntoView({ behavior: ruch() ? 'smooth' : 'auto', block: 'start' });
     });
   }
   for (const b of $$('[data-akcja="bledy"]')) b.addEventListener('click', () => { if (st.bledy.some((k) => CW.has(k))) otworz({ id: 'bledy', typ: 'bledy', tytul: 'Powtórka błędów', l: {}, nr: -1 }); });

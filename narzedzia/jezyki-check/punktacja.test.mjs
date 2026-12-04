@@ -18,6 +18,15 @@ test('ocena: zła odpowiedź i „Nie wiem” liczą się tak samo', () => {
     assert.deepEqual(ocena({ wynik, proba: 0, combo: 2, typ: 'boss' }), { ...ZERO, combo: 0, xp: 0, pierwszaDobra: false, doBledow: true, etapZly: true });
   }
 });
+test('ocena: fiszka „Jeszcze nie” nie karze: combo zostaje, fiszka wraca do 3 pokazań i trafia do błędów', () => {
+  assert.deepEqual(ocena({ wynik: 'jeszcze', proba: 0, combo: 4, typ: 'lekcja' }), { ...ZERO, combo: 4, xp: 0, pierwszaDobra: false, doBledow: true, powtorz: true });
+  assert.equal(ocena({ wynik: 'jeszcze', proba: 1, combo: 0, typ: 'lekcja' }).powtorz, true);
+  assert.equal(ocena({ wynik: 'jeszcze', proba: 2, combo: 0, typ: 'lekcja' }).powtorz, false);
+  assert.equal(ocena({ wynik: 'jeszcze', proba: 0, combo: 0, typ: 'boss' }).powtorz, false);
+  assert.equal(ocena({ wynik: 'jeszcze', proba: 0, combo: 0, typ: 'boss' }).etapZly, true);
+  // „Umiem” w kolejnym pokazaniu liczy się do gwiazdek
+  assert.equal(ocena({ wynik: 'ok', fiszka: true, proba: 2, combo: 0, typ: 'lekcja' }).pierwszaDobra, true);
+});
 test('ocena: „Twoja wypowiedź” niczego nie zmienia', () => {
   assert.deepEqual(ocena({ wynik: 'neutral', proba: 0, combo: 3, typ: 'lekcja' }), { ...ZERO, combo: 3, xp: 0, pierwszaDobra: false });
 });

@@ -339,7 +339,7 @@ export const KURS = {
         },
         // ───────────── 6.2 ─────────────
         {
-          id: 'u2', tytul: '6.2 Evolving tourism', pl: 'artykuł o Hiszpanii, czasy przeszłe, discourse markers', ikona: '🇪🇸', kolokwium: true, zrodlo: 'podręcznik 6.2, s. 60–61, ćw. 2–8',
+          id: 'u2', tytul: '6.2 Evolving tourism', pl: 'artykuł o Hiszpanii, czasy przeszłe, discourse markers', ikona: '🏖️', kolokwium: true, zrodlo: 'podręcznik 6.2, s. 60–61, ćw. 2–8',
           lekcje: [
             { id: 'u2f', tytul: 'Fiszki: słówka z artykułu', ile: 12, pula: fiszki(ARTYKUL) },
             {

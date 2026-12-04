@@ -266,7 +266,7 @@ function ocenLuki(c, elementy, dobre, wartosc) {
  * aktywnePole() zwraca pole tekstowe, do którego silnik podpina pasek znaków w dolnej belce; null (luki z bankiem) = bez paska.
  * ujawnij() („Nie wiem”) blokuje ćwiczenie i pokazuje dobrą odpowiedź w widoku (klasa is-pokazane); w Wyniku zwraca tylko to,
  *   czego w widoku nie widać (luki: samo 🔊, kategorie: nic, pary: lista par). Nie ma go „pisz” ani „fiszka”
- *   (jej „Jeszcze nie” już liczy się jak błąd).
+ *   (jej „Jeszcze nie” już odsyła ją do powtórki).
  * podpowiedz() (💡, jedna na ćwiczenie) pokazuje wskazówkę w widoku; false = nie było czego pokazać.
  */
 export const R = {
@@ -689,7 +689,8 @@ export const R = {
     };
   },
   // fiszka: przód (słowo w języku kursu) → stuknięcie odwraca → znaczenie i przykład → uczeń sam ocenia.
-  // „Jeszcze nie” liczy się jak błąd: fiszka wraca na końcu lekcji i trafia do „Powtórz błędy”.
+  // „Jeszcze nie” to uczciwa samoocena, nie błąd: bez czerwieni i bez kary w gwiazdkach (ocena() z wynikiem
+  // 'jeszcze'); fiszka wraca na końcu lekcji i trafia do „Powtórz błędy”.
   fiszka(c, gotowy, natychmiast) {
     // c.pl: na przodzie polskie znaczenie, na odwrocie słowo w języku kursu (czytane na głos)
     const lp = c.pl ? 'pl' : lng(), lt = c.pl ? lng() : 'pl';
@@ -730,7 +731,7 @@ export const R = {
         nie.disabled = tak.disabled = true;
         return wynik
           ? { ok: true, mowic: obcy, fiszka: true }
-          : { ok: false, mowic: obcy, fiszka: true, naglowek: '↻ Wróci na końcu lekcji', info: `<b lang="${lp}">${c.a}</b> = <b lang="${lt}">${c.b}</b>` };
+          : { ok: false, mowic: obcy, fiszka: true, info: `<b lang="${lp}">${c.a}</b> = <b lang="${lt}">${c.b}</b>` };
       },
     };
   },
