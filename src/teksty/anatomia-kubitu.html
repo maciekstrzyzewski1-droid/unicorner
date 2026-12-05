@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomia kubitu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14150f;--text:#ece5d1;--muted:#a9a292;--gold:#d1a13f;--line:#2b2c23;--card:#1b1c15;--red:#c96a4e;--green:#7fa06a;--blue:#6f8fa8;color-scheme:dark;}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Work Sans',-apple-system,'Segoe UI',sans-serif;font-weight:300;font-size:18px;line-height:1.72;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px 120px;}
+header.top{padding:72px 0 36px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:22px;}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(2.3rem,8vw,3.6rem);line-height:1.04;margin:0 0 20px;letter-spacing:-.02em;}
+.lede{font-size:1.14rem;color:var(--muted);line-height:1.68;margin:0;}
+.meta{margin-top:28px;font-size:13px;color:var(--muted);letter-spacing:.04em;}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(1.5rem,4.6vw,2rem);line-height:1.18;margin:68px 0 20px;}
+h2 .num{display:block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px;}
+h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.2rem;margin:40px 0 12px;color:#fff;}
+strong{font-weight:500;color:#fff;}
+a{color:var(--gold);}
+.box{border:1px solid var(--line);background:var(--card);padding:18px 20px;margin:30px 0;}
+.box .bt{font-family:'Fraunces',serif;color:var(--gold);margin-bottom:8px;}
+.box p{margin:0 0 10px;} .box p:last-child{margin-bottom:0;}
+.box ul{margin:0;padding-left:20px;} .box li{margin-bottom:6px;}
+/* statusy */
+.tags{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0 0;font-size:.92rem;line-height:1.5;}
+.tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:3px 8px;border:1px solid var(--line);white-space:nowrap;align-self:start;}
+.tag.w{color:var(--green);} .tag.u{color:var(--blue);} .tag.z{color:var(--gold);} .tag.s{color:var(--red);}
+/* liczby */
+.nums{margin:34px 0;border:1px solid var(--line);}
+.nums .nhead{padding:12px 18px;border-bottom:1px solid var(--line);font-family:'Fraunces',serif;color:#fff;font-size:1.05rem;}
+.nums .nrow{display:flex;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:baseline;}
+.nums .nrow:last-child{border-bottom:none;}
+.nums .n{font-family:'Fraunces',serif;font-size:1.3rem;color:var(--gold);flex:0 0 132px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.nums .d{font-size:.92rem;line-height:1.5;}
+/* oś czasu */
+.tl{border-left:1px solid var(--line);padding-left:20px;margin:30px 0;}
+.tl .ev{margin-bottom:22px;position:relative;}
+.tl .ev:before{content:"";position:absolute;left:-25px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);}
+.tl .ev.crit:before{background:var(--red);}
+.tl .ev.after:before{background:var(--blue);}
+.tl .yr{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600;text-transform:uppercase;}
+.tl .ev.crit .yr{color:var(--red);}
+.tl .ev.after .yr{color:var(--blue);}
+.tl .txt{font-size:.94rem;line-height:1.55;}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.8rem;color:var(--muted);margin:-10px 0 24px;}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;}
+.legend .lg:before{background:var(--gold);} .legend .lb:before{background:var(--blue);}
+/* wykres słupkowy poziomy */
+.bars{margin:30px 0;} .bars .bt{font-family:'Fraunces',serif;color:#fff;margin-bottom:14px;font-size:1.05rem;}
+.bars .row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:.85rem;}
+.bars .lab{flex:0 0 150px;color:var(--muted);line-height:1.3;} .bars .track{flex:1;background:var(--card);height:16px;}
+.bars .fill{height:100%;background:var(--gold);} .bars .fill.red{background:var(--red);} .bars .fill.blue{background:var(--blue);} .bars .fill.green{background:var(--green);}
+.bars .val{flex:0 0 64px;text-align:right;font-variant-numeric:tabular-nums;}
+.bars .grp{margin-bottom:16px;} .bars .gl{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;}
+.caption{font-size:.8rem;color:var(--muted);margin-top:10px;line-height:1.5;}
+/* dwie strony sporu */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:30px 0;}
+.twocol .side{border:1px solid var(--line);background:var(--card);padding:16px 18px;font-size:.9rem;line-height:1.55;}
+.twocol .side .st{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+.twocol .side.a .st{color:var(--red);} .twocol .side.b .st{color:var(--green);}
+.twocol .side p{margin:0 0 8px;} .twocol .side p:last-child{margin-bottom:0;}
+/* schemat SVG */
+figure.diag{margin:34px 0;border:1px solid var(--line);background:var(--card);padding:18px;}
+figure.diag svg{width:100%;max-width:540px;height:auto;display:block;margin:0 auto;}
+figure.diag figcaption{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.5;}
+blockquote{margin:30px 0;padding:4px 0 4px 20px;border-left:2px solid var(--gold);font-family:'Fraunces',serif;font-size:1.15rem;line-height:1.5;color:#fff;}
+blockquote cite{display:block;font-family:'Work Sans',sans-serif;font-style:normal;font-size:.8rem;color:var(--muted);margin-top:8px;}
+hr.sep{border:none;border-top:1px solid var(--line);margin:56px 0;}
+/* źródła — bez numeracji */
+ul.sources{list-style:none;padding:0;font-size:.85rem;color:var(--muted);line-height:1.6;}
+ul.sources li{margin-bottom:10px;padding-left:14px;border-left:1px solid var(--line);}
+ul.sources a{color:var(--muted);word-break:break-word;}
+.srch{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:30px 0 12px;}
+footer.end{margin-top:70px;padding-top:30px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);}
+footer.end p{margin:0 0 10px;}
+/* elementy ułatwiające skupienie */
+.tldr{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--card);padding:18px 22px 16px;margin:34px 0;}
+.tldr .bt,.keep .bt{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px;}
+.tldr ul{margin:0;padding:0;list-style:none;}
+.tldr li{position:relative;padding-left:20px;margin-bottom:9px;font-size:.96rem;line-height:1.55;}
+.tldr li:before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:var(--gold);}
+.tldr .tm{font-size:.82rem;color:var(--muted);margin:12px 0 0;}
+.stop{margin:60px 0;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);}
+.stop .sl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:14px;}
+.stop .sc{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.stop .sh{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1rem;margin-bottom:6px;}
+.stop p{margin:0;font-size:.92rem;line-height:1.58;}
+.stop .sb{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);}
+.check{margin:44px 0;padding:16px 20px 18px;border:1px dashed var(--line);}
+.check .cl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:8px;}
+.check .q{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1.08rem;line-height:1.45;margin:0 0 6px;}
+.check .hint{font-size:.8rem;color:var(--muted);margin:0 0 12px;}
+.check details summary{cursor:pointer;display:inline-block;font-size:.85rem;font-weight:500;color:var(--gold);border:1px solid var(--line);padding:5px 12px;list-style:none;}
+.check details summary::-webkit-details-marker{display:none;}
+.check details summary .hide{display:none;}
+.check details[open] summary .show{display:none;}
+.check details[open] summary .hide{display:inline;}
+.check details[open] summary{margin-bottom:12px;}
+.check details p{margin:0;font-size:.95rem;line-height:1.62;}
+.check + .check{margin-top:-28px;border-top:none;}
+.keep{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--card);padding:20px 22px;margin:48px 0 30px;}
+.keep ol{counter-reset:k;list-style:none;padding:0;margin:0;}
+.keep li{counter-increment:k;position:relative;padding-left:36px;margin-bottom:12px;font-size:.96rem;line-height:1.55;}
+.keep li:last-child{margin-bottom:0;}
+.keep li:before{content:counter(k);position:absolute;left:0;top:-3px;font-family:'Fraunces',Georgia,serif;color:var(--gold);font-size:1.3rem;}
+@media (max-width:560px){.stop .sc{grid-template-columns:1fr;gap:14px;} body{font-size:17px;} .nums .n{flex:0 0 96px;font-size:1.08rem;} .bars .lab{flex:0 0 100px;font-size:.78rem;} .bars .val{flex:0 0 54px;font-size:.78rem;} .twocol{grid-template-columns:1fr;} .tags{grid-template-columns:1fr;gap:4px;} .tags .tag{justify-self:start;margin-top:8px;}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top">
+  <div class="kicker">Artykuł badawczy</div>
+  <h1>Anatomia kubitu</h1>
+  <p class="lede">Komputer kwantowy nie jest szybszą wersją laptopa. To bardzo wyspecjalizowane narzędzie, które liczy za pomocą fal prawdopodobieństwa i walczy z własnymi błędami częściej, niż cokolwiek oblicza. Wyjaśniamy, czym jest kubit, jak się te maszyny buduje, do czego naprawdę się przydadzą i gdzie kończy się nauka, a zaczyna marketing.</p>
+  <div class="meta">Grudzień 2026 · czas czytania ok. 27 minut</div>
+</header>
+
+<p>23 czerwca 2025 roku w Poznańskim Centrum Superkomputerowo-Sieciowym przecięto wstęgę. Za nią stał PIAST-Q, pierwszy komputer kwantowy europejskiej sieci EuroHPC, czyli wspólnego przedsięwzięcia Unii Europejskiej w dziedzinie superkomputerów. Maszynę dostarczyła austriacka firma AQT z Innsbrucka. Działa na pojedynczych atomach uwięzionych w polu elektrycznym i sterowanych laserami.</p>
+
+<p>PIAST-Q ma około 20 kubitów. Dla porównania: zwykły smartfon ma miliardy tranzystorów. Mimo to rząd mówił o dołączeniu Polski do europejskiej czołówki technologii kwantowych. Komputer ma służyć naukowcom, przemysłowi i instytucjom publicznym z całej Europy.</p>
+
+<p>Skąd ta różnica w skali? Jak dwadzieścia „czegoś” może być wydarzeniem, skoro miliardy tranzystorów nikogo nie dziwią? Odpowiedź wymaga zrozumienia, że komputer kwantowy nie jest po prostu kolejnym, szybszym komputerem. To zupełnie inny rodzaj maszyny. Liczy inaczej, psuje się inaczej i przydaje się do innych rzeczy.</p>
+
+<p>Teza tego tekstu brzmi tak: <strong>komputer kwantowy nie przyspieszy wszystkiego. Przyspieszy niewiele rzeczy, ale za to ogromnie. Jego siła bierze się z interferencji, a nie z „liczenia wszystkiego naraz”. Głównym wyzwaniem nie jest dziś liczba kubitów, tylko ich błędy.</strong> Kto to zrozumie, odróżni prawdziwy postęp od nagłówków.</p>
+
+<div class="tldr">
+  <div class="bt">W skrócie</div>
+  <ul>
+    <li>Kubit nie jest „zerem i jedynką naraz”. Przechowuje amplitudy, czyli coś na kształt fal, które mogą się wzmacniać albo wygaszać.</li>
+    <li>Komputer kwantowy nie sprawdza wszystkich odpowiedzi równocześnie. Algorytm tak ustawia fale, żeby złe odpowiedzi się wygasiły, a dobra wzmocniła.</li>
+    <li>Największy problem to błędy. Dlatego z wielu kruchych kubitów fizycznych buduje się jeden stabilny kubit logiczny. W latach 2024–2026 udało się to pierwszy raz na dużą skalę.</li>
+    <li>Realne zastosowania to symulacja cząsteczek i materiałów oraz łamanie niektórych szyfrów. Wiele obiecywanych zastosowań w optymalizacji i AI nie wytrzymuje analizy.</li>
+  </ul>
+  <p class="tm">Po drodze są dwa przystanki, dobre na przerwę, i krótkie pytania, które pomagają zapamiętać najważniejsze rzeczy.</p>
+</div>
+
+<h2><span class="num">Rozdział pierwszy</span>Natura nie jest klasyczna</h2>
+
+<p>W maju 1981 roku fizyk Richard Feynman wygłosił w Massachusetts wykład pod tytułem „Symulowanie fizyki za pomocą komputerów”. Postawił w nim proste pytanie. Czy zwykły komputer może dokładnie naśladować to, co dzieje się w świecie atomów i cząsteczek?</p>
+
+<p>Jego odpowiedź brzmiała: nie, a przynajmniej nie wydajnie. Świat w małej skali rządzi się prawami mechaniki kwantowej. Opisanie układu kwantowego na zwykłym komputerze wymaga zasobów, które rosną lawinowo wraz z liczbą cząstek. Dla kilku elektronów to nie problem. Dla kilkudziesięciu zaczyna brakować pamięci wszystkich komputerów świata.</p>
+
+<blockquote>„Natura nie jest klasyczna, do licha, i jeśli chcesz ją symulować, lepiej zrób to kwantowo”.<cite>Richard Feynman, 1981 (tłumaczenie własne, cytat w wersji podawanej przez Los Alamos Science)</cite></blockquote>
+
+<p>Wniosek Feynmana był odważny. Skoro natura liczy kwantowo, zbudujmy komputer, który też liczy kwantowo. Taki komputer nie musiałby niczego naśladować. Sam zachowywałby się jak badany układ.</p>
+
+<p>To ważne, bo ustawia całą resztę tekstu. Komputer kwantowy narodził się jako narzędzie do jednego konkretnego zadania: symulowania przyrody. Dopiero później okazało się, że ta sama zasada działania daje przewagę w kilku innych, ściśle określonych problemach. Nie był pomyślany jako następca procesora w laptopie i nim nie zostanie.</p>
+
+<p>Dobrze to oddaje porównanie z karetką i samochodem osobowym. Karetka nie jest „lepszym samochodem”. W korku na sygnale dojedzie szybciej. Na zakupy lepiej pojechać zwykłym autem, bo karetka jest droga, wymaga specjalnej obsługi i większość tego, co ma na pokładzie, do niczego się tam nie przyda.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Do jakiego zadania Feynman zaproponował komputer kwantowy w 1981 roku i dlaczego zwykły komputer sobie z nim nie radzi?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Do symulowania układów kwantowych, czyli atomów i cząsteczek. Na zwykłym komputerze zasoby potrzebne do takiej symulacji rosną lawinowo wraz z liczbą cząstek.</p></details>
+</div>
+
+<h2><span class="num">Rozdział drugi</span>Kubit bez mitów</h2>
+
+<p>Zwykły komputer przechowuje informację w bitach. Bit ma jedną z dwóch wartości: 0 albo 1. Wszystko, od zdjęcia po film, to długi ciąg takich zer i jedynek.</p>
+
+<p>Kubit, czyli bit kwantowy, też da się odczytać tylko jako 0 albo 1. Różnica polega na tym, co dzieje się przed odczytem. Najczęściej słyszymy, że kubit „jest zerem i jedynką jednocześnie”. To zdanie nie jest całkiem błędne, ale prowadzi na manowce.</p>
+
+<h3>Amplitudy, czyli fale zamiast monet</h3>
+
+<p>Precyzyjniej: kubit przed odczytem jest opisany dwiema liczbami, które fizycy nazywają <strong>amplitudami</strong>. Jedna mówi o zerze, druga o jedynce. Taki stan nazywa się <strong>superpozycją</strong>. Gdy kubit odczytujemy, czyli dokonujemy pomiaru, dostajemy losowo 0 albo 1. Szansa na każdy wynik zależy od amplitudy. Po pomiarze superpozycja znika i kubit zostaje w stanie, który odczytaliśmy.</p>
+
+<p>Brzmi to jak rzut monetą. Jest jednak różnica, w której kryje się cała moc komputerów kwantowych. Prawdopodobieństwo zwykłej monety jest zawsze dodatnie. Amplituda może być ujemna. Scott Aaronson, informatyk z Uniwersytetu Teksasu w Austin, od lat powtarza, że to jest sedno sprawy. Amplitudy zachowują się bardziej jak fale niż jak szanse.</p>
+
+<h3>Interferencja, czyli słuchawki z wygłuszaniem</h3>
+
+<p>Fale mogą się dodawać albo znosić. Ten efekt to <strong>interferencja</strong>. Działają na nim słuchawki z aktywną redukcją hałasu. Mikrofon łapie szum, a głośnik odtwarza falę o odwrotnym kształcie. Grzbiet jednej trafia na dolinę drugiej i obie się wygaszają. Gdy fale są zgodne, wzmacniają się nawzajem.</p>
+
+<p>Z amplitudami jest tak samo. Do tej samej odpowiedzi można dojść w obliczeniach różnymi drogami. Każda droga wnosi swoją amplitudę, raz dodatnią, raz ujemną. Jeśli się znoszą, ta odpowiedź prawie nigdy nie wypadnie przy pomiarze. Jeśli się sumują, wypada prawie zawsze.</p>
+
+<figure class="diag">
+<svg viewBox="0 0 540 250" xmlns="http://www.w3.org/2000/svg" font-family="inherit" role="img" aria-label="Interferencja amplitud: przed i po">
+  <text x="135" y="22" text-anchor="middle" fill="#ece5d1" font-size="14">Przed: wszystkie odpowiedzi równe</text>
+  <text x="405" y="22" text-anchor="middle" fill="#ece5d1" font-size="14">Po interferencji</text>
+  <line x1="20" y1="170" x2="250" y2="170" stroke="#2b2c23" stroke-width="1.5"/>
+  <line x1="290" y1="170" x2="520" y2="170" stroke="#2b2c23" stroke-width="1.5"/>
+  <rect x="35" y="120" width="34" height="50" fill="#a9a292"/>
+  <rect x="90" y="120" width="34" height="50" fill="#a9a292"/>
+  <rect x="145" y="120" width="34" height="50" fill="#d1a13f"/>
+  <rect x="200" y="120" width="34" height="50" fill="#a9a292"/>
+  <rect x="305" y="166" width="34" height="4" fill="#a9a292"/>
+  <rect x="360" y="166" width="34" height="4" fill="#a9a292"/>
+  <rect x="415" y="45" width="34" height="125" fill="#d1a13f"/>
+  <rect x="470" y="166" width="34" height="4" fill="#a9a292"/>
+  <text x="52" y="190" text-anchor="middle" fill="#a9a292" font-size="14">A</text>
+  <text x="107" y="190" text-anchor="middle" fill="#a9a292" font-size="14">B</text>
+  <text x="162" y="190" text-anchor="middle" fill="#d1a13f" font-size="14">C</text>
+  <text x="217" y="190" text-anchor="middle" fill="#a9a292" font-size="14">D</text>
+  <text x="322" y="190" text-anchor="middle" fill="#a9a292" font-size="14">A</text>
+  <text x="377" y="190" text-anchor="middle" fill="#a9a292" font-size="14">B</text>
+  <text x="432" y="190" text-anchor="middle" fill="#d1a13f" font-size="14">C</text>
+  <text x="487" y="190" text-anchor="middle" fill="#a9a292" font-size="14">D</text>
+  <text x="270" y="218" text-anchor="middle" fill="#a9a292" font-size="14">Złe odpowiedzi (A, B, D) się wygaszają, dobra (C) się wzmacnia.</text>
+  <text x="270" y="238" text-anchor="middle" fill="#a9a292" font-size="14">Pomiar daje niemal zawsze C.</text>
+</svg>
+<figcaption>Uproszczony schemat działania algorytmu kwantowego. Wysokość słupka oddaje szansę na dany wynik pomiaru. Algorytm nie „sprawdza” odpowiedzi po kolei ani wszystkich naraz. Ustawia amplitudy tak, by na końcu zostało to, czego szukamy. Schemat własny.</figcaption>
+</figure>
+
+<h3>Mit, który trzyma się najmocniej</h3>
+
+<p>Stąd bierze się najczęstsze nieporozumienie. W wielu artykułach czytamy, że komputer kwantowy „sprawdza wszystkie możliwe odpowiedzi równocześnie” i wybiera właściwą. Aaronson nazywa to centralnym błędnym przekonaniem na temat komputerów kwantowych. Pisał o tym między innymi w liście do „The Economist” po głośnej zapowiedzi firmy D-Wave.</p>
+
+<p>Problem jest prosty. Pomiar daje jeden losowy wynik. Gdyby komputer kwantowy tylko „wszystko sprawdził”, przy odczycie dostalibyśmy przypadkową odpowiedź, zwykle złą. Siła tkwi w czymś innym. Algorytm musi tak pokierować interferencją, żeby złe odpowiedzi się wygasiły. A da się to zrobić tylko dla problemów o szczególnej strukturze matematycznej. Dla większości problemów takiej struktury nie znamy.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>Aaronson opisał kiedyś, jak „New York Times” poprosił go o usunięcie z eseju fragmentów o interferencji i amplitudach, bo były „zbyt techniczne”. Redakcja zaproponowała, żeby zastąpił je wyjaśnieniem, że komputer kwantowy sprawdza wszystkie odpowiedzi naraz. Czyli dokładnie tym mitem, z którym esej walczył. Skończyło się kompromisem: najpierw przedstawił popularną wersję, a potem wyjaśnił, dlaczego jest błędna.</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Czym amplituda różni się od zwykłego prawdopodobieństwa i dlaczego to ważne?</p>
+  <p class="hint">Pomyśl o słuchawkach z wygłuszaniem.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Amplituda może być ujemna, więc amplitudy z różnych dróg obliczeń mogą się wzajemnie znosić albo wzmacniać, jak fale. Algorytm kwantowy wykorzystuje to, żeby wygasić złe odpowiedzi i wzmocnić dobrą. Zwykłe prawdopodobieństwa zawsze się tylko sumują.</p></details>
+</div>
+
+<h2><span class="num">Rozdział trzeci</span>Splątanie i dlaczego 300 kubitów to dużo</h2>
+
+<p>Jeden kubit ma dwie amplitudy. Dwa kubity mają ich cztery: dla wyników 00, 01, 10 i 11. Trzy kubity mają osiem. Każdy kolejny kubit podwaja ich liczbę.</p>
+
+<p>Ten wzrost jest wykładniczy. Dziesięć kubitów to 1024 amplitudy. Pięćdziesiąt to ponad biliard. Trzysta kubitów to liczba amplitud o 91 cyfrach (obliczenie własne: dwa do potęgi trzysetnej). Żaden zwykły komputer nie zapisze takiej ilości liczb. Dokładnie o tym mówił Feynman: opisanie układu kwantowego na zwykłym komputerze szybko staje się niemożliwe.</p>
+
+<h3>Splątanie</h3>
+
+<p>Ta wykładnicza przestrzeń nie byłaby przydatna, gdyby kubity zachowywały się niezależnie. Wtedy wystarczyłoby opisać każdy z osobna. Kluczem jest <strong>splątanie</strong>. Splątane kubity tworzą jeden wspólny stan, którego nie da się rozłożyć na stany pojedynczych kubitów. Wyniki ich pomiarów są ze sobą skorelowane w sposób, którego nie da się wyjaśnić żadnym zwykłym mechanizmem.</p>
+
+<p>Łatwo nam myśleć o splątaniu jak o tajemniczej łączności, dzięki której informacja przeskakuje natychmiast między kubitami. To drugi popularny mit. Splątanie nie pozwala przesłać żadnej wiadomości szybciej niż światło.<sup class="ex" data-ex="teleportacja">1</sup> Każdy pomiar z osobna daje losowy wynik. Korelację widać dopiero wtedy, gdy porównamy wyniki obu stron, a do tego potrzebny jest zwykły kanał łączności.</p>
+
+<p>W komputerze kwantowym splątanie jest po prostu zasobem obliczeniowym. Bez niego obliczenia na wielu kubitach dałoby się łatwo naśladować na zwykłym komputerze.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>Wykładniczy wzrost amplitud daje efektowne porównania. Portal Tom's Hardware, opisując planowany przez IBM komputer Starling z 200 kubitami logicznymi, wyliczył, że do zasymulowania go na zwykłych maszynach potrzeba by pamięci ponad kwindecyliona najpotężniejszych superkomputerów świata. Kwindecylion to jedynka z 90 zerami. Takie liczby są prawdziwe, ale mówią o pamięci potrzebnej do symulacji, a nie o tym, ile użytecznej pracy maszyna wykona.</div>
+
+<h3>Bramki, czyli jak się programuje kubity</h3>
+
+<p>Obliczenia kwantowe składają się z operacji zwanych <strong>bramkami</strong>. Bramka jednokubitowa obraca stan pojedynczego kubitu, czyli zmienia jego amplitudy. Bramka dwukubitowa działa na dwa kubity naraz i to ona tworzy splątanie. Program to ciąg takich bramek zakończony pomiarem. W praktyce, zależnie od rodzaju maszyny, bramką jest odpowiednio dobrany impuls mikrofal albo światła lasera.</p>
+
+<p>Jakość komputera kwantowego mierzy się więc nie tylko liczbą kubitów. Równie ważne jest to, jak często bramki się mylą i jak długo kubity utrzymują swój stan. Do tego wrócimy w rozdziale piątym, bo to najważniejszy problem całej dziedziny.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Czy splątanie pozwala przesyłać wiadomości szybciej niż światło?</p>
+  <p class="hint">Pomyśl o tym, co widzi każda strona z osobna.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Nie. Każdy pomiar z osobna daje losowy wynik. Korelacja ujawnia się dopiero po porównaniu wyników przez zwykły kanał łączności. Splątanie to w komputerze kwantowym zasób obliczeniowy, nie sposób komunikacji.</p></details>
+</div>
+
+<h2><span class="num">Rozdział czwarty</span>Trzy algorytmy, które ustawiły dziedzinę</h2>
+
+<p>Skoro przewaga istnieje tylko dla problemów o szczególnej strukturze, kluczowe pytanie brzmi: jakie to problemy? Od czterdziestu lat odpowiedź opiera się na trzech filarach.</p>
+
+<h3>Symulacja przyrody</h3>
+
+<p>Pierwszy filar to pomysł Feynmana. Cząsteczki chemiczne, materiały i reakcje to układy kwantowe. Komputer kwantowy może naśladować je wydajnie, bo sam działa według tych samych praw. Tu przewaga może być ogromna, wykładnicza. Więcej o tym w rozdziale siódmym.</p>
+
+<h3>Algorytm Shora</h3>
+
+<p>W 1994 roku Peter Shor pokazał, że komputer kwantowy mógłby szybko rozkładać duże liczby na czynniki pierwsze. Na trudności tego zadania opiera się szyfr RSA. Ten sam algorytm rozwiązuje problem logarytmu dyskretnego, na którym opierają się podpisy cyfrowe na krzywych eliptycznych, używane między innymi w bitcoinie<sup class="ex" data-ex="bitcoin">2</sup> i przy zabezpieczaniu stron internetowych.</p>
+
+<p>Algorytm Shora korzysta z interferencji, żeby wykryć ukryty okres, czyli rytm, z jakim powtarza się pewna funkcja. Ze znajomości tego rytmu można już zwykłymi obliczeniami wyznaczyć czynniki liczby. To dokładnie ten rodzaj struktury, z którą interferencja radzi sobie świetnie.</p>
+
+<p>To odkrycie zmieniło komputery kwantowe z ciekawostki fizyków w sprawę bezpieczeństwa narodowego. Od tamtej pory szacuje się, jak dużej maszyny trzeba do złamania szyfrów. W 2012 roku mówiono o miliardzie kubitów fizycznych do złamania RSA-2048. W 2025 roku Craig Gidney z Google zszedł poniżej miliona. W marcu 2026 roku zespół Google podał, że do złamania krzywej używanej przez bitcoina wystarczy mniej niż 500 tysięcy.</p>
+
+<h3>Algorytm Grovera</h3>
+
+<p>Trzeci algorytm, opracowany przez Lova Grovera, przyspiesza przeszukiwanie na ślepo. Zamiast sprawdzać miliony możliwości, potrzebuje liczby kroków równej mniej więcej pierwiastkowi z ich liczby. Brzmi świetnie, ale to przyspieszenie „tylko” kwadratowe.</p>
+
+<p>Torsten Hoefler z ETH Zurych i Matthias Troyer z Microsoftu policzyli w 2023 roku, co z tego wynika w praktyce. Bramki kwantowe działają znacznie wolniej niż zwykłe tranzystory, a wprowadzanie danych do komputera kwantowego jest kosztowne. Według ich analizy przyspieszenie kwadratowe nie wystarczy do praktycznej przewagi bez ogromnej poprawy całego sprzętu i oprogramowania. Komputer kwantowy opłaca się według nich tam, gdzie danych jest mało, a przyspieszenie jest większe niż kwadratowe.</p>
+
+<p>To proste kryterium odsiewa sporą część obietnic. Wiele często cytowanych zastosowań, takich jak analiza dużych zbiorów danych, według tych autorów raczej nie da realnej przewagi.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Według Hoeflera i Troyera jakie dwa warunki musi spełnić problem, żeby komputer kwantowy dał w nim praktyczną przewagę?</p>
+  <p class="hint">Chodzi o dane i o rodzaj przyspieszenia.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Problem powinien wymagać niewielkiej ilości danych wejściowych, a algorytm kwantowy powinien dawać przyspieszenie większe niż kwadratowe. Samo przyspieszenie kwadratowe, jak u Grovera, nie wystarcza przy dzisiejszej wolności bramek kwantowych.</p></details>
+</div>
+
+<div class="stop">
+  <div class="sl">Przystanek · ok. 10 minut za nami</div>
+  <div class="sc">
+    <div><div class="sh">Co już wiemy</div><p>Komputer kwantowy powstał jako narzędzie do symulowania przyrody. Kubit przechowuje amplitudy, które mogą się znosić jak fale, a algorytmy wykorzystują tę interferencję. Komputer kwantowy nie sprawdza wszystkich odpowiedzi naraz. Przewagę daje w symulacji, w algorytmie Shora, a w mniejszym stopniu w algorytmie Grovera.</p></div>
+    <div><div class="sh">Co przed nami</div><p>Dlaczego największym wrogiem są błędy, jak buduje się kubity w praktyce, do czego naprawdę przydadzą się te maszyny i kiedy.</p></div>
+  </div>
+  <div class="sb">Dobre miejsce na przerwę. Do końca zostało ok. 17 minut.</div>
+</div>
+
+<h2><span class="num">Rozdział piąty</span>Wróg numer jeden: błędy</h2>
+
+<p>Kubity są niewiarygodnie kruche. Superpozycja i splątanie znikają, gdy kubit choć trochę „porozmawia” ze światem zewnętrznym. Wystarczy drgnięcie temperatury, zabłąkane promieniowanie czy pole elektryczne z sąsiedniego przewodu. Ten proces nazywa się <strong>dekoherencją</strong>. Kubit traci wtedy swoje kwantowe właściwości i zaczyna zachowywać się jak zwykły, losowy bit.</p>
+
+<p>Do tego dochodzą zwykłe niedokładności bramek. Najlepsze dzisiejsze maszyny mają bramki dwukubitowe o wierności około 99,9 procent. Wierność to szansa, że bramka zadziała dokładnie tak, jak powinna. Brzmi to dobrze, ale oznacza mniej więcej jeden błąd na tysiąc operacji. Algorytm Shora dla prawdziwego szyfru potrzebuje dziesiątków milionów bardziej złożonych operacji. Bez korekcji błędów wynik byłby szumem.</p>
+
+<h3>Kubity logiczne</h3>
+
+<p>Rozwiązaniem jest <strong>kwantowa korekcja błędów</strong>. Pierwszy jej schemat opisał w 1995 roku ten sam Peter Shor. Pomysł polega na tym, żeby jeden „logiczny” kubit zapisać w wielu fizycznych. Pomocnicze kubity co chwilę sprawdzają, czy coś się nie popsuło, i to bez bezpośredniego pomiaru danych, który zniszczyłby superpozycję. Wykryty błąd się poprawia.</p>
+
+<p>Jest jednak haczyk. Każdy dodatkowy kubit fizyczny sam może się mylić. Korekcja zaczyna pomagać dopiero wtedy, gdy pojedyncze kubity i bramki są wystarczająco dobre. Ten poziom to <strong>próg odporności na błędy</strong>. Poniżej progu dokładanie kubitów zmniejsza błędy. Powyżej progu je zwiększa.</p>
+
+<h3>Lata przełomu</h3>
+
+<p>Przez niemal trzydzieści lat próg był celem teoretycznym. W grudniu 2024 roku Google opisał w „Nature” chip Willow ze 105 kubitami. Zespół zbudował z nich kubit logiczny na siatce 3 na 3, potem 5 na 5 i 7 na 7. Za każdym razem, gdy siatka rosła, błąd spadał o połowę. To pierwszy przekonujący dowód, że na tym sprzęcie większe znaczy lepsze. Kubit logiczny żył przy tym dłużej niż najlepszy pojedynczy kubit fizyczny.</p>
+
+<p>W listopadzie 2025 roku firma Quantinuum pokazała komputer Helios z 98 kubitami fizycznymi z jonów baru. Według firmy zbudowała z nich 48 kubitów logicznych z korekcją błędów i 94 kubity, w których błędy są tylko wykrywane, a nie poprawiane. W tym samym miesiącu zespół z Harvardu, MIT i firmy QuEra opisał w „Nature” do 96 kubitów logicznych na procesorze z 448 atomów.</p>
+
+<p>Trzeba jednak uważać na nagłówki o „rekordowej liczbie kubitów logicznych”. Firmy różnie definiują, co się liczy. Czasem błędy są tylko wykrywane, a nieudane przebiegi odrzucane. Czasem kubity logiczne działają w jednym krótkim teście. Serwis śledzący te rekordy przy ostrym kryterium, czyli pełnej korekcji w czasie rzeczywistym bez odrzucania wyników, podawał w październiku 2026 roku zaledwie 8 kubitów logicznych. Obie liczby są prawdziwe. Mierzą po prostu co innego.</p>
+
+<h3>Ile kubitów fizycznych na jeden logiczny</h3>
+
+<p>Najważniejsza liczba w tej dziedzinie to nie sama liczba kubitów, tylko narzut, czyli ile kubitów fizycznych trzeba na jeden logiczny. W 2023 roku „Scientific American” pisał, że według ówczesnych metod potrzeba ponad tysiąca kubitów fizycznych na każdy logiczny. Użyteczna maszyna musiałaby więc mieć ich miliony.</p>
+
+<p>Od tamtej pory narzut wyraźnie spada. IBM opisał kod, który zapisuje 12 kubitów logicznych w 288 fizycznych, czyli 24 na jeden. Firma szacuje, że ta rodzina kodów zmniejsza zapotrzebowanie na kubity fizyczne nawet o 90 procent. Quantinuum podał w październiku 2026 roku, że na Heliosie osiągnął wierność logiczną 99,9995 procent, czyli pięć błędów na milion operacji, używając w jednym z kodów 10 kubitów fizycznych na logiczny. To deklaracja firmy, ale pokazuje kierunek: z każdym rokiem z tej samej liczby kubitów fizycznych da się wycisnąć więcej pracy bez błędów.</p>
+
+<p>Właśnie dlatego szacunki potrzebne do złamania szyfrów spadają tak szybko. Nie chodzi tylko o lepszy sprzęt. Chodzi o lepsze sposoby pakowania informacji w ten sam sprzęt.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>W grudniu 2023 roku IBM pokazał Condora, pierwszy procesor z ponad tysiącem kubitów: dokładnie 1121. Równocześnie zaprezentował znacznie mniejszego Herona ze 133 kubitami. I to Heron, a nie Condor, stał się podstawą dalszych planów firmy, bo miał kilkakrotnie mniej błędów. IBM ogłosił wtedy, że przestaje gonić za liczbą kubitów i skupia się na ich jakości. Rekord zrobił wrażenie w mediach, ale do pracy nadawał się gorzej.</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Co to jest próg odporności na błędy i co Google pokazał na chipie Willow?</p>
+  <p class="hint">Pomyśl o tym, co dzieje się z błędem, gdy kubit logiczny rośnie.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>To poziom jakości kubitów i bramek, poniżej którego dokładanie kubitów do korekcji błędów zmniejsza błąd zamiast go zwiększać. Google pokazał, że gdy kubit logiczny rósł z siatki 3×3 do 5×5 i 7×7, błąd za każdym razem spadał o połowę.</p></details>
+</div>
+
+<h2><span class="num">Rozdział szósty</span>Jak to się buduje</h2>
+
+<p>Kubit to nie jedna konkretna rzecz. To każdy układ fizyczny, który ma dwa dobrze określone stany i da się go wprowadzić w superpozycję. Dziś najpoważniej rozwijane są trzy rodzaje kubitów, a czwarty budzi spory.</p>
+
+<h3>Obwody nadprzewodzące</h3>
+
+<p>Tę drogę wybrały Google i IBM. Kubit to mały obwód elektryczny z nadprzewodnika, czyli materiału, który w bardzo niskiej temperaturze przewodzi prąd bez oporu. Taki obwód zachowuje się jak jeden sztuczny atom z wyraźnymi poziomami energii.</p>
+
+<p>Że to w ogóle możliwe, pokazali w latach 1984–1985 John Clarke, Michel Devoret i John Martinis. Wykazali, że obwód wielkości, którą da się trzymać w dłoni, może przechodzić przez barierę energetyczną dzięki efektowi tunelowemu i mieć skwantowane poziomy energii, jak pojedynczy atom. W październiku 2025 roku dostali za to Nagrodę Nobla z fizyki.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>Jeden z noblistów z 2025 roku, Michel Devoret, jest w komunikacie Królewskiej Szwedzkiej Akademii Nauk podany z afiliacją nie tylko Yale i Uniwersytetu Kalifornijskiego w Santa Barbara, ale też Google Quantum AI. Drugi, John Martinis, jest związany z firmą Qolab. Odkrycie z połowy lat 80. stało się po czterdziestu latach fundamentem wyścigu największych firm technologicznych.</div>
+
+<p>Obwody nadprzewodzące trzeba chłodzić w <strong>chłodziarkach rozcieńczalnikowych</strong>. Wykorzystują one mieszaninę dwóch odmian helu i schodzą do około 10–20 tysięcznych stopnia powyżej zera absolutnego. To zimniej niż w przestrzeni kosmicznej. Sama chłodziarka przypomina wiszący złoty żyrandol z kabli. Większość energii, jaką pobiera taki komputer, idzie na chłodzenie, a nie na obliczenia. Według opisu architektury takich systemów w serwisie Quartz cała instalacja pobiera około 30 kilowatów, a sama komora z procesorem jest niewielka.</p>
+
+<p>Zaletą tej technologii jest szybkość. Jeden cykl korekcji błędów trwa tu około mikrosekundy. Wadą jest okablowanie, bo do każdego kubitu trzeba doprowadzić sygnały z temperatury pokojowej. Każdy obwód jest też trochę inny, bo powstaje w fabryce, a nie w naturze.</p>
+
+<h3>Uwięzione jony</h3>
+
+<p>Tę drogę wybrały Quantinuum i austriacka AQT, dostawca poznańskiego PIAST-Q. Kubitem jest pojedynczy atom pozbawiony elektronu, czyli jon. Pole elektryczne utrzymuje go w próżni, a stany kubitu to dwa poziomy energii jego elektronów. Sterują nim lasery.</p>
+
+<p>Zaletą jest to, że każdy atom danego pierwiastka jest identyczny, więc wszystkie kubity są takie same. Jony bardzo długo utrzymują swój stan i mogą oddziaływać z każdym innym jonem w pułapce. Helios Quantinuum ma bramki dwukubitowe o wierności 99,921 procent między wszystkimi parami kubitów. Wadą jest wolniejsze działanie niż w obwodach nadprzewodzących.</p>
+
+<h3>Neutralne atomy</h3>
+
+<p>Trzecia droga to obojętne elektrycznie atomy trzymane w miejscu przez skupione wiązki światła, tak zwane pęsety optyczne. Pęsety mogą przesuwać atomy i ustawiać je w dowolny układ. Zespół Manuela Endresa z Caltechu utrzymał w ten sposób układ 6100 atomów, choć jeszcze bez wykonywania na nich obliczeń. Podobnie jak jony, atomy działają wolniej niż obwody nadprzewodzące. Ich zaletą jest to, że pęsety mogą przenieść atom na drugi koniec układu i bezpośrednio połączyć go z innym.</p>
+
+<p>Ta różnica w tempie ma praktyczne znaczenie. Komputery o „szybkim zegarze” (nadprzewodzące) liczą w minutach to, co komputery o „wolnym zegarze” (jony i atomy) liczą w dniach. Te drugie potrzebują za to mniej kubitów do tego samego zadania. Badacze z Caltechu i firmy Oratomic szacują, że algorytm Shora dla 256-bitowej krzywej eliptycznej dałoby się uruchomić na 10–26 tysiącach atomów, ale obliczenia trwałyby dni.</p>
+
+<h3>Kubity topologiczne: obietnica pod znakiem zapytania</h3>
+
+<p>Microsoft idzie inną drogą. Chce zbudować kubity topologiczne, które z natury byłyby odporne na błędy, bo informacja byłaby zapisana w ich kształcie, a nie w delikatnym stanie jednego elementu. W lutym 2025 roku firma ogłosiła chip Majorana 1.</p>
+
+<p>Środowisko fizyków przyjęło to chłodno. Pracy w „Nature”, która towarzyszyła ogłoszeniu, redakcja opatrzyła uwagą, że wyniki nie stanowią dowodu na istnienie stanów, na których kubity miały się opierać. W czerwcu 2026 roku Henry Legg z Uniwersytetu St Andrews opublikował w „Nature” formalną krytykę metody, którą Microsoft wnioskował o tych stanach. Sama firma musiała w przeszłości wycofać część wcześniejszych prac z tej dziedziny.</p>
+
+<div class="nums">
+  <div class="nrow"><div class="n">~20</div><div class="d">kubitów z uwięzionych jonów ma PIAST-Q w Poznaniu, pierwszy komputer kwantowy sieci EuroHPC (czerwiec 2025).</div></div>
+  <div class="nrow"><div class="n">98</div><div class="d">kubitów z jonów baru ma Quantinuum Helios (listopad 2025), według producenta najdokładniejszy komercyjny komputer kwantowy.</div></div>
+  <div class="nrow"><div class="n">105</div><div class="d">kubitów nadprzewodzących ma Google Willow (grudzień 2024).</div></div>
+  <div class="nrow"><div class="n">1121</div><div class="d">kubitów ma IBM Condor (grudzień 2023), ale z wyższym poziomem błędów niż mniejsze procesory tej firmy.</div></div>
+  <div class="nrow"><div class="n">6100</div><div class="d">atomów utrzymał w jednym układzie zespół z Caltechu, jeszcze bez wykonywania obliczeń.</div></div>
+  <div class="nrow"><div class="n">&lt;500 tys.</div><div class="d">kubitów nadprzewodzących potrzeba według Google do złamania krzywej eliptycznej bitcoina. Dla porównania z resztą tabeli.</div></div>
+</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Jaka jest główna zaleta i główna wada kubitów z uwięzionych jonów w porównaniu z nadprzewodzącymi?</p>
+  <p class="hint">Pomyśl o tym, że jony to prawdziwe atomy.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Zaleta: wszystkie jony danego pierwiastka są identyczne, długo utrzymują stan, mają bardzo dokładne bramki i każdy może oddziaływać z każdym. Wada: działają wolniej niż obwody nadprzewodzące.</p></details>
+</div>
+
+<div class="stop">
+  <div class="sl">Przystanek · ok. 18 minut za nami</div>
+  <div class="sc">
+    <div><div class="sh">Co już wiemy</div><p>Kubity są kruche, a pojedyncze bramki mylą się mniej więcej raz na tysiąc operacji. Ratunkiem są kubity logiczne zbudowane z wielu fizycznych. W latach 2024–2025 pierwszy raz pokazano, że więcej kubitów może znaczyć mniej błędów. Kubity buduje się z nadprzewodzących obwodów, jonów albo atomów, a każda droga ma inne zalety.</p></div>
+    <div><div class="sh">Co przed nami</div><p>Do czego te maszyny naprawdę się przydadzą, co jest szumem marketingowym i kiedy możemy spodziewać się pierwszych użytecznych komputerów.</p></div>
+  </div>
+  <div class="sb">Dobre miejsce na przerwę. Do końca zostało ok. 9 minut.</div>
+</div>
+
+<h2><span class="num">Rozdział siódmy</span>Do czego to się naprawdę przyda</h2>
+
+<h3>Chemia i materiały</h3>
+
+<p>Najmocniejszym kandydatem pozostaje pomysł Feynmana. Dobrym przykładem jest nawóz. Rośliny potrzebują azotu, a w powietrzu jest go pełno, ale w postaci, której nie potrafią przyswoić. Przemysł zamienia go w amoniak metodą Habera–Boscha, w wysokiej temperaturze i pod wysokim ciśnieniem. Według Międzynarodowej Agencji Energetycznej produkcja amoniaku pochłania około 2 procent całej energii zużywanej na świecie. Emituje około 450 milionów ton dwutlenku węgla rocznie, tyle co cały system energetyczny Republiki Południowej Afryki.</p>
+
+<p>Tymczasem niektóre bakterie robią to samo w zwykłej temperaturze i pod zwykłym ciśnieniem. Pomaga im w tym enzym nitrogenaza z centrum aktywnym o nazwie FeMoco, zbudowanym głównie z atomów żelaza, molibdenu i siarki. Jego struktura elektronowa jest zbyt złożona, by dokładnie zbadać ją na zwykłych komputerach. W 2017 roku zespół Markusa Reihera z ETH Zurych i badaczy Microsoftu opisał w PNAS, jak komputer kwantowy mógłby wyjaśnić mechanizm tej reakcji. Policzył też, jak duża maszyna byłaby do tego potrzebna.</p>
+
+<p>Gdyby zrozumieć, jak działa FeMoco, można by może zaprojektować lepsze katalizatory przemysłowe. To jednak dwa „gdyby” z rzędu. Komputer kwantowy może pomóc w zrozumieniu reakcji. Nie zaprojektuje sam fabryki nawozów.</p>
+
+<p>Pierwsze kroki w tę stronę już widać. W październiku 2025 roku Google opisał w „Nature” algorytm „Kwantowe echa”. Wysyła on sygnał w układ kubitów, zaburza jeden kubit, a potem dokładnie odwraca przebieg i „nasłuchuje” echa. Według Google to pierwszy algorytm o sprawdzalnej przewadze kwantowej, bo daje powtarzalny wynik, który da się zweryfikować. Na chipie Willow działał 13 tysięcy razy szybciej niż najlepszy znany algorytm na jednym z najszybszych superkomputerów. Firma wiąże go z badaniem struktury cząsteczek metodą jądrowego rezonansu magnetycznego, tej samej, na której opiera się rezonans w szpitalu.</p>
+
+<h3>Kryptografia</h3>
+
+<p>Drugie pewne zastosowanie jest mniej przyjemne: łamanie szyfrów opartych na RSA i krzywych eliptycznych. To dlatego amerykański instytut standaryzacyjny NIST zatwierdził w 2024 roku pierwsze standardy kryptografii postkwantowej i zapowiedział wycofywanie starych algorytmów po 2030 roku. Wpływ na kryptowaluty to temat na osobną analizę.</p>
+
+<h3>Czego raczej nie będzie</h3>
+
+<div class="twocol">
+  <div class="side b"><div class="st">Mocne kandydatury</div>Symulacja cząsteczek, katalizatorów i materiałów, czyli chemia kwantowa. Badanie egzotycznych stanów materii, na przykład magnetyzmu. Łamanie szyfrów RSA i opartych na krzywych eliptycznych. Generowanie liczb losowych, których losowość da się udowodnić.</div>
+  <div class="side a"><div class="st">Obietnice z dużym znakiem zapytania</div>Przyspieszenie trenowania sztucznej inteligencji na zwykłych danych. Analiza dużych zbiorów danych. Ogólna „optymalizacja” logistyki i portfeli, gdzie dostępne algorytmy dają zwykle tylko przyspieszenie kwadratowe. Zastąpienie zwykłych komputerów w czymkolwiek, co robimy na co dzień.</div>
+</div>
+
+<p>Prawa kolumna nie oznacza, że te zastosowania są niemożliwe. Oznacza, że według analizy Hoeflera i Troyera obecnie znane algorytmy nie dają w nich wystarczającej przewagi. Albo danych jest za dużo, żeby je sprawnie wprowadzić do maszyny, albo przyspieszenie jest za małe, żeby nadrobić wolność bramek. Ktoś może kiedyś wymyślić lepszy algorytm. Na razie go nie ma.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego enzym FeMoco jest dobrym przykładem zastosowania komputera kwantowego?</p>
+  <p class="hint">Pomyśl o nawozach i o tym, czego nie umieją zwykłe komputery.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>FeMoco pozwala bakteriom wiązać azot w zwykłych warunkach, podczas gdy przemysł zużywa na to ok. 2 procent światowej energii. Jego struktura elektronowa jest zbyt złożona dla zwykłych komputerów, a komputer kwantowy mógłby ją dokładnie zasymulować. To problem z małą ilością danych i potencjalnie ogromnym przyspieszeniem.</p></details>
+</div>
+
+<h2><span class="num">Rozdział ósmy</span>Kiedy, za ile i komu wierzyć</h2>
+
+<h3>Historia przechwałek</h3>
+
+<p>Dziedzina ma długą historię nagłówków, które później trzeba było korygować. W październiku 2019 roku Google ogłosił w „Nature”, że jego procesor Sycamore wykonał w 200 sekund obliczenie, które zajęłoby najszybszemu superkomputerowi 10 tysięcy lat. Był to pierwszy pokaz tak zwanej supremacji kwantowej, czyli przewagi nad zwykłym komputerem w jakimkolwiek zadaniu.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>IBM odpowiedział jeszcze przed oficjalną publikacją Google. Jego badacze pokazali, że ten sam superkomputer, Summit, mógłby wykonać zadanie w 2,5 dnia zamiast 10 tysięcy lat, stosując ulepszoną metodę symulacji. Zadanie zostało przy tym wybrane specjalnie pod komputer kwantowy i nie miało praktycznego zastosowania. Pięć lat później Google podał, że Willow wykonał podobne zadanie w niecałe pięć minut, a superkomputer potrzebowałby 10 kwadrylionów lat, czyli liczby z 25 zerami.</div>
+
+<p>Na drugim biegunie są wypowiedzi, które sprowadzały entuzjazm na ziemię. W styczniu 2025 roku Jensen Huang, szef Nvidii, powiedział analitykom, że 15 lat do „bardzo użytecznych” komputerów kwantowych to „raczej wcześnie”, a 30 lat to „raczej późno”. Akcje firm kwantowych spadły w jeden dzień o kilkadziesiąt procent. Rigetti straciło 40 procent, a IonQ 37 procent. Dwa miesiące później Huang zorganizował w Nvidii pierwszy Dzień Kwantowy i zaprosił na panel szefów tych samych firm.</p>
+
+<h3>Co mówią mapy drogowe</h3>
+
+<p>Największe firmy podają konkretne daty. IBM zapowiada na 2029 rok komputer Starling z 200 kubitami logicznymi, zdolny wykonać 100 milionów operacji kwantowych. Kolejnym etapem ma być Blue Jay z 2000 kubitów logicznych. Quantinuum na ten sam rok planuje Apollo, swój pierwszy w pełni odporny na błędy komputer. Microsoft po ogłoszeniu chipu Majorana 2 również mówi o skalowalnym komputerze kwantowym około 2029 roku. Te deklaracje warto traktować jako cele firm, a nie gwarancje.</p>
+
+<p>Bardziej wymowne są głosy ludzi bez interesu finansowego. Scott Aaronson przez lata krytykował przesadne obietnice. W 2025 roku uznał, że kilka platform osiągnęło bramki dwukubitowe o wierności powyżej 99,9 procent, czyli na poziomie progu odporności na błędy. Powiedział, że poważnie traktuje możliwość powstania dużych komputerów odpornych na błędy „około 2028, 2029 roku”.</p>
+
+<p>Wcześniej, w listopadzie 2025 roku, napisał nawet, że „realną możliwością” jest działający algorytm Shora odporny na błędy przed następnymi wyborami prezydenckimi w USA. Wypowiedź obiegła internet jako wieszczenie końca szyfrów. Aaronson szybko doprecyzował, że uzna tę zapowiedź za spełnioną, nawet jeśli taki algorytm rozłoży tylko liczbę 15 na 3 razy 5. To dobra lekcja czytania nagłówków. Pierwszy pokaz zasady i pierwsza maszyna, która złamie prawdziwy szyfr, to dwa zupełnie różne wydarzenia.</p>
+
+<p>Eksperci od bezpieczeństwa są ostrożniejsi, ale też coraz bardziej zaniepokojeni. W ankiecie Global Risk Institute, opublikowanej w marcu 2026 roku, 26 specjalistów oceniło szansę powstania komputera zdolnego łamać używane dziś szyfry w ciągu dziesięciu lat na 28 do 49 procent. To najwyższy wynik w siedmioletniej historii tego badania. Rządy traktują tę technologię poważnie także z innego powodu. Od września 2024 roku Stany Zjednoczone, razem z partnerami, objęły komputery kwantowe i ich kluczowe podzespoły kontrolą eksportu, podobnie jak technologie wojskowe.</p>
+
+<h3>Pieniądze</h3>
+
+<p>Według raportu McKinsey Quantum Technology Monitor 2026 firmy kwantowe miały w 2025 roku ponad miliard dolarów przychodów. Inwestycje w startupy kwantowe wzrosły do 12,6 miliarda dolarów, 6,3 raza więcej niż rok wcześniej. Zmieniło się też źródło tych pieniędzy. W 2024 roku jedna trzecia pochodziła ze środków publicznych, a w 2025 roku tylko 3 procent. Dla porównania: rynek, który ma miliard dolarów przychodu przy 12,6 miliarda inwestycji, to rynek zakładu o przyszłość, a nie dojrzały biznes.</p>
+
+<h3>Polska w wyścigu</h3>
+
+<p>Polska nie buduje własnych procesorów kwantowych, ale ma dostęp do maszyn. Oprócz poznańskiego PIAST-Q Politechnika Wrocławska uruchomiła Odrę 5. To pięciokubitowy komputer nadprzewodzący, według portalu Antyweb pierwszy taki w Polsce i w Europie Środkowo-Wschodniej. Te maszyny nie złamią żadnego szyfru i nie zrewolucjonizują chemii. Ich wartość leży gdzie indziej. Pozwalają polskim naukowcom i studentom uczyć się programowania kwantowego na prawdziwym sprzęcie, a nie tylko na symulatorach.</p>
+
+<div class="tl">
+  <div class="ev"><div class="yr">1981</div><div class="txt">Feynman proponuje komputer kwantowy do symulowania przyrody.</div></div>
+  <div class="ev"><div class="yr">1984–1985</div><div class="txt">Clarke, Devoret i Martinis pokazują efekty kwantowe w obwodzie elektrycznym, podstawę dzisiejszych kubitów nadprzewodzących.</div></div>
+  <div class="ev crit"><div class="yr">1994</div><div class="txt">Algorytm Shora: komputer kwantowy mógłby łamać szyfry RSA.</div></div>
+  <div class="ev"><div class="yr">1995</div><div class="txt">Shor opisuje pierwszy schemat kwantowej korekcji błędów.</div></div>
+  <div class="ev"><div class="yr">2019</div><div class="txt">Sycamore Google: 200 sekund kontra 10 tysięcy lat. IBM odpowiada: 2,5 dnia.</div></div>
+  <div class="ev"><div class="yr">2023</div><div class="txt">IBM Condor z 1121 kubitami i zwrot firmy w stronę jakości zamiast liczby.</div></div>
+  <div class="ev"><div class="yr">Grudzień 2024</div><div class="txt">Willow: pierwszy przekonujący pokaz pracy poniżej progu korekcji błędów.</div></div>
+  <div class="ev"><div class="yr">2025</div><div class="txt">PIAST-Q w Poznaniu, Nobel dla Clarke'a, Devoreta i Martinisa, Helios Quantinuum, „Kwantowe echa” Google.</div></div>
+  <div class="ev crit"><div class="yr">Marzec 2026</div><div class="txt">Nowe szacunki: mniej niż 500 tysięcy kubitów do złamania krzywej bitcoina.</div></div>
+  <div class="ev"><div class="yr">2029</div><div class="txt">Zapowiadany termin pierwszych komputerów odpornych na błędy IBM i Quantinuum.</div></div>
+</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego wyniki Sycamore z 2019 roku wywołały spór i czym różniły się od „Kwantowych ech” z 2025 roku?</p>
+  <p class="hint">Pomyśl o tym, czy zadanie było praktyczne i czy wynik dało się sprawdzić.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>IBM wykazał, że superkomputer mógłby wykonać zadanie Sycamore w 2,5 dnia, a nie w 10 tysięcy lat, a samo zadanie nie miało praktycznego zastosowania. „Kwantowe echa” według Google dają wynik powtarzalny i sprawdzalny, a do tego są powiązane z badaniem struktury cząsteczek.</p></details>
+</div>
+
+<hr class="sep">
+
+<h2><span class="num">Zakończenie</span>Dwadzieścia atomów w Poznaniu</h2>
+
+<p>Wróćmy do PIAST-Q i jego dwudziestu kubitów. Teraz widać, dlaczego ta liczba nie jest śmieszna. Dwadzieścia kubitów to ponad milion amplitud, które maszyna przetwarza naraz (obliczenie własne: dwa do potęgi dwudziestej). Każdy z tych kubitów to pojedynczy atom, identyczny z każdym innym atomem tego pierwiastka we wszechświecie. Sterowany jest laserem z dokładnością, która jeszcze kilkadziesiąt lat temu była nie do pomyślenia.</p>
+
+<p>Równocześnie te same dwadzieścia kubitów niczego nie złamie i nie zaprojektuje leku. Do tego potrzeba setek tysięcy kubitów i działającej korekcji błędów. Między tymi dwoma faktami mieści się cała prawda o komputerach kwantowych.</p>
+
+<p>Łatwo nam wpaść w jedną z dwóch pułapek. Pierwsza to wiara, że komputer kwantowy to magiczna maszyna, która za kilka lat zastąpi wszystkie inne. Druga to przekonanie, że to wieczna obietnica, która nigdy się nie spełni. Lata 2024–2026 pokazały, że obie są błędne. <strong>Komputer kwantowy to wąskie, wyspecjalizowane narzędzie, które właśnie przestaje być eksperymentem. Nie zrobi wszystkiego. Ale to, co zrobi, może zmienić chemię, materiałoznawstwo i całe bezpieczeństwo internetu.</strong></p>
+
+<p>Feynman miał rację w 1981 roku: natura nie jest klasyczna. Po czterdziestu pięciu latach zaczynamy budować maszyny, które też takie nie są.</p>
+
+<div class="keep">
+  <div class="bt">Co zostaje</div>
+  <ol>
+    <li>Komputer kwantowy nie jest szybszym laptopem. Daje ogromną przewagę w wąskiej grupie problemów i żadnej w większości codziennych zadań.</li>
+    <li>Kubit przechowuje amplitudy, które mogą się znosić jak fale. Algorytmy wykorzystują tę interferencję, a nie „sprawdzanie wszystkiego naraz”.</li>
+    <li>Największym problemem są błędy. Kubity logiczne zbudowane z wielu fizycznych zaczęły działać zgodnie z teorią dopiero w latach 2024–2025. „Rekordowe” liczby kubitów logicznych zależą od tego, co się liczy.</li>
+    <li>Kubity buduje się z obwodów nadprzewodzących (szybkie, ale wymagają ekstremalnego chłodzenia), jonów i atomów (dokładne i jednakowe, ale wolniejsze). Kubity topologiczne Microsoftu pozostają niepotwierdzone.</li>
+    <li>Pewne zastosowania to symulacja cząsteczek i materiałów oraz łamanie szyfrów RSA i krzywych eliptycznych. Firmy zapowiadają pierwsze komputery odporne na błędy na około 2029 rok.</li>
+  </ol>
+</div>
+
+<hr class="sep">
+
+<h2><span class="num">Źródła</span>Na czym opiera się ten tekst</h2>
+
+<div class="srch">Prace naukowe i podstawy teorii</div>
+<ul class="sources">
+  <li>J. Preskill, „Quantum computing 40 years later”, arXiv:2106.10522, 2021 (o wykładzie Feynmana z 1981 roku). <a href="https://arxiv.org/pdf/2106.10522">arxiv.org</a></li>
+  <li>P. M. Alsing, C. Cafaro, S. Mancini, „Feynman's »Simulating Physics with Computers«”, arXiv:2405.03366, 2024. <a href="https://arxiv.org/pdf/2405.03366">arxiv.org</a></li>
+  <li>Los Alamos Science nr 27 (2002), cytat Feynmana z 1981 roku. <a href="https://sgp.fas.org/othergov/doe/lanl/pubs/00783347.pdf">fas.org</a></li>
+  <li>T. Hoefler, T. Häner, M. Troyer, „Disentangling Hype from Practicality: On Realistically Achieving Quantum Advantage”, Communications of the ACM 66(5), 2023. <a href="https://cacm.acm.org/research/disentangling-hype-from-practicality-on-realistically-achieving-quantum-advantage">cacm.acm.org</a></li>
+  <li>M. Reiher, N. Wiebe, K. M. Svore, D. Wecker, M. Troyer, „Elucidating reaction mechanisms on quantum computers”, PNAS 114(29), 2017. <a href="https://pmc.ncbi.nlm.nih.gov/articles/5530650">pmc.ncbi.nlm.nih.gov</a></li>
+  <li>C. Gidney, „How to factor 2048 bit RSA integers with less than a million noisy qubits”, arXiv:2505.15917, 2025. <a href="https://arxiv.org/abs/2505.15917">arxiv.org</a></li>
+  <li>C. Gidney, S. Schmieg, „Tracking the Cost of Quantum Factoring”, Google Security Blog, 2025. <a href="https://blog.google/security/tracking-cost-of-quantum-factori/?m=1">blog.google</a></li>
+  <li>R. Babbush i in., „Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities”, Cryptology ePrint Archive 2026/625. <a href="https://eprint.iacr.org/2026/625">eprint.iacr.org</a></li>
+  <li>M. Cain i in., „Shor's algorithm is possible with as few as 10,000 reconfigurable atomic qubits”, arXiv:2603.28627, 2026. <a href="https://arxiv.org/abs/2603.28627">arxiv.org</a></li>
+  <li>A. Ransford i in., „Helios: A 98-qubit trapped-ion quantum computer”, arXiv:2511.05465, 2025. <a href="https://arxiv.org/abs/2511.05465v1">arxiv.org</a></li>
+  <li>The Royal Swedish Academy of Sciences, komunikat o Nagrodzie Nobla z fizyki 2025, 7.10.2025. <a href="https://www.nobelprize.org/prizes/physics/2025/press-release/">nobelprize.org</a></li>
+</ul>
+
+<div class="srch">Wyjaśnienia ekspertów</div>
+<ul class="sources">
+  <li>S. Aaronson, „Speaking truth to parallelism” (list do „The Economist”), Shtetl-Optimized. <a href="https://scottaaronson.blog/?p=201">scottaaronson.blog</a></li>
+  <li>S. Aaronson, „My New York Times essay on quantum computing”, Shtetl-Optimized. <a href="https://scottaaronson.blog/?p=871">scottaaronson.blog</a></li>
+  <li>Y Combinator, „Scott Aaronson on Computational Complexity Theory and Quantum Computers”, 2018. <a href="https://www.ycombinator.com/blog/scott-aaronson-on-computational-complexity-theory-and-quantum-computers">ycombinator.com</a></li>
+  <li>S. Aaronson, „More on whether useful quantum computing is »imminent«”, Shtetl-Optimized, grudzień 2025. <a href="https://scottaaronson.blog/?p=9425">scottaaronson.blog</a></li>
+  <li>QuEra, „What one of quantum computing's most respected theorists says about where the industry stands” (wywiad z S. Aaronsonem). <a href="https://www.quera.com/blog-posts/what-one-of-quantum-computings-most-respected-theorists-says-about-where-the-industry-stands">quera.com</a></li>
+  <li>S. Aaronson, „Quantum Investment Bros: Have you no shame?”, Shtetl-Optimized, listopad 2025. <a href="https://scottaaronson.blog/?p=9344">scottaaronson.blog</a></li>
+  <li>M. Mosca, M. Piani, „Quantum Threat Timeline Report 2025”, Global Risk Institute / evolutionQ. <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">globalriskinstitute.org</a></li>
+  <li>PostQuantum, „Quantum Threat Timeline Report 2025: Record Predictions, But Can the Survey Keep Up?”, 2026. <a href="https://postquantum.com/security-pqc/quantum-threat-timeline-report-2025/">postquantum.com</a></li>
+  <li>QuEra, „Dilution Refrigerator” (słownik). <a href="https://www.quera.com/glossary/dilution-refrigerator">quera.com</a></li>
+  <li>Quantum Zeitgeist, „Dilution Refrigerators Cool QPUs Below 20 Millikelvin” (Berkeley Lab). <a href="https://quantumzeitgeist.com/dilution-refrigerators-cool-qpus-millikelvin/">quantumzeitgeist.com</a></li>
+  <li>Quartz, „Quantum computer data center architecture explained”. <a href="https://qz.com/quantum-computer-data-center-architecture-explained-051126">qz.com</a></li>
+</ul>
+
+<div class="srch">Sprzęt, firmy i przełomy</div>
+<ul class="sources">
+  <li>H. Neven, „Meet Willow, our state-of-the-art quantum chip”, Google, 9.12.2024. <a href="https://blog.google/technology/research/google-willow-quantum-chip/?authuser=3">blog.google</a></li>
+  <li>H. Neven, V. Smelyanskiy, „Our Quantum Echoes algorithm is a big step toward real-world applications for quantum computing”, Google, 22.10.2025. <a href="https://blog.google/technology/research/quantum-echoes-willow-verifiable-quantum-advantage/">blog.google</a></li>
+  <li>Quantinuum, „Introducing Helios: The Most Accurate Quantum Computer in the World”, 5.11.2025. <a href="https://quantinuum.com/blog/introducing-helios-the-most-accurate-quantum-computer-in-the-world">quantinuum.com</a></li>
+  <li>Quantinuum, „Quantinuum Breaks Error-Correction World Record by 10x, Validating its Leading Path to Fault-Tolerant Quantum Computing by 2029”, 19.10.2026. <a href="https://www.quantinuum.com/press-releases/quantinuum-breaks-error-correction-world-record-by-10x-validating-its-leading-path-to-fault-tolerant-quantum-computing-by-2029">quantinuum.com</a></li>
+  <li>HPCwire, „Quantinuum Introduces Helios Quantum System as Roadmap Advances Toward Apollo”, 5.11.2025. <a href="https://www.hpcwire.com/2025/11/05/quantinuum-introduces-helios-quantum-system-as-roadmap-advances-toward-apollo/">hpcwire.com</a></li>
+  <li>PostQuantum, „Neutral Atom Quantum Computing” (wyniki QuEra, Harvard i MIT). <a href="https://postquantum.com/quantum-modalities/neutral-atom-quantum/">postquantum.com</a></li>
+  <li>Entangled Future, „Logical Qubit Record” (ostre kryterium rekordu), 2026. <a href="https://entangledfuture.com/stack/logical-qubit-record/">entangledfuture.com</a></li>
+  <li>Caltech, „Caltech Team Finds Useful Quantum Computers Could Be Built with as Few as 10,000 Qubits”, 2026. <a href="https://www.pma.caltech.edu/news/caltech-team-finds-useful-quantum-computers-could-be-built-with-as-few-as-10000-qubits">caltech.edu</a></li>
+  <li>Scientific American, „IBM Releases First-Ever 1,000-Qubit Quantum Chip”, 2023. <a href="https://www.scientificamerican.com/article/ibm-releases-first-ever-1-000-qubit-quantum-chip/">scientificamerican.com</a></li>
+  <li>Live Science, „Scientists just built a massive 1,000-qubit quantum chip, but why are they more excited about one 10 times smaller?”, 2023. <a href="https://www.livescience.com/technology/computing/ibm-scientists-built-massive-condor-1000-qubit-quantum-computer-chip-133-qubit-heron-system-two">livescience.com</a></li>
+  <li>IBM, „Large-scale fault-tolerant quantum computing” (Starling i Blue Jay). <a href="https://www.ibm.com/quantum/blog/large-scale-ftqc">ibm.com</a></li>
+  <li>Tom's Hardware, „IBM is building a large-scale quantum computer that would require the memory of more than a quindecillion of the world's most powerful supercomputers to simulate”, 2025. <a href="https://www.tomshardware.com/tech-industry/quantum-computing/ibm-is-building-a-large-scale-quantum-computer-that-would-require-the-memory-of-more-than-a-quindecillion-of-the-worlds-most-powerful-supercomputers-to-simulate">tomshardware.com</a></li>
+  <li>U.S. Bureau of Industry and Security, komunikat o kontroli eksportu technologii kwantowych, 5.09.2024. <a href="https://www.bis.gov/media/documents/quantum-press-release-final.pdf">bis.gov</a></li>
+  <li>Science News, „Physicists are mostly unconvinced by Microsoft's new topological quantum chip”, 2025. <a href="https://www.sciencenews.org/article/microsoft-topological-quantum-majorana">sciencenews.org</a></li>
+  <li>Computerworld, „Researchers cast new doubt on Microsoft's quantum computing advance”, 25.06.2026. <a href="https://www.computerworld.com/article/4189622/researchers-cast-new-doubt-on-microsofts-quantum-computing-advance-2.html">computerworld.com</a></li>
+  <li>CIO, ta sama sprawa (uwaga redakcji „Nature”, Majorana 2). <a href="https://www.cio.com/article/4189626/researchers-cast-new-doubt-on-microsofts-quantum-computing-advance-3.html">cio.com</a></li>
+  <li>NPR, „Google Claims To Achieve Quantum Supremacy — IBM Pushes Back”, 23.10.2019. <a href="https://www.npr.org/2019/10/23/772710977/google-claims-to-achieve-quantum-supremacy-ibm-pushes-back">npr.org</a></li>
+  <li>Quanta Magazine, „Google and IBM Clash Over Milestone Quantum Computing Experiment”, 2019. <a href="https://www.quantamagazine.org/google-and-ibm-clash-over-quantum-supremacy-claim-20191023/">quantamagazine.org</a></li>
+</ul>
+
+<div class="srch">Rynek, energia i Polska</div>
+<ul class="sources">
+  <li>McKinsey &amp; Company, „Quantum Technology Monitor 2026: A commercial tipping point”, 28.04.2026. <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/mckinsey-quantum-technology-monitor-2026-a-commercial-tipping-point">mckinsey.com</a></li>
+  <li>NBC / CNBC, „Quantum stocks like Rigetti plunge after Nvidia's Huang says the computers are 15 to 30 years away”, 2025. <a href="https://nbcchicago.com/news/business/money-report/quantum-stocks-like-rigetti-plunge-after-nvidias-huang-says-the-computers-are-15-to-30-years-away/3640681">nbcchicago.com</a></li>
+  <li>The Register, „Quantum? No solace: Nvidia CEO sinks QC stocks with »20 years off« forecast”, 8.01.2025. <a href="https://www.theregister.com/2025/01/08/quantum_no_solace_nvidia_ceo/">theregister.com</a></li>
+  <li>TechCrunch, „Jensen Huang jokes about quantum computing stock crash he caused”, 2025. <a href="https://techcrunch.com/snippet/2984317/jensen-huang-jokes-about-quantum-computing-stock-crash-he-caused">techcrunch.com</a></li>
+  <li>International Energy Agency, „Ammonia Technology Roadmap. Executive summary”. <a href="https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary">iea.org</a></li>
+  <li>Ministerstwo Cyfryzacji, „Otwarcie pierwszego komputera kwantowego w ramach europejskiej sieci EuroHPC w Polsce”, 23.06.2025. <a href="https://www.gov.pl/web/cyfryzacja/otwarcie-pierwszego-europejskiego-komputera-kwantowego-w-polsce">gov.pl</a></li>
+  <li>EuroHPC JU, „Inauguration of PIAST-Q: A Leap for European Quantum Computing”, 23.06.2025. <a href="https://www.eurohpc-ju.europa.eu/inauguration-piast-q-leap-european-quantum-computing-2025-06-23_en">eurohpc-ju.europa.eu</a></li>
+  <li>PCSS, specyfikacja PIAST-Q. <a href="https://www.pcss.pl/?p=49606">pcss.pl</a></li>
+  <li>Antyweb, „Polskie komputery kwantowe” (Odra 5 na Politechnice Wrocławskiej), 2026. <a href="https://antyweb.pl/polskie-komputery-kwantowe">antyweb.pl</a></li>
+  <li>NIST, „NIST Releases First 3 Finalized Post-Quantum Encryption Standards”, 13.08.2024. <a href="https://www.nist.gov/node/1856616">nist.gov</a></li>
+</ul>
+
+<footer class="end">
+  <p>Stan wiedzy na 5 grudnia 2026 roku. Dziedzina rozwija się bardzo szybko i część liczb, zwłaszcza rekordy kubitów logicznych, może się zdezaktualizować w ciągu miesięcy. Dane o wydajności Helios, „Kwantowych ech” i Willow pochodzą od producentów; część z nich opublikowano w recenzowanych czasopismach, ale porównania z superkomputerami bywały w przeszłości podważane.</p>
+  <p>Liczby amplitud dla 20, 50 i 300 kubitów to obliczenia własne. Zapowiedzi IBM, Quantinuum i Microsoftu na 2029 rok to deklaracje firm, a nie niezależne prognozy. Cytaty z angielskiego podano w tłumaczeniu własnym.</p>
+</footer>
+</div>
+<ol class="explain">
+  <li data-ex="teleportacja"><b>Teleportacja kwantowa</b> — sposób na przeniesienie stanu kubitu na odległość dzięki splątanej parze. Nadawca robi wspólny pomiar swojej połówki pary i przenoszonego kubitu, wysyła zwykłym kanałem dwa bity wyniku, a odbiorca według nich poprawia swój kubit. Oryginał przy tym znika, a całość nie działa szybciej niż światło, bo bez tych dwóch bitów odbiorca ma tylko szum. Rekord odległości to 1400 km z satelitą Micius w 2017 roku. Szerzej: <a href="/wiedza/anatomia-kopii.html">„Anatomia kopii”</a>.</li>
+  <li data-ex="bitcoin"><b>Bitcoin a komputer kwantowy</b> — bitcoin podpisuje transakcje na krzywej eliptycznej. Komputer kwantowy z algorytmem Shora mógłby z jawnego klucza publicznego odtworzyć klucz prywatny i wydać cudze monety. Zagrożone są przede wszystkim monety, których klucz publiczny jest już widoczny w łańcuchu: według pracy Google z marca 2026 roku około 6,9 mln BTC, czyli mniej więcej jedna trzecia podaży. Sam łańcuch bloków i limit 21 mln monet zostają. Szerzej: <a href="/wiedza/anatomia-klucza.html">„Anatomia klucza”</a>.</li>
+</ol>
+</body></html>
