@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomia kopii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14150f;--text:#ece5d1;--muted:#a9a292;--gold:#d1a13f;--line:#2b2c23;--card:#1b1c15;--red:#c96a4e;--green:#7fa06a;--blue:#6f8fa8;color-scheme:dark;}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Work Sans',-apple-system,'Segoe UI',sans-serif;font-weight:300;font-size:18px;line-height:1.72;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px 120px;}
+header.top{padding:72px 0 36px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:22px;}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(2.3rem,8vw,3.6rem);line-height:1.04;margin:0 0 20px;letter-spacing:-.02em;}
+.lede{font-size:1.14rem;color:var(--muted);line-height:1.68;margin:0;}
+.meta{margin-top:28px;font-size:13px;color:var(--muted);letter-spacing:.04em;}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(1.5rem,4.6vw,2rem);line-height:1.18;margin:68px 0 20px;}
+h2 .num{display:block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px;}
+h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.2rem;margin:40px 0 12px;color:#fff;}
+strong{font-weight:500;color:#fff;}
+a{color:var(--gold);}
+.box{border:1px solid var(--line);background:var(--card);padding:18px 20px;margin:30px 0;}
+.box .bt{font-family:'Fraunces',serif;color:var(--gold);margin-bottom:8px;}
+.box p{margin:0 0 10px;} .box p:last-child{margin-bottom:0;}
+.box dl{margin:0;} .box dt{font-weight:500;color:#fff;margin-top:10px;} .box dt:first-child{margin-top:0;} .box dd{margin:2px 0 0;font-size:.94rem;line-height:1.58;}
+/* ciekawostka */
+.curio{border-left:2px solid var(--gold);background:var(--card);padding:16px 20px;margin:30px 0;font-size:.95rem;line-height:1.6;}
+.curio .ct{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px;}
+.curio p{margin:0 0 8px;} .curio p:last-child{margin-bottom:0;}
+/* liczby */
+.nums{margin:34px 0;border:1px solid var(--line);}
+.nums .nrow{display:flex;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:baseline;}
+.nums .nrow:last-child{border-bottom:none;}
+.nums .n{font-family:'Fraunces',serif;font-size:1.3rem;color:var(--gold);flex:0 0 132px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.nums .d{font-size:.92rem;line-height:1.5;}
+/* oś czasu */
+.tl{border-left:1px solid var(--line);padding-left:20px;margin:30px 0;}
+.tl .ev{margin-bottom:22px;position:relative;}
+.tl .ev:before{content:"";position:absolute;left:-25px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);}
+.tl .ev.crit:before{background:var(--red);}
+.tl .ev.after:before{background:var(--blue);}
+.tl .yr{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600;text-transform:uppercase;}
+.tl .ev.crit .yr{color:var(--red);}
+.tl .ev.after .yr{color:var(--blue);}
+.tl .txt{font-size:.94rem;line-height:1.55;}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.8rem;color:var(--muted);margin:-10px 0 24px;}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;}
+.legend .lg:before{background:var(--gold);} .legend .lc:before{background:var(--red);} .legend .lb:before{background:var(--blue);}
+/* wykres słupkowy poziomy */
+.bars{margin:30px 0;} .bars .bt{font-family:'Fraunces',serif;color:#fff;margin-bottom:14px;font-size:1.05rem;}
+.bars .row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:.85rem;}
+.bars .lab{flex:0 0 170px;color:var(--muted);line-height:1.3;} .bars .track{flex:1;background:var(--card);height:16px;}
+.bars .fill{height:100%;background:var(--gold);} .bars .fill.red{background:var(--red);} .bars .fill.blue{background:var(--blue);} .bars .fill.green{background:var(--green);}
+.bars .val{flex:0 0 74px;text-align:right;font-variant-numeric:tabular-nums;}
+.caption{font-size:.8rem;color:var(--muted);margin-top:10px;line-height:1.5;}
+/* dwie strony */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:30px 0;}
+.twocol .side{border:1px solid var(--line);background:var(--card);padding:16px 18px;font-size:.9rem;line-height:1.55;}
+.twocol .side .st{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+.twocol .side.a .st{color:var(--red);} .twocol .side.b .st{color:var(--green);}
+.twocol .side p{margin:0 0 8px;} .twocol .side p:last-child{margin-bottom:0;}
+/* schemat SVG */
+figure.diag{margin:34px 0;border:1px solid var(--line);background:var(--card);padding:18px;}
+figure.diag svg{width:100%;max-width:600px;height:auto;display:block;margin:0 auto;}
+figure.diag figcaption{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.5;}
+blockquote{margin:30px 0;padding:4px 0 4px 20px;border-left:2px solid var(--gold);font-family:'Fraunces',serif;font-size:1.15rem;line-height:1.5;color:#fff;}
+blockquote cite{display:block;font-family:'Work Sans',sans-serif;font-style:normal;font-size:.8rem;color:var(--muted);margin-top:8px;}
+hr.sep{border:none;border-top:1px solid var(--line);margin:56px 0;}
+/* źródła — bez numeracji */
+ul.sources{list-style:none;padding:0;font-size:.85rem;color:var(--muted);line-height:1.6;}
+ul.sources li{margin-bottom:10px;padding-left:14px;border-left:1px solid var(--line);}
+ul.sources a{color:var(--muted);word-break:break-word;}
+.srch{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:30px 0 12px;}
+footer.end{margin-top:70px;padding-top:30px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);}
+footer.end p{margin:0 0 10px;}
+/* elementy ułatwiające skupienie */
+.tldr{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--card);padding:18px 22px 16px;margin:34px 0;}
+.tldr .bt,.keep .bt{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px;}
+.tldr ul{margin:0;padding:0;list-style:none;}
+.tldr li{position:relative;padding-left:20px;margin-bottom:9px;font-size:.96rem;line-height:1.55;}
+.tldr li:before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:var(--gold);}
+.tldr .tm{font-size:.82rem;color:var(--muted);margin:12px 0 0;}
+.stop{margin:60px 0;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);}
+.stop .sl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:14px;}
+.stop .sc{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.stop .sh{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1rem;margin-bottom:6px;}
+.stop p{margin:0;font-size:.92rem;line-height:1.58;}
+.stop .sb{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);}
+.check{margin:44px 0;padding:16px 20px 18px;border:1px dashed var(--line);}
+.check .cl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:8px;}
+.check .q{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1.08rem;line-height:1.45;margin:0 0 6px;}
+.check .hint{font-size:.8rem;color:var(--muted);margin:0 0 12px;}
+.check details summary{cursor:pointer;display:inline-block;font-size:.85rem;font-weight:500;color:var(--gold);border:1px solid var(--line);padding:5px 12px;list-style:none;}
+.check details summary::-webkit-details-marker{display:none;}
+.check details summary .hide{display:none;}
+.check details[open] summary .show{display:none;}
+.check details[open] summary .hide{display:inline;}
+.check details[open] summary{margin-bottom:12px;}
+.check details p{margin:0;font-size:.95rem;line-height:1.62;}
+.check + .check{margin-top:-28px;border-top:none;}
+.keep{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--card);padding:20px 22px;margin:48px 0 30px;}
+.keep ol{counter-reset:k;list-style:none;padding:0;margin:0;}
+.keep li{counter-increment:k;position:relative;padding-left:36px;margin-bottom:12px;font-size:.96rem;line-height:1.55;}
+.keep li:last-child{margin-bottom:0;}
+.keep li:before{content:counter(k);position:absolute;left:0;top:-3px;font-family:'Fraunces',Georgia,serif;color:var(--gold);font-size:1.3rem;}
+@media (max-width:560px){.stop .sc{grid-template-columns:1fr;gap:14px;} body{font-size:17px;} .nums .n{flex:0 0 96px;font-size:1.08rem;} .bars .lab{flex:0 0 104px;font-size:.78rem;} .bars .val{flex:0 0 60px;font-size:.78rem;} .twocol{grid-template-columns:1fr;}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top">
+  <div class="kicker">Artykuł badawczy</div>
+  <h1>Anatomia kopii</h1>
+  <p class="lede">W 2004 roku dwa zespoły fizyków ogłosiły w jednym numerze „Nature”, że przeteleportowały atom. Brzmiało to jak „Star Trek”, a jednak żaden atom nigdzie nie poleciał. Sprawdzamy, co naprawdę przeniesiono, jak działa teleportacja kwantowa krok po kroku, gdzie jest w 2026 roku i czy kiedyś przeniesie człowieka.</p>
+  <div class="meta">Grudzień 2026 · czas czytania ok. 30 minut</div>
+</header>
+
+<p>17 czerwca 2004 roku tygodnik „Nature” wydrukował obok siebie dwa artykuły. Pierwszy przyszedł z Uniwersytetu w Innsbrucku, drugi z amerykańskiego instytutu metrologii NIST w Boulder w Kolorado. Zespoły pracowały niezależnie, a doszły do tego samego. Oba przeniosły kluczowe właściwości jednego atomu na inny atom, bez żadnego fizycznego połączenia między nimi.</p>
+
+<p>NIST zatytułował komunikat prasowy krótko: fizycy zademonstrowali „teleportację” stanów atomowych. Słowo „teleportacja” wziął w cudzysłów. Magazyn „Physics World” pisał, że teleportacja wchodzi na nowy teren. Komentarz w samym „Nature” nazywał się „Teleportacja na przycisk”.</p>
+
+<p>Ja też kiedyś usłyszałem, że jacyś zagraniczni naukowcy przeteleportowali atom. W głowie od razu pojawiła mi się kabina transportera: ktoś znika w snopie światła i pojawia się gdzie indziej. Z takich nagłówków zwykle zostaje nam tylko ten obraz. Szczegóły, czyli to, co naprawdę zrobiono, giną po drodze.</p>
+
+<p>A szczegóły są tu ciekawsze niż science fiction. Ten tekst idzie od problemu, którego nie da się obejść, czyli kopiowania kwantowego, przez splątanie i przepis z 1993 roku, aż do rekordów z 2026 roku. Na końcu sprawdzamy, co blokuje teleportację człowieka i do czego ta technika naprawdę się przyda.</p>
+
+<p>Teza brzmi tak: <strong>teleportacja kwantowa naprawdę działa i jest dziś zwykłym narzędziem laboratoriów. Nie przenosi jednak materii, tylko stan, czyli kwantowy „przepis” na cząstkę. Robi to, niszcząc oryginał, i nigdy nie szybciej niż światło.</strong> Jej przyszłością jest kwantowy internet i łączenie komputerów kwantowych, a nie kabina transportera.</p>
+
+<div class="tldr">
+  <div class="bt">W skrócie</div>
+  <ul>
+    <li>W 2004 roku w Innsbrucku i w NIST przeniesiono stan atomu na inny atom, a nie sam atom. Atomy zostały na miejscu, a operacja udawała się w około trzech czwartych prób.</li>
+    <li>Stanu kwantowego nie da się zeskanować ani skopiować. Teleportacja omija ten zakaz: przenosi stan, nie poznając go, a oryginał przy tym znika.</li>
+    <li>Do teleportacji potrzebna jest para splątanych cząstek i zwykła wiadomość o długości dwóch bitów. Bez tej wiadomości odbiorca ma w ręku szum, więc nic nie dzieje się szybciej niż światło.</li>
+    <li>Rekordy rosły od laboratorium w 1997 roku do 1400 km do satelity w 2017 roku. W 2025 i 2026 roku teleportuje się już operacje logiczne i zabezpieczone przed błędami kubity.</li>
+    <li>Człowieka teleportacja nie przeniesie: liczba atomów, wymagane splątanie i czas przesyłu danych są poza zasięgiem o wiele rzędów wielkości. Realny cel to kwantowy internet.</li>
+  </ul>
+  <p class="tm">Po drodze są dwa przystanki, dobre na przerwę, i krótkie pytania, które pomagają zapamiętać najważniejsze rzeczy.</p>
+</div>
+
+<div class="box">
+  <div class="bt">Trzy słowa, które się przydadzą</div>
+  <dl>
+    <dt>Stan kwantowy</dt>
+    <dd>Pełny opis tego, jak zachowa się cząstka, gdy coś w niej zmierzymy. Nie chodzi o to, z czego cząstka jest zbudowana, tylko o to, „w jakim jest ustawieniu”. Na przykład w jakim kierunku drga światło albo w którą stronę wskazuje maleńka igła magnetyczna atomu.</dd>
+    <dt>Kubit</dt>
+    <dd>Kwantowy odpowiednik bitu. Zwykły bit to 0 albo 1. Kubit może być w <em>superpozycji</em>, czyli w mieszance obu ustawień w określonych proporcjach. Dopiero pomiar zmusza go do jednej odpowiedzi.</dd>
+    <dt>Wierność</dt>
+    <dd>Liczba od 0 do 100%, która mówi, jak bardzo stan po teleportacji przypomina oryginał. 100% oznacza kopię idealną. Fizycy porównują ją z granicą, której nie da się przekroczyć bez zjawisk kwantowych.</dd>
+  </dl>
+</div>
+
+<h2><span class="num">Rozdział pierwszy</span>Co naprawdę ogłoszono w 2004 roku</h2>
+
+<p>Zacznijmy od tego, co zrobiono w Innsbrucku. Zespół Rainera Blatta uwięził w pułapce pojedyncze atomy wapnia, z których usunięto po jednym elektronie. Taki atom z ładunkiem elektrycznym to <strong>jon</strong>. Ładunek pozwala go trzymać w polu elektrycznym jak w niewidzialnej klatce.</p>
+
+<p>Jony schłodzono laserami do kilku milionowych części stopnia powyżej zera bezwzględnego. W takiej temperaturze prawie przestają drgać. Wtedy laserem można bardzo precyzyjnie ustawiać ich wewnętrzną konfigurację, czyli stan kwantowy.</p>
+
+<p>Do eksperymentu potrzebne były trzy jony. Dwa z nich badacze splątali ze sobą. Czym jest splątanie, wyjaśnimy w rozdziale trzecim. Na razie wystarczy, że to szczególne powiązanie dwóch cząstek. Jeden ze splątanych jonów połączono potem z trzecim, który był „wejściem” teleportu. To jego stan miał trafić do celu.</p>
+
+<p>W NIST zespół Davida Winelanda zrobił to samo z jonami berylu. Różnica dotyczyła techniki. Amerykanie fizycznie przesuwali jony między strefami jednej, wielostrefowej pułapki za pomocą pól elektrycznych z małych elektrod. Austriacy jonów nie ruszali. Zamiast tego „chowali” je w innym stanie wewnętrznym, żeby laser ich nie zakłócał.</p>
+
+<div class="nums">
+  <div class="nrow"><div class="n">3 jony</div><div class="d">tyle atomów brało udział w każdej teleportacji: dwa splątane i jeden niosący stan do przeniesienia</div></div>
+  <div class="nrow"><div class="n">~4 ms</div><div class="d">czas jednej teleportacji w NIST; całość sterował komputer</div></div>
+  <div class="nrow"><div class="n">75–78%</div><div class="d">wierność uzyskana w obu laboratoriach (Innsbruck 75%, NIST podał 78% skuteczności)</div></div>
+  <div class="nrow"><div class="n">≈67%</div><div class="d">granica dla metod klasycznych (2/3): tyle maksymalnie da się osiągnąć bez zjawisk kwantowych</div></div>
+</div>
+
+<p>Co więc się przeniosło? W NIST był to stan, w którym jon miał swój <strong>spin</strong> jednocześnie „w górę” i „w dół”. Spin najprościej wyobrazić sobie jako maleńką strzałkę magnetyczną wewnątrz cząstki. W świecie kwantowym może wskazywać oba kierunki naraz, w ustalonych proporcjach. Właśnie te proporcje trafiły z jednego jonu na drugi.</p>
+
+<p>Sam jon nigdzie nie poleciał. Jon docelowy był w pułapce od początku. Zmieniło się tylko jego ustawienie. Odległość też była skromna: przeniesienie zachodziło między strefami tej samej pułapki, w obrębie jednego urządzenia.</p>
+
+<p>Dlaczego 75% to sukces, skoro trzech na cztery razy nie da się nazwać perfekcją? Bo fizyków interesuje, czy wynik da się podrobić bez zjawisk kwantowych. Najlepsza metoda klasyczna, czyli zmierzyć, co się da, i na tej podstawie odtworzyć stan, daje średnio 2/3, czyli około 67%. Wszystko powyżej tej granicy oznacza, że zadziałało coś, czego klasyczna fizyka nie potrafi.</p>
+
+<p>Słowo „na przycisk” z tytułu komentarza w „Nature” też miało znaczenie. Wcześniejsze teleportacje pojedynczych fotonów udawały się tylko w części prób. Jony w 2004 roku dawały wynik za każdym razem, gdy uruchamiano procedurę. Dlatego Innsbruck nazwał swoją pracę „deterministyczną teleportacją kwantową z atomami”.</p>
+
+<p>Wineland od razu wskazał praktyczny cel. Jego zdaniem teleportacja mogłaby pozwolić na znacznie szybsze wykonywanie operacji logicznych w przyszłych komputerach kwantowych. Chodziło o przesyłanie informacji między odległymi częściami procesora. O podróżach nie mówił nikt.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Co dokładnie przeniesiono w 2004 roku i dlaczego wynik 75% uznano za sukces?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Przeniesiono stan kwantowy jednego jonu, na przykład proporcje spinu „w górę” i „w dół”, na inny jon, który był na miejscu od początku. Sam atom się nie ruszył. 75% to sukces, bo metody klasyczne nie mogą przekroczyć około 67% (2/3).</p></details>
+</div>
+
+<h2><span class="num">Rozdział drugi</span>Dlaczego nie da się wysłać faksu</h2>
+
+<p>Najprostszy pomysł na teleportację przypomina faks. Skanujemy przedmiot, wysyłamy dane, a na miejscu ktoś składa kopię według opisu. Z dokumentami to działa od dziesięcioleci. Problem zaczyna się na poziomie pojedynczych cząstek.</p>
+
+<p>Weźmy kubit w superpozycji, na przykład w 70% „w górę” i w 30% „w dół”. Gdy go zmierzymy, nie dostaniemy odpowiedzi „70 na 30”. Dostaniemy „w górę” albo „w dół”. Jedną z dwóch, losowo, z odpowiednim prawdopodobieństwem. A po pomiarze cząstka jest już w stanie, który właśnie zobaczyliśmy. Pierwotne proporcje zniknęły.</p>
+
+<p>Żeby poznać proporcje, musielibyśmy mierzyć wiele identycznych kopii i liczyć wyniki. Mamy jednak tylko jedną cząstkę. Amerykańskie Towarzystwo Fizyczne w swoim przeglądzie kamieni milowych fizyki ujmuje to tak: każda próba zmierzenia nieznanego stanu kwantowego daje niepełną informację, więc nie można go zmierzyć i potem dokładnie odtworzyć.</p>
+
+<p>Może więc najpierw skopiować cząstkę, a potem mierzyć kopie? Tego też nie wolno. W 1982 roku William Wootters i Wojciech Żurek opublikowali w „Nature” krótki dowód pod tytułem „Pojedynczego kwantu nie da się sklonować”. Niezależnie ten sam wynik ogłosił w tym samym roku Dennis Dieks. Dziś nazywa się to <strong>zakazem klonowania</strong>. Nie istnieje urządzenie, które zrobi idealną kopię dowolnego, nieznanego stanu kwantowego.</p>
+
+<p>Dowód opiera się na podstawowej cesze równań mechaniki kwantowej, czyli ich liniowości. Nie chodzi o słabość dzisiejszej techniki, którą kiedyś pokonamy. To ograniczenie samej przyrody, tak samo trwałe jak to, że nie da się zbudować maszyny, która pracuje bez dopływu energii.</p>
+
+<div class="curio">
+  <div class="ct">Ciekawostka</div>
+  <p>Zakaz klonowania powstał jako odpowiedź na projekt telegrafu szybszego od światła. Fizyk Nick Herbert zaproponował urządzenie, które miało przesyłać sygnały natychmiast, kopiując stany splątanych fotonów. Wootters i Żurek już w pierwszym zdaniu swojej pracy wskazali, że jeśli fotonów nie da się klonować, to taki telegraf nie zadziała.</p>
+  <p>Według późniejszych relacji włoski fizyk Giancarlo Ghirardi obalił pomysł Herberta tym samym argumentem jeszcze w 1981 roku, w recenzji tej pracy. Jego list do redakcji był o ponad półtora roku wcześniejszy niż publikacja w „Nature”.</p>
+</div>
+
+<p>Twórcy „Star Treka” wiedzieli o tym problemie. Michael Okuda, grafik i konsultant techniczny serii, dopisał do transportera element o nazwie „kompensator Heisenberga”. Nazwa nawiązuje do zasady nieoznaczoności Wernera Heisenberga, zgodnie z którą nie da się jednocześnie dokładnie poznać położenia i pędu cząstki. Kompensator miał ten problem „rozwiązywać”.</p>
+
+<blockquote>„Jak działa kompensator Heisenberga?”<br>„Działa bardzo dobrze, dziękuję.”<cite>Michael Okuda, konsultant techniczny „Star Treka”, w rozmowie z magazynem „Time”, 1994</cite></blockquote>
+
+<p>Ta odpowiedź jest zabawna, bo jest uczciwa. Scenarzyści nie mieli rozwiązania. Mieli żart, który zasłaniał dziurę w fabule. Rzeczywista fizyka znalazła coś innego, dużo mniej efektownego i dużo dziwniejszego.</p>
+
+<p>Z rozdziału płyną dwa zakazy. Nie można zeskanować nieznanego stanu bez jego zniszczenia. Nie można go też skopiować. Przez długi czas wydawało się więc, że przeniesienie nieznanego stanu w inne miejsce jest niemożliwe. W 1993 roku sześciu fizyków pokazało, że da się to zrobić, jeśli spełni się jeden warunek: <strong>nikt, nawet nadawca, nie może się dowiedzieć, jaki stan przenosi.</strong></p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Jakie dwa zakazy blokują teleportację „na sposób faksu”?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Po pierwsze, pomiar pojedynczej cząstki daje jedną losową odpowiedź i niszczy superpozycję, więc nie da się „zeskanować” nieznanego stanu. Po drugie, zakaz klonowania z 1982 roku mówi, że nieznanego stanu nie da się idealnie skopiować, żeby mierzyć kopie.</p></details>
+</div>
+
+<h2><span class="num">Rozdział trzeci</span>Splątanie, czyli wspólna odpowiedź bez osobnych</h2>
+
+<p>Teleportacja opiera się na zjawisku, które nie dawało spokoju Einsteinowi. To <strong>splątanie</strong>. Komitet Noblowski opisał je w 2022 roku tak: dwie cząstki zachowują się jak jedna całość, nawet gdy są od siebie oddalone.</p>
+
+<p>W praktyce wygląda to tak. Tworzymy parę fotonów w szczególnym, wspólnym stanie i rozsyłamy je w dwa miejsca. Każdy z osobna daje przy pomiarze losowy wynik. Gdy jednak porównamy notatki, okaże się, że wyniki są ze sobą ściśle powiązane, na przykład zawsze przeciwne. I to niezależnie od tego, jak daleko od siebie były cząstki w chwili pomiaru.</p>
+
+<h3>Rękawiczki, czyli analogia, która zawodzi</h3>
+
+<p>Najczęściej tłumaczy się to parą rękawiczek. Wkładamy lewą i prawą do dwóch pudełek i wysyłamy na dwa krańce świata. Kto otworzy swoje pudełko i zobaczy lewą, od razu wie, że w drugim jest prawa. Nic tajemniczego.</p>
+
+<p>Ta analogia jest dokładnie tym, co myślał Einstein, i dokładnie tym, co eksperymenty obaliły. W przypadku rękawiczek „odpowiedź” istnieje od początku. Była w pudełku, zanim ktokolwiek je otworzył. Fizycy nazywają taki ukryty, z góry ustalony wynik <strong>zmienną ukrytą</strong>.</p>
+
+<p>W 1964 roku John Bell wymyślił test, który pozwala to sprawdzić. Jeśli wyniki są ustalone z góry, jak w rękawiczkach, to korelacje między pomiarami w różnych ustawieniach nie mogą przekroczyć pewnego progu. Mechanika kwantowa przewiduje, że go przekroczą. John Clauser, Alain Aspect i Anton Zeilinger pokazali w kolejnych eksperymentach, że przekraczają. Za to dostali Nagrodę Nobla z fizyki w 2022 roku. Werdykt komitetu był jednoznaczny: mechaniki kwantowej nie da się zastąpić teorią opartą na zmiennych ukrytych.</p>
+
+<p>Lepszy obraz jest więc taki: dwie cząstki nie mają osobnych odpowiedzi. Mają jedną, wspólną odpowiedź, która rozstrzyga się dopiero przy pomiarze, i to od razu dla obu. Brzmi to jak magia, dlatego Einstein mówił o „upiornym działaniu na odległość”.</p>
+
+<h3>Czego splątanie nie potrafi</h3>
+
+<p>Tu łatwo wyciągnąć zły wniosek, że splątanie pozwala wysyłać wiadomości natychmiast. Nie pozwala. Osoba po jednej stronie widzi tylko ciąg losowych wyników. Nie może wybrać, co wyjdzie u niej, więc nie może też niczego zakodować dla drugiej strony. Powiązanie widać dopiero wtedy, gdy obie strony porównają wyniki zwykłym kanałem: telefonem, mailem, światłowodem.</p>
+
+<p>Ten szczegół wróci w następnym rozdziale. To on sprawia, że teleportacja nigdy nie jest szybsza od światła.</p>
+
+<p>Druga ważna cecha: splątanie jest kruche. Wystarczy, że cząstka zderzy się z cząsteczką powietrza, pochłonie przypadkowy foton albo poczuje drganie, a wspólny stan się rozpada. Dlatego eksperymenty z teleportacją wymagają próżni, ultraniskich temperatur albo bardzo starannie izolowanych światłowodów. Bez tego teleport nie ma czym pracować.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego analogia z parą rękawiczek nie opisuje dobrze splątania?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>W rękawiczkach wynik jest ustalony od początku (zmienna ukryta). Testy Bella pokazały, że splątane cząstki nie mają takich z góry ustalonych odpowiedzi. Ich wspólny wynik rozstrzyga się dopiero przy pomiarze. Za te eksperymenty Clauser, Aspect i Zeilinger dostali Nobla w 2022 roku.</p></details>
+</div>
+
+<div class="stop">
+  <div class="sl">Przystanek · ok. 11 minut za nami</div>
+  <div class="sc">
+    <div><div class="sh">Co już wiemy</div><p>W 2004 roku przeniesiono stan atomu, nie atom. Stanu kwantowego nie da się zeskanować ani sklonować. Splątane cząstki mają wspólną odpowiedź, która nie jest ustalona z góry, ale samo splątanie nie przenosi wiadomości.</p></div>
+    <div><div class="sh">Co przed nami</div><p>Przepis na teleportację z 1993 roku krok po kroku, trzydzieści lat rekordów i to, co dzieje się w 2026 roku.</p></div>
+  </div>
+  <div class="sb">Dobre miejsce na przerwę. Do końca zostało ok. 19 minut.</div>
+</div>
+
+<h2><span class="num">Rozdział czwarty</span>Przepis z 1993 roku</h2>
+
+<p>Pomysł narodził się przypadkiem. W 1992 roku na konferencji naukowej William Wootters, ten sam od zakazu klonowania, opowiadał o wyniku, który uzyskał z Asherem Peresem. Dotyczył pomiarów na dwóch identycznych cząstkach. Grupa sześciu fizyków zaczęła rozwijać ten wątek w rozmowach i mailach. Charles Bennett z IBM wspomina, że dopiero po dłuższym namyśle zrozumieli, co właściwie znaleźli.</p>
+
+<p>Praca ukazała się w marcu 1993 roku w „Physical Review Letters”. Autorami byli Bennett, Gilles Brassard, Claude Crépeau, Richard Jozsa, Asher Peres i William Wootters. Pokazali w niej, jak przenieść nieznany stan kwantowy z jednego miejsca w drugie za pomocą dwóch kanałów: splątanej pary i zwykłej, klasycznej wiadomości.</p>
+
+<div class="curio">
+  <div class="ct">Ciekawostka</div>
+  <p>Zjawisko mogło się nazywać zupełnie inaczej. Asher Peres chciał nazwy „telefereza”, zbudowanej wyłącznie z greckich rdzeni. Bennett przekonał go do „teleportacji”, greko-łacińskiej hybrydy, którą wcześniej spopularyzowali pisarze science fiction. Ten wybór zapewnił odkryciu rozgłos, ale też trzydzieści lat nieporozumień.</p>
+</div>
+
+<h3>Krok po kroku</h3>
+
+<p>W opisach tego protokołu występują zawsze Alicja (nadawczyni) i Bob (odbiorca). Alicja ma cząstkę w nieznanym stanie. Nazwijmy ją cząstką X. Chce, żeby ten stan znalazł się u Boba.</p>
+
+<figure class="diag">
+<svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" font-family="inherit" role="img" aria-label="Schemat teleportacji kwantowej w czterech krokach">
+  <rect x="0" y="0" width="600" height="380" fill="#1b1c15"/>
+  <text x="120" y="26" fill="#d1a13f" font-size="18" text-anchor="middle" font-weight="600">ALICJA</text>
+  <text x="480" y="26" fill="#d1a13f" font-size="18" text-anchor="middle" font-weight="600">BOB</text>
+  <line x1="300" y1="40" x2="300" y2="370" stroke="#2b2c23" stroke-width="2" stroke-dasharray="6 6"/>
+  <!-- krok 1 -->
+  <text x="14" y="62" fill="#a9a292" font-size="15">1. Wspólna splątana para</text>
+  <circle cx="150" cy="88" r="15" fill="#6f8fa8"/><text x="150" y="93" fill="#14150f" font-size="14" text-anchor="middle" font-weight="600">A</text>
+  <circle cx="450" cy="88" r="15" fill="#6f8fa8"/><text x="450" y="93" fill="#14150f" font-size="14" text-anchor="middle" font-weight="600">B</text>
+  <path d="M164 88 Q300 58 436 88" stroke="#6f8fa8" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+  <circle cx="80" cy="88" r="15" fill="#d1a13f"/><text x="80" y="93" fill="#14150f" font-size="14" text-anchor="middle" font-weight="600">X</text>
+  <text x="80" y="118" fill="#a9a292" font-size="14" text-anchor="middle">stan nieznany</text>
+  <!-- krok 2 -->
+  <text x="14" y="152" fill="#a9a292" font-size="15">2. Wspólny pomiar X i A</text>
+  <rect x="58" y="164" width="114" height="40" fill="none" stroke="#d1a13f" stroke-width="1.5"/>
+  <text x="115" y="189" fill="#ece5d1" font-size="15" text-anchor="middle">pomiar Bella</text>
+  <text x="115" y="224" fill="#a9a292" font-size="14" text-anchor="middle">wynik: 1 z 4, losowo</text>
+  <circle cx="450" cy="184" r="15" fill="#2b2c23" stroke="#a9a292"/><text x="450" y="189" fill="#ece5d1" font-size="14" text-anchor="middle" font-weight="600">B</text>
+  <text x="450" y="216" fill="#a9a292" font-size="14" text-anchor="middle">stan X „przekręcony”</text>
+  <text x="450" y="230" fill="#a9a292" font-size="14" text-anchor="middle">na 1 z 4 sposobów</text>
+  <!-- krok 3 -->
+  <text x="14" y="262" fill="#a9a292" font-size="15">3. Zwykła wiadomość: 2 bity</text>
+  <line x1="150" y1="282" x2="430" y2="282" stroke="#c96a4e" stroke-width="2"/>
+  <polygon points="430,276 442,282 430,288" fill="#c96a4e"/>
+  <text x="290" y="274" fill="#c96a4e" font-size="14" text-anchor="middle">np. „10” — najwyżej z prędkością światła</text>
+  <!-- krok 4 -->
+  <text x="14" y="328" fill="#a9a292" font-size="15">4. Korekta u Boba</text>
+  <circle cx="450" cy="340" r="15" fill="#d1a13f"/><text x="450" y="345" fill="#14150f" font-size="14" text-anchor="middle" font-weight="600">X</text>
+  <text x="450" y="370" fill="#a9a292" font-size="14" text-anchor="middle">idealna kopia stanu X</text>
+  <text x="115" y="345" fill="#a9a292" font-size="14" text-anchor="middle">u Alicji: stan X zniszczony</text>
+</svg>
+<figcaption>Schemat teleportacji kwantowej według pracy Bennetta i współautorów z 1993 roku. Materia nie przemieszcza się: cząstka B jest u Boba od początku, zmienia się tylko jej stan. Rysunek uproszczony.</figcaption>
+</figure>
+
+<p><strong>Krok pierwszy: przygotowanie.</strong> Alicja i Bob dzielą parę splątanych cząstek. Alicja ma cząstkę A, Bob cząstkę B. Parę trzeba utworzyć i rozesłać wcześniej. To jest „kanał kwantowy” i najtrudniejsza technicznie część całej operacji.</p>
+
+<p><strong>Krok drugi: wspólny pomiar.</strong> Alicja bierze cząstkę X i swoją połówkę pary, czyli A, i mierzy je razem. Nie pyta o stan każdej z nich osobno. Pyta tylko, w jakiej relacji pozostają względem siebie. Taki pomiar nazywa się <strong>pomiarem Bella</strong>. Ma cztery możliwe wyniki i każdy wypada z tym samym prawdopodobieństwem, 25%. Wynik jest czysto losowy i nie zależy od tego, jaki stan miała cząstka X. Dlatego Alicja nadal nic o tym stanie nie wie.</p>
+
+<p>W tej samej chwili, dzięki splątaniu, cząstka Boba przechodzi w stan X, ale „przekręcony” na jeden z czterech znanych sposobów. Który to sposób, zależy od wyniku Alicji.</p>
+
+<p><strong>Krok trzeci: wiadomość.</strong> Cztery możliwe wyniki da się zapisać na dwóch bitach: 00, 01, 10 albo 11. Alicja wysyła je Bobowi zwykłym kanałem. Może zadzwonić, napisać albo wysłać impuls światłowodem. Nic nie dociera szybciej niż światło.</p>
+
+<p><strong>Krok czwarty: korekta.</strong> Bob, zależnie od otrzymanych bitów, wykonuje na swojej cząstce jedną z czterech prostych operacji. Nie robi nic, obraca ją, zmienia jej fazę albo robi obie rzeczy naraz. Po tej korekcie cząstka B ma dokładnie stan, który miała cząstka X.</p>
+
+<h3>Trzy rzeczy, które z tego wynikają</h3>
+
+<p><strong>Oryginał znika.</strong> Po pomiarze Bella cząstka X nie ma już swojego stanu. Twórcy protokołu piszą wprost, że Bob dostaje dokładną replikę stanu, który Alicja zniszczyła. Nigdy więc nie istnieją dwie kopie naraz i zakaz klonowania pozostaje nienaruszony. Stąd tytuł tego tekstu: teleportacja to kopia, która nie może współistnieć z oryginałem.</p>
+
+<p><strong>Nic nie leci szybciej od światła.</strong> Zanim Bob dostanie dwa bity, jego cząstka jest dla niego mieszanką czterech równie prawdopodobnych wersji. Uśrednione dają zupełny szum, z którego nie da się wyczytać żadnej informacji. Sens pojawia się dopiero po korekcie, a ta wymaga wiadomości, która podróżuje zwykłą drogą.</p>
+
+<p><strong>Materia zostaje na miejscu.</strong> Przegląd w „Nature Photonics” z 2015 roku zwraca uwagę, że fizyczne składniki pierwotnego układu pozostają u nadawcy. Przenosi się opis, a nie budulec. Koszt jest ściśle określony: jedna splątana para i dwa bity zwykłej informacji na każdy przeniesiony kubit.</p>
+
+<h3>Analogia, która pasuje</h3>
+
+<p>Najbliższym klasycznym odpowiednikiem jest szyfr z kluczem jednorazowym. Wyobraźmy sobie, że Bob ma w ręku wiadomość zaszyfrowaną jednym z czterech kluczy. Bez klucza to bezwartościowy ciąg znaków. Sam klucz, który przychodzi osobno zwykłą pocztą, też nic nie mówi o treści, bo został wylosowany. Dopiero oba elementy razem dają tekst.</p>
+
+<p>W teleportacji jest tak samo. Dwa bity od Alicji są losowe. Kto je przechwyci, nie dowie się niczego o przenoszonym stanie. Różnica jest jedna, ale ogromna. W zwykłym szyfrze ktoś kiedyś znał treść wiadomości. W teleportacji nie zna jej nikt, ani przed operacją, ani po niej. Gdyby ktoś ją poznał, musiałby zmierzyć stan, a wtedy by go zniszczył.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Po co w teleportacji kwantowej zwykła wiadomość z dwoma bitami i co by się stało bez niej?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Dwa bity mówią Bobowi, który z czterech wyników dał pomiar Bella, a więc którą korektę ma wykonać. Bez nich cząstka Boba jest dla niego czystym szumem. Wiadomość leci zwykłą drogą, więc cała teleportacja nie może być szybsza od światła.</p></details>
+</div>
+
+<h2><span class="num">Rozdział piąty</span>Trzydzieści lat rekordów</h2>
+
+<p>Od teorii do pierwszego eksperymentu minęły cztery lata. 11 grudnia 1997 roku zespół Antona Zeilingera z Innsbrucka, wśród nich młody Jian-Wei Pan, opisał w „Nature” pierwszą doświadczalną teleportację. Przeniesiono polaryzację fotonu, czyli kierunek, w którym drga fala świetlna. Pary splątanych fotonów powstawały w specjalnym krysztale, gdy oświetlano go laserem ultrafioletowym.</p>
+
+<p>Niemal równolegle podobny wynik uzyskała grupa Francesco De Martiniego w Rzymie. Rok później Akira Furusawa i współpracownicy pokazali w „Science” teleportację „bezwarunkową”, czyli taką, która nie zależy od szczęśliwego trafu przy wykrywaniu fotonów. Od tej pory wyścig toczył się w trzech kierunkach: dalej, pewniej i na coraz bardziej złożonych obiektach.</p>
+
+<div class="tl">
+  <div class="ev"><div class="yr">1993</div><div class="txt">Bennett i pięciu współautorów publikują teoretyczny przepis na teleportację w „Physical Review Letters”.</div></div>
+  <div class="ev"><div class="yr">1997</div><div class="txt">Innsbruck: pierwsza doświadczalna teleportacja stanu fotonu („Nature”).</div></div>
+  <div class="ev"><div class="yr">2004</div><div class="txt">Innsbruck i NIST: pierwsza teleportacja stanów atomów, w jednym numerze „Nature”. W tym samym roku foton zostaje przeteleportowany na 600 metrów pod Dunajem w Wiedniu.</div></div>
+  <div class="ev"><div class="yr">2009</div><div class="txt">Uniwersytet Maryland: teleportacja między jonami iterbu w dwóch osobnych komorach próżniowych, oddalonych o około metr. Wierność 90%.</div></div>
+  <div class="ev"><div class="yr">2012</div><div class="txt">Wyspy Kanaryjskie: 143 km przez otwarte powietrze z La Palmy na Teneryfę.</div></div>
+  <div class="ev crit"><div class="yr">2017</div><div class="txt">Chiński satelita Micius: teleportacja z Ziemi na orbitę, na odległość do 1400 km. Wierność 80%.</div></div>
+  <div class="ev"><div class="yr">2020</div><div class="txt">Fermilab i Caltech: stabilna teleportacja przez 44 km światłowodu z wiernością ponad 90%, na sprzęcie częściowo z półki.</div></div>
+  <div class="ev"><div class="yr">2022</div><div class="txt">Delft: teleportacja między dwoma węzłami sieci, które nie są ze sobą bezpośrednio połączone.</div></div>
+  <div class="ev"><div class="yr">2024</div><div class="txt">Northwestern: teleportacja przez 30 km światłowodu, którym jednocześnie płynie ruch internetowy 400 Gb/s.</div></div>
+  <div class="ev after"><div class="yr">2025</div><div class="txt">Oksford: pierwsza teleportacja bramki logicznej między dwoma modułami komputera kwantowego.</div></div>
+  <div class="ev after"><div class="yr">2026</div><div class="txt">Teleportacja między dwiema różnymi kropkami kwantowymi na 270 m, teleportacja kubitu logicznego chronionego kodem korekcji błędów i teleportacja w 100 kanałach naraz.</div></div>
+</div>
+<div class="legend"><span class="lg">kamienie milowe</span><span class="lc">rekord odległości</span><span class="lb">teleportacja jako narzędzie obliczeń i sieci</span></div>
+
+<h3>Coraz dalej</h3>
+
+<p>W 2012 roku zespół Zeilingera z Wiednia rozstawił sprzęt na dwóch wyspach Kanaryjskich. Nadajnik stał przy teleskopie na La Palmie, a odbiornik w stacji naziemnej Europejskiej Agencji Kosmicznej na Teneryfie. Obie stacje leżały na wysokości około 2400 metrów. Fotony pokonały 143 km otwartego powietrza. Ten wynik pobił chiński rekord 97 km sprzed zaledwie kilku miesięcy.</p>
+
+<p>Odległość nie była przypadkowa. 143 km to mniej więcej najmniejszy dystans między Ziemią a satelitą na niskiej orbicie. Eksperyment był więc próbą generalną przed kosmosem.</p>
+
+<p>Kosmos przyszedł w 2017 roku. Chiński satelita Micius, wystrzelony rok wcześniej, krążył na wysokości około 500 km. Zespół Jian-Wei Pana, który dwadzieścia lat wcześniej był młodym współpracownikiem Zeilingera w Innsbrucku, przeteleportował stany pojedynczych fotonów z naziemnego obserwatorium na pokład satelity. Odległość wahała się od około 500 km, gdy satelita był nad głową, do 1400 km, gdy był nisko nad horyzontem. Średnia wierność wyniosła 80%, wyraźnie powyżej granicy klasycznej.</p>
+
+<div class="curio">
+  <div class="ct">Ciekawostka</div>
+  <p>Satelita Micius nosi imię chińskiego filozofa Mo Di (znanego na Zachodzie jako Micius), który zmarł około 391 roku p.n.e. Pierwsze w historii urządzenie do teleportacji stanów na orbitę dostało imię myśliciela sprzed niemal 2400 lat.</p>
+</div>
+
+<div class="bars">
+  <div class="bt">Odległość teleportacji w wybranych eksperymentach</div>
+  <div class="row"><div class="lab">2009 · jony, Maryland</div><div class="track"><div class="fill green" style="width:4.6%"></div></div><div class="val">1 m</div></div>
+  <div class="row"><div class="lab">2025 · bramka, Oksford</div><div class="track"><div class="fill blue" style="width:9.1%"></div></div><div class="val">2 m</div></div>
+  <div class="row"><div class="lab">2026 · kropki kwantowe, Rzym</div><div class="track"><div class="fill blue" style="width:41.4%"></div></div><div class="val">270 m</div></div>
+  <div class="row"><div class="lab">2004 · pod Dunajem</div><div class="track"><div class="fill" style="width:46.6%"></div></div><div class="val">600 m</div></div>
+  <div class="row"><div class="lab">2024 · światłowód z internetem</div><div class="track"><div class="fill" style="width:72.4%"></div></div><div class="val">30 km</div></div>
+  <div class="row"><div class="lab">2020 · Fermilab/Caltech</div><div class="track"><div class="fill" style="width:74.9%"></div></div><div class="val">44 km</div></div>
+  <div class="row"><div class="lab">2012 · Wyspy Kanaryjskie</div><div class="track"><div class="fill" style="width:82.6%"></div></div><div class="val">143 km</div></div>
+  <div class="row"><div class="lab">2017 · Ziemia–satelita</div><div class="track"><div class="fill red" style="width:97.7%"></div></div><div class="val">1400 km</div></div>
+  <div class="caption">Skala logarytmiczna: każdy kolejny „schodek” długości słupka to mniej więcej dziesięć razy większa odległość. Na zwykłej skali słupki z lat 2009 i 2025 byłyby niewidoczne. Zielony: teleportacja między atomami, niebieski: teleportacja jako narzędzie obliczeń lub sieci, złoty i czerwony: fotony. Zestawienie własne na podstawie źródeł z listy.</div>
+</div>
+
+<p>Wykres pokazuje ważną rzecz. Najnowsze eksperymenty wcale nie biją rekordów odległości. Oksford w 2025 roku pracował na dwóch metrach światłowodu. Po rekordzie z 2017 roku cel się przesunął: liczy się już nie to, jak daleko, tylko jak pewnie, jak szybko i na czym.</p>
+
+<h3>Coraz pewniej i bliżej prawdziwej sieci</h3>
+
+<p>W 2009 roku zespół Chrisa Monroego z Uniwersytetu Maryland zrobił coś, czego w 2004 roku brakowało. Przeniósł stan między atomami w dwóch zupełnie osobnych komorach próżniowych, oddalonych o około metr. Łącznikiem były fotony biegnące światłowodem. Wierność wyniosła 90%. Atomy mogą przechowywać informację długo, a fotony dobrze ją przenoszą. Połączenie obu to przepis na przyszłe sieci.</p>
+
+<p>W 2020 roku Fermilab, Caltech i partnerzy, w tym AT&amp;T, przeprowadzili stabilną teleportację przez 44 km światłowodu z wiernością ponad 90%. Ważny był też sposób: w dużej mierze na sprzęcie dostępnym w handlu, z prawie automatycznym zbieraniem danych.</p>
+
+<p>W 2022 roku zespół Ronalda Hansona z QuTech w Delfcie zbudował sieć z trzech węzłów opartych na defektach w diamencie. Przeteleportował kubit między dwoma węzłami, które nie miały ze sobą bezpośredniego połączenia, przez trzeci węzeł pośrodku. To pierwszy krok do sieci, w której informacja przechodzi przez pośredników, jak w zwykłym internecie.</p>
+
+<p>Pod koniec 2024 roku Prem Kumar z Northwestern University obalił założenie, w które wierzyło wielu specjalistów. Pojedyncze fotony miały „utonąć” w światłowodzie wypełnionym milionami fotonów zwykłego ruchu internetowego. Zespół znalazł mniej zatłoczone pasmo i przeteleportował stan przez 30 km kabla, którym jednocześnie płynęły dane z prędkością 400 Gb/s. W lipcu 2026 roku ta sama grupa wyszła z laboratorium: przesłała splątane fotony przez 24,4 km działającego kabla telekomunikacyjnego między Evanston a centrum Chicago.</p>
+
+<h3>Stan na 2026 rok: teleportacja jako narzędzie</h3>
+
+<p>W lutym 2025 roku zespół z Oksfordu, z Dougalem Mainem i Davidem Lucasem, opublikował w „Nature” coś nowego. Nie przeteleportował samego stanu, tylko <strong>operację logiczną</strong>, czyli bramkę, z której składają się algorytmy kwantowe. Połączył dwa osobne moduły z jonami dwoma metrami światłowodu. Bramka zadziałała z wiernością 86%. Na tak połączonej maszynie badacze uruchomili algorytm wyszukiwania Grovera i uzyskali 71% skuteczności. To pierwszy rozproszony algorytm kwantowy z kilkoma bramkami wykonanymi przez sieć.</p>
+
+<p>W 2026 roku przyszły kolejne wyniki. Międzynarodowy zespół z Uniwersytetu Sapienza w Rzymie, Paderborn, Linzu i Würzburga przeteleportował stan fotonu między dwiema różnymi kropkami kwantowymi. Kropka kwantowa to maleńki kawałek półprzewodnika, który na żądanie wysyła pojedyncze fotony. Łącze miało 270 m otwartego powietrza między budynkami uczelni, a wierność sięgnęła 82%. Praca ukazała się w „Nature Communications”.</p>
+
+<p>Zespół z Uniwersytetu Zhejiang na 125-kubitowym procesorze Tianmu-2 przeteleportował <strong>kubit logiczny</strong>. To informacja zapisana nie w jednym kubicie, tylko rozłożona na wiele kubitów według kodu powierzchniowego, który chroni ją przed błędami. Badacze sprawdzili, jak słabe może być splątanie, żeby taka teleportacja jeszcze działała. Wyniki opublikował w 2026 roku „Nature Physics”.</p>
+
+<p>Do tego w 2026 roku doszły teleportacja w stu równoległych kanałach optycznych naraz (East China Normal University, „Physical Review Letters”) i teleportacja stanów mikrofalowych w temperaturze do 4 kelwinów, czyli w warunkach bliższych prawdziwym kriogenicznym komputerom. W tym drugim przypadku wierność wyniosła 72,3% w 1 K i 59,9% w 4 K, przy granicy klasycznej 50% dla tego rodzaju stanów.</p>
+
+<p>Przegląd w „Nature Reviews Physics” z 2023 roku podsumował tę zmianę: od 2015 roku teleportacja przeszła od prostych stanów do złożonych i od pokazów zasady do zastosowań w prawdziwym świecie. Nie jest już ciekawostką. Jest elementem budowy.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Czym różni się teleportacja z Oksfordu z 2025 roku od eksperymentów z lat 1997–2017?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Wcześniej przenoszono stany, a celem było bicie rekordów odległości, aż do 1400 km do satelity w 2017 roku. W Oksfordzie przeteleportowano operację logiczną (bramkę) między dwoma modułami komputera kwantowego, na dwa metry, i uruchomiono na nich rozproszony algorytm. Liczy się już nie odległość, tylko użyteczność.</p></details>
+</div>
+
+<div class="stop">
+  <div class="sl">Przystanek · ok. 21 minut za nami</div>
+  <div class="sc">
+    <div><div class="sh">Co już wiemy</div><p>Teleportacja to splątana para, wspólny pomiar, dwa zwykłe bity i korekta. Oryginał znika, nic nie leci szybciej od światła, materia zostaje na miejscu. Rekord odległości to 1400 km z 2017 roku, a dziś teleportuje się bramki i chronione kubity.</p></div>
+    <div><div class="sh">Co przed nami</div><p>Dlaczego człowieka nie da się tak przenieść, do czego teleportacja naprawdę się przyda i jak daleko jest kwantowy internet.</p></div>
+  </div>
+  <div class="sb">Dobre miejsce na przerwę. Do końca zostało ok. 9 minut.</div>
+</div>
+
+<h2><span class="num">Rozdział szósty</span>Kabina transportera, czyli czego nie przeskoczymy</h2>
+
+<p>Skoro przenosimy stan atomu, a atom tego samego pierwiastka niczym nie różni się od innego, to może człowiek jest tylko bardzo długą listą stanów? Na poziomie zasady to pytanie nie jest głupie. Fizyk Ronald Hanson z Delftu, jeden z liderów badań nad kwantowym internetem, mówi wprost: jeśli jesteśmy tylko zbiorem atomów ułożonych w określony sposób, to w zasadzie powinno być możliwe przeteleportowanie nas. W praktyce, jak dodał w 2014 roku, jest to skrajnie mało prawdopodobne, choć twierdzenie, że nigdy się nie uda, byłoby jego zdaniem bardzo niebezpieczne. Zobaczmy, co stoi na przeszkodzie.</p>
+
+<h3>Pięć barier</h3>
+
+<p><strong>Skala.</strong> Steven Olmschenk, fizyk z Denison University i współautor teleportacji między atomami z 2009 roku, przypomina, że ciało człowieka ma około 10<sup>27</sup> atomów. Inne szacunki mówią o 10<sup>28</sup>. Każdy z tych atomów ma wiele „stopni swobody”, czyli niezależnych cech, takich jak położenie, ruch, spin i stan elektronów. Rekordowe eksperymenty przenoszą dziś pojedyncze kubity albo ich małe grupy.</p>
+
+<p><strong>Budulec na miejscu.</strong> Teleportacja przenosi tylko informację. Po drugiej stronie musiałaby więc czekać kupka atomów gotowych do zbudowania człowieka, a stan każdego z nich trzeba by ustawić osobno. To akurat nie jest problem zasady, bo atom węgla jest identyczny z każdym innym atomem węgla. Jest to jednak problem inżynierii, której nikt nie umie sobie wyobrazić.</p>
+
+<p><strong>Splątanie dla każdego kubitu.</strong> Na każdy przenoszony kubit potrzebna jest jedna splątana para, rozesłana wcześniej i utrzymana w nienaruszonym stanie. Mówimy o liczbie par rzędu liczby atomów w ciele, przy splątaniu, które dziś rozpada się od drobnego drgania.</p>
+
+<p><strong>Przesył danych.</strong> Każdy kubit wymaga dwóch bitów zwykłej informacji. Zróbmy rachunek w skrajnie optymistycznej wersji: każdy atom to tylko jeden kubit, a dane lecą bez żadnych strat.</p>
+
+<div class="nums">
+  <div class="nrow"><div class="n">2·10<sup>27</sup>–2·10<sup>28</sup></div><div class="d">bitów zwykłej informacji przy założeniu, że każdy z 10<sup>27</sup>–10<sup>28</sup> atomów to tylko jeden kubit (obliczenie własne)</div></div>
+  <div class="nrow"><div class="n">36 Tb/s</div><div class="d">przepustowość, jaką według Northwestern mógł potencjalnie obsłużyć światłowód z eksperymentu w Chicago</div></div>
+  <div class="nrow"><div class="n">1,8–18 mln lat</div><div class="d">tyle trwałoby wysłanie samych bitów korekty przez taki światłowód (obliczenie własne)</div></div>
+  <div class="nrow"><div class="n">0,16–1,6 mld lat</div><div class="d">to samo przy 400 Gb/s, czyli ruchu z eksperymentu z 2024 roku (obliczenie własne)</div></div>
+</div>
+
+<p>To rachunek celowo zaniżony. Prawdziwy opis człowieka wymagałby wielu kubitów na atom, a więc odpowiednio więcej danych i splątanych par. Liczby są tu po to, żeby pokazać rząd wielkości, a nie podać prognozę.</p>
+
+<p><strong>Zniszczenie oryginału.</strong> Ostatnia bariera nie jest techniczna. Protokół z 1993 roku niszczy stan po stronie nadawcy. Olmschenk kwituje to krótko: „auć?”. Z kabiny wychodziłby więc ktoś zbudowany z innych atomów, według informacji, której oryginał już nie ma. Czy to wciąż ta sama osoba? To pytanie dla filozofów, nie dla fizyki. Fizyka mówi tylko tyle, że kopia i oryginał nie mogą istnieć naraz.</p>
+
+<div class="twocol">
+  <div class="side b"><div class="st">Co teleportacja umie</div><p>Przenieść nieznany stan kubitu, bramkę logiczną albo kubit chroniony kodem korekcji błędów.</p><p>Robić to na odległość od metrów do 1400 km, z wiernością od około 75% do ponad 90%.</p></div>
+  <div class="side a"><div class="st">Czego nie umie i nie będzie umiała</div><p>Przenieść materii. Działać szybciej niż światło. Zostawić oryginału w nienaruszonym stanie.</p><p>Bez nowego przełomu w fizyce: przenieść czegokolwiek w skali przedmiotu, a tym bardziej człowieka.</p></div>
+</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Która z barier teleportacji człowieka wynika z praw fizyki, a nie z ograniczeń techniki?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Zniszczenie oryginału i brak przekazu szybszego od światła. Wynikają z zakazu klonowania i z konieczności wysłania zwykłej wiadomości. Skala, liczba splątanych par, budulec na miejscu i czas przesyłu to bariery techniczne, ale o tyle rzędów wielkości, że praktycznie nieprzekraczalne.</p></details>
+</div>
+
+<h2><span class="num">Rozdział siódmy</span>Do czego naprawdę przyda się teleportacja</h2>
+
+<p>Skoro nie do podróży, to do czego? Odpowiedź zaczyna się od zwykłego światłowodu. Światło traci w nim moc. Dla najlepszych współczesnych kabli i fali o długości 1550 nm strata wynosi około 0,2 decybela na kilometr. Zwykły internet radzi sobie z tym bez trudu, bo co kilkadziesiąt kilometrów wzmacniacze odnawiają sygnał.</p>
+
+<p>Z kubitami tak się nie da. Wzmocnienie sygnału oznaczałoby skopiowanie stanu, a tego zabrania zakaz klonowania. Instytut Fraunhofera pisze w mapie drogowej z 2026 roku, że informacji kwantowej nie da się kopiować ani wzmacniać z powodu zasad mechaniki kwantowej. To dlatego zasięg dzisiejszej łączności kwantowej jest tak ograniczony.</p>
+
+<div class="nums">
+  <div class="nrow"><div class="n">63%</div><div class="d">fotonów dociera na odległość 10 km</div></div>
+  <div class="nrow"><div class="n">1%</div><div class="d">dociera na 100 km</div></div>
+  <div class="nrow"><div class="n">1 na 10 tys.</div><div class="d">dociera na 200 km</div></div>
+  <div class="nrow"><div class="n">1 na 10 mld</div><div class="d">dociera na 500 km</div></div>
+  <div class="nrow"><div class="n">1 na 10<sup>20</sup></div><div class="d">dociera na 1000 km</div></div>
+</div>
+<p class="caption">Obliczenie własne przy stracie 0,2 dB/km, czyli typowej wartości dla nowoczesnych światłowodów przy długości fali 1550 nm.</p>
+
+<div class="curio">
+  <div class="ct">Ciekawostka</div>
+  <p>Nicolas Gisin i Rob Thew policzyli w 2010 roku, co oznacza to w praktyce. Weźmy idealne źródło, które wysyła dziesięć miliardów fotonów na sekundę, idealne detektory i światłowód o długości 1000 km. Do odbiorcy dotarłoby średnio 0,3 fotonu na stulecie.</p>
+</div>
+
+<h3>Wzmacniacz, który teleportuje</h3>
+
+<p>Rozwiązaniem ma być <strong>repeater kwantowy</strong>, czyli kwantowy przekaźnik. Zamiast przesyłać kubit na całą długość trasy, tworzy się splątanie na krótkich odcinkach. Potem, za pomocą odmiany teleportacji zwanej zamianą splątania, „skleja się” je w jedno splątanie między końcami trasy. Na koniec stan przesyła się zwykłą teleportacją. Fotony nie muszą przelatywać całego dystansu, więc wykładnicze straty przestają być zabójcze.</p>
+
+<p>To trudne, bo każdy przekaźnik musi przez pewien czas przechowywać splątanie w pamięci kwantowej, zanim połączy je z sąsiednim. Mapa drogowa Fraunhofer ISI i Uniwersytetu Kraju Saary z lipca 2026 roku, oparta na warsztatach z 22 ekspertami, przewiduje, że pierwsze pokazy repeaterów kwantowych mogą nastąpić przed 2035 rokiem. Horyzont całej mapy sięga roku 2050.</p>
+
+<p>Europa ma na to osobny program. Konsorcjum Quantum Internet Alliance, koordynowane przez QuTech, dostało od Komisji Europejskiej 47,5 mln euro na kolejny etap. Celem jest prototyp sieci, która połączy dwie sieci miejskie za pomocą repeaterów kwantowych.</p>
+
+<h3>Łączenie komputerów kwantowych</h3>
+
+<p>Drugie zastosowanie to obliczenia. Komputer kwantowy zdolny do rozwiązywania przemysłowych problemów musiałby mieć miliony kubitów. Zespół z Oksfordu zauważa, że upakowanie ich w jednym urządzeniu wymagałoby maszyny gigantycznych rozmiarów. Zamiast tego można łączyć mniejsze moduły w sieć i teleportować między nimi operacje. Tak właśnie zrobiono w 2025 roku.</p>
+
+<p>Teleportacja przydaje się też do łączenia różnych typów kubitów. Chris Monroe z Uniwersytetu Maryland zwraca uwagę, że praktyczny komputer kwantowy może potrzebować na przykład atomów do przechowywania informacji i fotonów do jej przesyłania. Teleportacja to naturalny sposób, żeby je połączyć. Wreszcie działa wewnątrz pojedynczego procesora, gdzie przenosi chronione przed błędami kubity logiczne. To pokazał w 2026 roku zespół z Zhejiangu.</p>
+
+<h3>Jak daleko jesteśmy</h3>
+
+<p>W 2018 roku Stephanie Wehner, David Elkouss i Ronald Hanson z Delftu zaproponowali w „Science” podział drogi do kwantowego internetu na kolejne etapy. Każdy etap odblokowuje nowe zastosowania: od bezpiecznej wymiany kluczy szyfrujących po pełną sieć połączonych komputerów kwantowych. Podobne podziały stosują inni. Autorzy omówienia opublikowanego w 2025 roku przez APNIC, rejestr adresów internetowych dla Azji i Pacyfiku, wyróżniają pięć etapów i oceniają, że jesteśmy między pierwszym a drugim. Pierwsze sieci kwantowej dystrybucji kluczy działają, a splątanie na odległość i repeatery wciąż są w fazie eksperymentów.</p>
+
+<p>To uczciwy obraz. Teleportacja działa i z każdym rokiem jest sprawniejsza. Ale między „działa w laboratorium” a „działa w sieci, z której korzystamy na co dzień” jest jeszcze co najmniej dekada pracy.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego w łączności kwantowej nie można postawić zwykłych wzmacniaczy, jak w internecie?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Bo wzmocnienie oznacza skopiowanie stanu, a zakaz klonowania na to nie pozwala. Zamiast wzmacniaczy potrzebne są repeatery kwantowe, które tworzą splątanie na krótkich odcinkach i łączą je teleportacją. Pierwsze ich pokazy przewiduje się przed 2035 rokiem.</p></details>
+</div>
+
+<h2><span class="num">Zakończenie</span>„Działa bardzo dobrze, dziękuję”</h2>
+
+<p>Kiedy Michael Okuda żartował z kompensatora Heisenberga, mówił w imieniu scenarzystów, którzy nie wiedzieli, jak ich maszyna działa. Rok wcześniej sześciu fizyków opublikowało przepis, który działa naprawdę. Różnica między tymi dwiema teleportacjami nie polega na tym, że jedna jest efektowna, a druga skromna. Polega na tym, że o drugiej wiemy dokładnie, jak działa, ile kosztuje i czego nigdy nie zrobi.</p>
+
+<p>Łatwo nam myśleć o nauce w kategoriach nagłówków. „Przeteleportowano atom” brzmi jak pierwszy krok do kabiny transportera, więc czekamy na drugi. Tymczasem prawdziwa historia poszła w bok. Nie w stronę podróży ludzi, tylko w stronę sieci, które przenoszą to, czego nie da się skopiować.</p>
+
+<p>W czerwcu 2004 roku w Innsbrucku i w Boulder nikt nie zniknął w snopie światła. Trzy jony w pułapce, kilka milionowych stopnia nad zerem bezwzględnym, cztery milisekundy i 75% wierności. <strong>Przeniesiono nie atom, tylko jego „przepis”. A oryginał tego przepisu zniknął w chwili, gdy kopia zaczęła istnieć.</strong> W tym jednym zdaniu jest cała teleportacja: ta sprzed dwudziestu lat i ta, na której ma kiedyś stanąć kwantowy internet.</p>
+
+<div class="keep">
+  <div class="bt">Co zostaje</div>
+  <ol>
+    <li>W 2004 roku przeteleportowano stan atomu, a nie atom. Atomy stały w pułapce, a wierność wynosiła około 75%, przy granicy klasycznej około 67%.</li>
+    <li>Nieznanego stanu kwantowego nie da się zeskanować ani sklonować. Teleportacja przenosi go, nie poznając go, a oryginał przy tym znika.</li>
+    <li>Przepis z 1993 roku to splątana para, wspólny pomiar Bella, dwa zwykłe bity i korekta. Bez bitów odbiorca ma szum, więc nic nie dzieje się szybciej od światła.</li>
+    <li>Rekord odległości to 1400 km z satelitą Micius w 2017 roku. Od 2025 roku teleportuje się bramki logiczne i chronione kubity, czyli narzędzia do obliczeń i sieci.</li>
+    <li>Teleportacja człowieka jest poza zasięgiem o wiele rzędów wielkości. Realna przyszłość to repeatery kwantowe (pierwsze pokazy przed 2035 rokiem) i łączenie komputerów kwantowych.</li>
+  </ol>
+</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego teleportacja kwantowa nie łamie zakazu klonowania?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Bo pomiar Bella niszczy stan oryginału, zanim kopia powstanie u odbiorcy. W żadnej chwili nie istnieją dwie kopie tego samego nieznanego stanu.</p></details>
+</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego najnowsze eksperymenty z teleportacją często odbywają się na odległość kilku metrów, a nie setek kilometrów?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Bo celem przestał być rekord odległości. Teraz chodzi o to, żeby teleportacja była pewna, szybka i użyteczna: żeby łączyła moduły komputerów kwantowych, przenosiła operacje logiczne i kubity chronione przed błędami.</p></details>
+</div>
+
+<hr class="sep">
+
+<h2><span class="num">Źródła</span>Na czym opiera się ten tekst</h2>
+
+<div class="srch">Prace naukowe</div>
+<ul class="sources">
+  <li>C. H. Bennett, G. Brassard, C. Crépeau, R. Jozsa, A. Peres, W. K. Wootters, „Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels”, Physical Review Letters 70, 1895, 1993. <a href="https://ui.adsabs.harvard.edu/abs/10.1103/PhysRevLett.70.1895/abstract">ui.adsabs.harvard.edu</a></li>
+  <li>W. K. Wootters, W. H. Zurek, „A single quantum cannot be cloned”, Nature 299, 802–803, 1982. <a href="https://ui.adsabs.harvard.edu/abs/1982Natur.299..802W/abstract">ui.adsabs.harvard.edu</a></li>
+  <li>D. Bouwmeester, J.-W. Pan, K. Mattle, M. Eibl, H. Weinfurter, A. Zeilinger, „Experimental quantum teleportation”, Nature 390, 575–579, 1997. <a href="https://ui.adsabs.harvard.edu/abs/10.1038/37539/abstract">ui.adsabs.harvard.edu</a></li>
+  <li>A. Furusawa i in., „Unconditional quantum teleportation”, Science 282, 706–709, 1998.</li>
+  <li>R. Ursin i in. (A. Zeilinger), „Quantum teleportation across the Danube”, Nature 430, 849, 2004.</li>
+  <li>M. Riebe i in. (R. Blatt), „Deterministic quantum teleportation with atoms”, Nature 429, 734–737, 2004. <a href="https://ideas.repec.org/a/nat/nature/v429y2004i6993d10.1038_nature02570.html">ideas.repec.org</a></li>
+  <li>M. D. Barrett i in. (D. J. Wineland), „Deterministic quantum teleportation of atomic qubits”, Nature 429, 737–739, 2004. <a href="https://dx.doi.org/10.1038/nature02608">doi.org</a></li>
+  <li>H. J. Kimble, S. J. van Enk, „Push-button teleportation”, Nature 429 (News &amp; Views), 2004. <a href="https://www.nature.com/articles/429712a.pdf">nature.com</a></li>
+  <li>S. Olmschenk i in. (C. Monroe), „Quantum teleportation between distant matter qubits”, Science 323, 486–489, 2009. <a href="https://iontrap.duke.edu/files/2025/03/Teleportation_ScienceJan2009.pdf">iontrap.duke.edu</a></li>
+  <li>X.-S. Ma i in. (A. Zeilinger), „Quantum teleportation over 143 kilometres using active feed-forward”, Nature 489, 269, 2012. <a href="https://arxiv.org/abs/1205.3909">arxiv.org</a></li>
+  <li>J.-G. Ren i in. (J.-W. Pan), „Ground-to-satellite quantum teleportation”, Nature 549, 70–73, 2017. <a href="https://arxiv.org/abs/1707.00934">arxiv.org</a></li>
+  <li>S. L. N. Hermans i in. (R. Hanson), „Qubit teleportation between non-neighbouring nodes in a quantum network”, Nature 605, 663–668, 2022. <a href="https://ui.adsabs.harvard.edu/abs/2022Natur.605..663H/abstract">ui.adsabs.harvard.edu</a></li>
+  <li>D. Main i in. (D. M. Lucas), „Distributed quantum computing across an optical network link”, Nature, 2025. <a href="https://ora.ox.ac.uk/objects/uuid:e8e788d3-e15c-48a3-ae23-107ad7d43ea2">ora.ox.ac.uk</a></li>
+  <li>Y. Zou i in., „Teleportation transition of surface codes on a superconducting quantum processor”, Uniwersytet Zhejiang, preprint 2026 (opublikowany w Nature Physics). <a href="https://arxiv.org/abs/2602.21293">arxiv.org</a></li>
+  <li>S. Pirandola, J. Eisert, C. Weedbrook, A. Furusawa, S. L. Braunstein, „Advances in quantum teleportation”, Nature Photonics 9, 641, 2015. <a href="https://ar5iv.arxiv.org/html/1505.07831">arxiv.org</a></li>
+  <li>X.-M. Hu, Y. Guo, B.-H. Liu, C.-F. Li, G.-C. Guo, „Progress in quantum teleportation”, Nature Reviews Physics 5, 339, 2023. <a href="https://ui.adsabs.harvard.edu/abs/2023NatRP...5..339H">ui.adsabs.harvard.edu</a></li>
+  <li>S. Wehner, D. Elkouss, R. Hanson, „Quantum internet: A vision for the road ahead”, Science 362, 2018. <a href="https://ui.adsabs.harvard.edu/abs/2018Sci...362.9288W">ui.adsabs.harvard.edu</a></li>
+  <li>C.-Y. Lu, Y. Cao, C.-Z. Peng, J.-W. Pan, „Micius quantum experiments in space” (przegląd, cytuje rachunek Gisina i Thewa z 2010 roku), 2022. <a href="https://arxiv.org/pdf/2208.10236">arxiv.org</a></li>
+  <li>„Quantum networking with advances in fiber technology” (przegląd o stratach w światłowodach i zakazie wzmacniania), preprint arXiv 2603.23718, 2026. <a href="https://arxiv.org/pdf/2603.23718">arxiv.org</a></li>
+  <li>G. C. Ghirardi, „Entanglement, nonlocality, superluminal signaling and cloning” (zawiera relację o jego recenzji z 1981 roku), 2013. <a href="https://arxiv.org/pdf/1305.2305">arxiv.org</a></li>
+  <li>J. Ortigoso, „Twelve years before the quantum no-cloning theorem” (historia zakazu klonowania i pracy Herberta), 2018. <a href="https://arxiv.org/pdf/1707.06910">arxiv.org</a></li>
+  <li>C. G. Timpson, „Quantum Information Theory and the Foundations of Quantum Mechanics”, rozprawa doktorska, University of Oxford, 2004 (losowość bitów w teleportacji). <a href="https://arxiv.org/pdf/quant-ph/0412063">arxiv.org</a></li>
+</ul>
+
+<div class="srch">Instytucje i komunikaty uczelni</div>
+<ul class="sources">
+  <li>Komitet Noblowski, komunikat prasowy: Nagroda Nobla z fizyki 2022 dla A. Aspecta, J. F. Clausera i A. Zeilingera, 4 października 2022. <a href="https://www.nobelprize.org/prizes/physics/2022/press-release/%26lang%3Den/">nobelprize.org</a></li>
+  <li>American Physical Society, „Quantum Milestones, 1993: Teleportation Is Not Science Fiction”, Physics 18, 52, 2025. <a href="https://physics.aps.org/articles/pdf/10.1103/Physics.18.52">physics.aps.org</a></li>
+  <li>NIST, „NIST Demonstrates ‘Teleportation’ of Atomic States for Quantum Computing”, 2004. <a href="https://www.nist.gov/node/397561">nist.gov</a></li>
+  <li>Uniwersytet w Innsbrucku, „Deterministic quantum teleportation with atoms”, 2004. <a href="https://www.uibk.ac.at/en/exphys/research/quantumoptics/news/deterministic-quantum-teleportation-with-atoms/">uibk.ac.at</a></li>
+  <li>I. Dumé, „Teleportation breaks new ground”, Physics World, 16 czerwca 2004. <a href="https://physicsworld.com/?p=22447">physicsworld.com</a></li>
+  <li>ESA, „ESA observatory breaks world quantum teleportation record”, 2012. <a href="https://www.esa.int/articles/esa-observatory-breaks-world-quantum-teleportation-record-2">esa.int</a></li>
+  <li>Max-Planck-Institut für Quantenoptik, „World record: Quantum teleportation over 143 kilometres”, 2012. <a href="https://www.mpq.mpg.de/4860079/12_09_06">mpq.mpg.de</a></li>
+  <li>Fermilab, „Fermilab and partners achieve sustained, high-fidelity quantum teleportation”, 2020. <a href="https://news.fnal.gov/2020/12/fermilab-and-partners-achieve-sustained-high-fidelity-quantum-teleportation/">news.fnal.gov</a></li>
+  <li>QuTech, „Dutch researchers teleport quantum information across rudimentary quantum network”, 2022. <a href="https://qutech.nl/2022/05/25/teleport-quantum-information-across-network/">qutech.nl</a></li>
+  <li>Northwestern University, „First demonstration of quantum teleportation over busy Internet cables”, grudzień 2024. <a href="https://news.northwestern.edu/stories/2024/12/first-demonstration-of-quantum-teleportation-over-busy-internet-cables">news.northwestern.edu</a></li>
+  <li>Northwestern University, „Quantum internet leaves the lab”, lipiec 2026. <a href="https://news.northwestern.edu/stories/2026/07/quantum-internet-leaves-the-lab?fj=1">news.northwestern.edu</a></li>
+  <li>University of Oxford, „First distributed quantum algorithm brings quantum supercomputers closer”, luty 2025. <a href="https://www.ox.ac.uk/news/2025-02-06-first-distributed-quantum-algorithm-brings-quantum-supercomputers-closer">ox.ac.uk</a></li>
+  <li>Uniwersytet w Paderborn (przez ScienceDaily), „First teleportation between quantum dots”, 2026; praca: „Quantum teleportation with dissimilar quantum dots over a hybrid quantum network”, Nature Communications 16, 2025. <a href="https://www.sciencedaily.com/releases/2026/04/260429102030.htm">sciencedaily.com</a></li>
+  <li>Fraunhofer ISI, „How can quantum information be transmitted over long distances in the future?” (mapa drogowa repeaterów kwantowych), lipiec 2026. <a href="https://www.isi.fraunhofer.de/en/presse/2026/presseinfo-12-quanteninformation-ueber-grosse-distanzen.html">isi.fraunhofer.de</a></li>
+  <li>Denison University, wypowiedź S. Olmschenka o teleportacji ludzi. <a href="https://denison.edu/news-events/in/135432">denison.edu</a></li>
+</ul>
+
+<div class="srch">Media i omówienia</div>
+<ul class="sources">
+  <li>„Reconfigure the Modulators”, Time, 1994 (wypowiedź M. Okudy o kompensatorze Heisenberga). <a href="https://time.com/archive/6726422/reconfigure-the-modulators">time.com</a></li>
+  <li>„First object teleported from Earth to orbit”, MIT Technology Review, 10 lipca 2017. <a href="https://www.technologyreview.com/2017/07/10/150547/first-object-teleported-from-earth-to-orbit/">technologyreview.com</a></li>
+  <li>„Could teleporting ever work?”, Gizmodo, wypowiedzi ekspertów, m.in. S. Olmschenka. <a href="https://gizmodo.com/could-teleporting-ever-work-1844131586">gizmodo.com</a></li>
+  <li>P. Ratner, „Human teleportation”, Big Think, 2021 (wypowiedź R. Hansona z 2014 roku). <a href="https://bigthink.com/hard-science/human-teleportation/">bigthink.com</a></li>
+  <li>„Beam Me Up”, Scientific American, 1997 (niezależne eksperymenty w Innsbrucku i Rzymie). <a href="https://www.scientificamerican.com/article/quotbeam-me-upquot/">scientificamerican.com</a></li>
+  <li>„The trouble with teleportation”, Nautilus (szacunek liczby atomów w ciele człowieka). <a href="https://nautil.us/the-trouble-with-teleportation-234479">nautil.us</a></li>
+  <li>„EU backs QIA quantum network prototype with €47.5M grant”, SDxCentral, 2026. <a href="https://www.sdxcentral.com/news/eu-backs-qia-quantum-network-prototype-with-475m-grant/">sdxcentral.com</a></li>
+  <li>NPR, „Beam Me Up? Teleporting Is Real, Even If Trekkie Transport Isn’t”, 2015. <a href="https://www.npr.org/sections/alltechconsidered/2015/07/29/427161157/beam-me-up-teleporting-is-real-even-if-trekkie-transport-isnt">npr.org</a></li>
+  <li>Phys.org, „Scientists teleport quantum states across 100 parallel optical channels”, 2026. <a href="https://phys.org/news/2026-09-scientists-teleport-quantum-states-parallel.html">phys.org</a></li>
+  <li>Phys.org, „Quantum teleportation carries microwave states at temperatures up to 4 K, beating classical limit”, 2026. <a href="https://phys.org/news/2026-05-quantum-teleportation-microwave-states-temperatures.html">phys.org</a></li>
+  <li>Quantum Computing Report, „QuTech Coordinates €47.5 Million European Quantum Internet Alliance Phase to Build Full-Stack Prototype”, 2026. <a href="https://quantumcomputingreport.com/qutech-coordinates-e47-5-million-52-million-usd-european-quantum-internet-alliance-phase-to-build-full-stack-prototype/amp/">quantumcomputingreport.com</a></li>
+  <li>APNIC Blog, „The quantum Internet: A new frontier for networking”, 2025. <a href="https://blog.apnic.net/2025/10/02/the-quantum-internet-a-new-frontier-for-networking/">blog.apnic.net</a></li>
+</ul>
+
+<footer class="end">
+  <p>Stan wiedzy na 5 grudnia 2026 roku. Opisy wyników z 2026 roku opierają się częściowo na komunikatach uczelni i omówieniach prasowych, a nie na pełnych tekstach prac.</p>
+  <p>Wartości wierności z różnych eksperymentów nie zawsze da się porównywać wprost. Zależą od rodzaju przenoszonych stanów i od tego, jak liczono próby nieudane. Granica klasyczna wynosi 2/3 dla pojedynczych kubitów, a 50% dla stanów koherentnych, takich jak stany mikrofalowe.</p>
+  <p>Rachunki dotyczące teleportacji człowieka i strat w światłowodach to obliczenia własne na podstawie danych ze źródeł. Mają pokazać rząd wielkości, a nie przewidywać przyszłość.</p>
+</footer>
+</div>
+</body></html>
