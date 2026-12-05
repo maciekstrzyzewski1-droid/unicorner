@@ -33,6 +33,7 @@ export const ARTICLES = [
   { slug: 'anatomia-zaufania', topic: 'Jak w osiem dni upadła giełda FTX i jej założyciel',   category: 'krypto', series: 'krypto', part: 6, seoTitle: 'Anatomia zaufania — jak upadła giełda FTX' },
   { slug: 'anatomia-konfliktu', topic: 'Memecoin Trumpa i pieniądze, które jego rodzina zarobiła na krypto',  category: 'krypto', series: 'krypto', part: 7, seoTitle: 'Anatomia konfliktu — memecoin Trumpa i pieniądze z krypto' },
   { slug: 'anatomia-wartosci', topic: 'Jak czytać TVL, opłaty i przychody kryptowalut i szukać tokenów z potencjałem',  category: 'krypto', series: 'krypto', part: 8, seoTitle: 'Anatomia wartości — TVL, fees i revenue: jak analizować altcoiny' },
+  { slug: 'anatomia-klucza', topic: 'Komputery kwantowe a bitcoin: co naprawdę grozi kryptowalutom i kto mógłby je złamać',  category: 'krypto', series: 'krypto', part: 9, seoTitle: 'Anatomia klucza — komputery kwantowe a bitcoin: co naprawdę grozi kryptowalutom' },
   { slug: 'anatomia-obietnicy', topic: 'Czy stablecoin Tether (USDT) naprawdę jest wart dolara',  category: 'krypto', seoTitle: 'Anatomia obietnicy — czy Tether (USDT) jest wart dolara?' },
 
   // --- Seria polityczna ---
