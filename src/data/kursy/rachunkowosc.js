@@ -25,7 +25,7 @@ export const MODULES = [
   { nr: 6, slug: 'srodki-pieniezne', title: 'Środki pieniężne', short: 'Kasa i raport kasowy, rachunek bieżący i wyciąg, środki pieniężne w drodze, akredytywa, czeki, weksle obce i własne, suma wekslowa i dyskonto.', status: 'live', minutes: 75, cwiczenia: 'cwiczenia' },
   { nr: 7, slug: 'inwestycje-krotkoterminowe', title: 'Inwestycje krótkoterminowe', short: 'Podział inwestycji, cena nabycia, zakup i sprzedaż akcji, wycena na dzień bilansowy według cen rynkowych i według ostrożnej wyceny.', status: 'live', minutes: 55, cwiczenia: 'cwiczenia' },
   { nr: 8, slug: 'rozrachunki', title: 'Rozrachunki', short: 'Należności i zobowiązania, odpisy aktualizujące, VAT, lista płac i rozrachunki z pracownikami, różnice kursowe.', status: 'soon', minutes: 80, cwiczenia: 'cwiczenia' },
-  { nr: 9, slug: 'srodki-trwale', title: 'Środki trwałe', short: 'Klasyfikacja, amortyzacja i ulepszenie środka trwałego.', status: 'soon' },
+  { nr: 9, slug: 'srodki-trwale', title: 'Środki trwałe', short: 'Zakup przez środki trwałe w budowie, amortyzacja, ulepszenie, sprzedaż, likwidacja, aktualizacja wyceny i trwała utrata wartości.', status: 'soon', minutes: 75, cwiczenia: 'cwiczenia' },
   { nr: 10, slug: 'materialy', title: 'Materiały', short: 'Dokumenty obrotu, wycena i ewidencja materiałów.', status: 'soon' },
   { nr: 11, slug: 'koszty', title: 'Koszty', short: 'Układ rodzajowy i funkcjonalno-kalkulacyjny, działalność pomocnicza.', status: 'soon' },
   { nr: 12, slug: 'wyroby-gotowe', title: 'Wyroby gotowe i wynik', short: 'Wyroby gotowe w rzeczywistym i stałym koszcie wytworzenia, zmiana stanu produktów i wynik finansowy firmy produkcyjnej.', status: 'soon' },

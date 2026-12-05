@@ -259,8 +259,8 @@ export const KCW = [
   { id: 'rzw', nazwa: 'Rozrachunki z tytułu wynagrodzeń', typ: 'P' },
   { id: 'rpp', nazwa: 'Rozrachunki publicznoprawne', typ: 'P' },
   { id: 'prp', nazwa: 'Pozostałe rozrachunki z pracownikami', typ: 'A' },
-  { id: 'rb', nazwa: 'Rachunek bieżący', typ: 'A' },
-  { id: 'kasa', nazwa: 'Kasa', typ: 'A' },
+  { id: 'rb', nazwa: 'Rachunek bieżący', typ: 'A', sp: 10000 },
+  { id: 'kasa', nazwa: 'Kasa', typ: 'A', sp: 2000 },
   { id: 'usw', nazwa: 'Ubezpieczenia społeczne i inne świadczenia', typ: 'K' },
   { id: 'pkr', nazwa: 'Pozostałe koszty rodzajowe', typ: 'K' },
 ];
@@ -268,10 +268,12 @@ export const OCW = [
   { nr: 1, kwota: 800, wn: 'prp', ma: 'kasa', opis: 'Wypłata z kasy zaliczki na delegację.' },
   { nr: 2, kwota: LP_CW.brutto, wn: 'wyn', ma: 'rzw', opis: 'Lista płac: wynagrodzenia brutto.' },
   { nr: 3, kwota: LP_CW.spol, wn: 'rzw', ma: 'rpp', opis: 'Potrącenie z listy płac: składki społeczne pracownika.' },
-  { nr: 4, kwota: LP_CW.zaliczka, wn: 'rzw', ma: 'rpp', opis: 'Potrącenie z listy płac: zaliczka na podatek dochodowy.' },
-  { nr: 5, kwota: 760, wn: 'pkr', ma: 'prp', opis: 'Pracownik rozlicza delegację na 760 zł.' },
-  { nr: 6, kwota: 40, wn: 'kasa', ma: 'prp', opis: 'Pracownik zwraca do kasy niewykorzystane 40 zł.' },
-  { nr: 7, kwota: LP_CW.narzuty, wn: 'usw', ma: 'rpp', opis: 'Narzuty na wynagrodzenia obciążające pracodawcę.' },
+  { nr: 4, kwota: LP_CW.zdr, wn: 'rzw', ma: 'rpp', opis: 'Potrącenie z listy płac: składka zdrowotna.' },
+  { nr: 5, kwota: LP_CW.zaliczka, wn: 'rzw', ma: 'rpp', opis: 'Potrącenie z listy płac: zaliczka na podatek dochodowy.' },
+  { nr: 6, kwota: LP_CW.netto, wn: 'rzw', ma: 'rb', opis: 'Wypłata wynagrodzenia netto przelewem z rachunku bieżącego.' },
+  { nr: 7, kwota: 760, wn: 'pkr', ma: 'prp', opis: 'Pracownik rozlicza delegację na 760 zł.' },
+  { nr: 8, kwota: 40, wn: 'kasa', ma: 'prp', opis: 'Pracownik zwraca do kasy niewykorzystane 40 zł.' },
+  { nr: 9, kwota: LP_CW.narzuty, wn: 'usw', ma: 'rpp', opis: 'Narzuty na wynagrodzenia obciążające pracodawcę.' },
 ];
 export const KCK = [
   { id: 'odb', nazwa: 'Rozrachunki z odbiorcami', typ: 'A' },

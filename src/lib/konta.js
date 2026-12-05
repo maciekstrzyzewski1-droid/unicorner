@@ -12,6 +12,10 @@
 //   wynik: true — konto „Wynik finansowy” (typ 'P'): koszty przenosimy na Wn, przychody na Ma;
 //          saldo Ma = zysk, saldo Wn = strata; w bilansie pasywa ze znakiem (strata z minusem)
 //   obciazenie: true — konto 'K', które nie jest kosztem działalności, tylko obciąża wynik (podatek dochodowy)
+//   dwustronne: true — konto rozliczeniowe albo korygujące, które może mieć saldo po obu stronach
+//          (Rozliczenie zakupu, Odchylenia od cen ewidencyjnych); spMa: true — saldo początkowe po Ma;
+//          sp2: saldo początkowe po drugiej stronie (rozwinięte saldo: np. materiały w drodze Wn i dostawy niefakturowane Ma);
+//          zasada: zdanie, jak działa konto (pokazywane przy pierwszym zapisie); stan może być funkcją (z) => zdanie
 //   rodzaj: podpis typu pod nazwą konta (zastępuje domyślny), bil: nazwa w bilansie zamknięcia (np. „Zysk netto”)
 // Operacja: { nr, opis, kwota, wn: id konta, ma: id konta, h?: własny podpis kroku (HTML),
 //             co?: { wn: 'co się naprawdę stało ze składnikiem po Wn', ma: '… po Ma' } — powód w podpisie animacji }
@@ -52,7 +56,7 @@ export function zmianaStrony(typ, strona) {
 }
 export const stronaSp = (typ) => stronaZmiany(typ, '+');
 // to samo dla konkretnego konta (konto straty ma saldo po Wn, choć jest pasywne)
-export const spStrona = (k) => (k.ujemne ? 'wn' : stronaSp(k.typ));
+export const spStrona = (k) => (k.ujemne ? 'wn' : k.dwustronne && k.spMa ? 'ma' : stronaSp(k.typ));
 export const plusStrona = (k) => (k.ujemne ? 'wn' : stronaZmiany(k.typ, '+'));
 export const typKonta = (k) => k.rodzaj ?? (k.typ === 'K' ? 'konto kosztów' : k.typ === 'R' ? 'konto przychodów' : k.wynik ? 'konto wyniku' : k.ujemne ? 'pasywa na minusie' : `konto ${NAZWA_TYPU[k.typ]}`);
 
@@ -111,6 +115,12 @@ export function zdanieKonta(k, strona, kwota, { co, wyjasnione = new Set() } = {
   const pelna = !wyjasnione.has(klucz);
   wyjasnione.add(klucz);
   const nz = `„${k.nazwa}”`;
+  if (k.dwustronne) {
+    const kl = `D:${k.id}`;
+    const pierwszy = !wyjasnione.has(kl);
+    wyjasnione.add(kl);
+    return `${nz}: ${zl(kwota)} po ${S}${powod}.${pierwszy && k.zasada ? ` ${k.zasada}` : ''}`;
+  }
   if (k.ujemne) {
     if (z === '+') return `${nz}: strata rośnie o ${zl(kwota)}${powod}. ${pelna ? 'Strata to pasywo na minusie, więc jej stan stoi po Wn — po przeciwnej stronie niż zwykłe pasywa. Większa strata to większy minus, więc dopisujemy po stronie stanu, ' : 'Większy minus → po stronie stanu straty, '}${S}.`;
     return `${nz}: strata maleje o ${zl(kwota)}${powod}. ${pelna ? 'Strata to pasywo na minusie: jej stan stoi po Wn. Mniejszy minus to ubytek straty, więc zapisujemy go po przeciwnej stronie — ' : 'Mniejszy minus → po stronie przeciwnej do stanu straty, '}${S}. Pasywa przez to rosną.`;
@@ -160,10 +170,11 @@ export function opisOperacji(op, konta, wyjasnione = new Set()) {
 // wpisy: [{ nr, strona: 'wn'|'ma', kwota }]
 export function zamknij(konto, wpisy) {
   const sp = konto.sp ?? 0;
+  const sp2 = konto.sp2 ?? 0;
   const sS = spStrona(konto);
   const wn = wpisy.filter((w) => w.strona === 'wn');
   const ma = wpisy.filter((w) => w.strona === 'ma');
-  const skl = (str, lista) => [...(sp && sS === str ? [sp] : []), ...lista.map((w) => w.kwota)];
+  const skl = (str, lista) => [...(sp && sS === str ? [sp] : []), ...(sp2 && sS !== str ? [sp2] : []), ...lista.map((w) => w.kwota)];
   const sklWn = skl('wn', wn), sklMa = skl('ma', ma);
   const obrWn = sklWn.reduce((a, b) => a + b, 0);
   const obrMa = sklMa.reduce((a, b) => a + b, 0);
@@ -171,7 +182,7 @@ export function zamknij(konto, wpisy) {
   // strona salda = strona, która przeważa; zapisujemy je po przeciwnej
   const saldoStrona = obrWn > obrMa ? 'wn' : obrMa > obrWn ? 'ma' : null;
   const wpisSalda = saldoStrona === 'wn' ? 'ma' : saldoStrona === 'ma' ? 'wn' : null;
-  return { sp, spStrona: sS, sklWn, sklMa, obrWn, obrMa, saldo, saldoStrona, wpisSalda, razem: Math.max(obrWn, obrMa) };
+  return { sp, sp2, spStrona: sS, sklWn, sklMa, obrWn, obrMa, saldo, saldoStrona, wpisSalda, razem: Math.max(obrWn, obrMa) };
 }
 
 const suma = (skl) => (skl.length === 0 ? '0' : skl.length === 1 ? zl(skl[0]) : `${skl.map(zl).join(' + ')} = ${zl(skl.reduce((a, b) => a + b, 0))}`);
@@ -181,6 +192,7 @@ const suma = (skl) => (skl.length === 0 ? '0' : skl.length === 1 ? zl(skl[0]) : 
 function znaczenieSalda(konto, z) {
   if (wynikowe(konto) || konto.wynik) return '';
   const k = `${zl(z.saldo)} zł`;
+  if (typeof konto.stan === 'function') return ` ${konto.stan(z)}`;
   if (konto.stan) return ` ${konto.stan.replace('{k}', k)}`;
   const n = konto.nazwa.toLowerCase();
   if (konto.ujemne) return z.saldo ? ` Tyle straty z lat ubiegłych jest jeszcze niepokryte: ${k}.` : ' Strata jest w całości pokryta.';
@@ -202,7 +214,7 @@ export function opisZamkniecia(konto, z) {
   else {
     const wieksze = z.saldoStrona === 'wn' ? z.obrWn : z.obrMa;
     const mniejsze = z.saldoStrona === 'wn' ? z.obrMa : z.obrWn;
-    const sens = wynikowe(konto) ? '' : z.saldoStrona === zwyklaStrona
+    const sens = wynikowe(konto) || konto.dwustronne ? '' : z.saldoStrona === zwyklaStrona
       ? ` Strona ${STRONA[zwyklaStrona]} zbiera stan na start i przybytki, przeciwna — ubytki. Różnica to to, co zostało.`
       : ' Saldo wyszło po stronie przeciwnej niż zwykle stoi stan tego konta — to znak nadpłaty albo błędu w zapisach.';
     r.push(`Saldo = większa strona − mniejsza: ${zl(wieksze)} − ${zl(mniejsze)} = <b>${zl(z.saldo)}</b>, to <b>saldo ${STRONA[z.saldoStrona]}</b>.${sens}${znaczenieSalda(konto, z)}`);
@@ -232,13 +244,13 @@ export function ksieguj(konta, operacje, { pelny = false } = {}) {
   // konto wyniku może mieć saldo po obu stronach (zysk albo strata)
   for (const k of konta) {
     const z = zam[k.id];
-    if (!k.wynik && z.saldoStrona && z.saldoStrona !== spStrona(k)) throw new Error(`konta.js: konto „${k.nazwa}” ma saldo po złej stronie — sprawdź dane`);
+    if (!k.wynik && !k.dwustronne && z.saldoStrona && z.saldoStrona !== spStrona(k)) throw new Error(`konta.js: konto „${k.nazwa}” ma saldo po złej stronie — sprawdź dane`);
     if (wynikowe(k) && k.sp) throw new Error(`konta.js: konto wynikowe „${k.nazwa}” nie ma salda początkowego`);
   }
   const bilansowe = konta.filter((k) => !wynikowe(k));
-  const sumaA0 = bilansowe.filter((k) => k.typ === 'A').reduce((a, k) => a + (k.sp ?? 0), 0);
+  const sumaA0 = bilansowe.filter((k) => k.typ === 'A').reduce((a, k) => a + (k.spMa ? -1 : 1) * (k.sp ?? 0), 0);
   const sumaP0 = bilansowe.filter((k) => k.typ === 'P').reduce((a, k) => a + (k.ujemne ? -1 : 1) * (k.sp ?? 0), 0);
-  const aktywa = bilansowe.filter((k) => k.typ === 'A').map((k) => ({ nazwa: k.bil ?? k.nazwa, id: k.id, kwota: zam[k.id].saldo }));
+  const aktywa = bilansowe.filter((k) => k.typ === 'A').map((k) => ({ nazwa: k.bil ?? k.nazwa, id: k.id, kwota: (zam[k.id].saldoStrona === 'ma' ? -1 : 1) * zam[k.id].saldo }));
   // pasywo z saldem po Wn (strata z lat ubiegłych, strata netto) wchodzi do bilansu z minusem
   const pasywa = bilansowe.filter((k) => k.typ === 'P').map((k) => ({ nazwa: k.bil ?? k.nazwa, id: k.id, kwota: (zam[k.id].saldoStrona === 'wn' ? -1 : 1) * zam[k.id].saldo }));
   const sumaA = aktywa.reduce((a, x) => a + x.kwota, 0);

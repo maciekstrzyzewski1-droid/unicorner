@@ -34,6 +34,7 @@ export const RA = ksieguj(KA, OA);
 export const RW = ksieguj(KW, OW);
 export const RP = ksieguj(KP, OP);
 export const p = (x) => String(x).replace('.', ',');
+export const zlg = (x) => zl(x).includes(',') ? zl(x) : zl(x) + ',00';
 
 ## Po co to jest
 
@@ -82,8 +83,8 @@ Słowa takie jak odpis aktualizujący, VAT naliczony czy kurs kupna wyjaśniają
 
 <Ramka kind="pulapka">
 - Należność od odbiorcy za towar jest **zawsze** krótkoterminowa. Nawet gdy termin zapłaty to 18 miesięcy.
-- Granica 12 miesięcy dotyczy tylko rozrachunków z innych tytułów: pożyczek, kar umownych, sprzedaży środka trwałego.
-- Przykład: firma pożyczyła pracownikowi pieniądze na 2 lata. To należność długoterminowa.
+- Granica 12 miesięcy dotyczy tylko rozrachunków z innych tytułów, np. kaucji, kar umownych, sprzedaży środka trwałego.
+- Przykład: firma wpłaciła wynajmującemu kaucję na 3 lata. To należność długoterminowa.
 </Ramka>
 
 ### Cztery kryteria podziału
@@ -91,7 +92,7 @@ Słowa takie jak odpis aktualizujący, VAT naliczony czy kurs kupna wyjaśniają
 | Kryterium | Pytanie, które zadaje | Grupy |
 |---|---|---|
 | terminowości | na jak długo? | krótkoterminowe, długoterminowe |
-| zasięgu terytorialnego | z kim, skąd? | krajowe, zagraniczne |
+| zasięgu terytorialnego | gdzie: w kraju czy za granicą? | krajowe, zagraniczne |
 | przedmiotowe | za co? | z tytułu dostaw i usług, podatków i dotacji, wynagrodzeń, emisji papierów wartościowych, z innych tytułów |
 | podmiotowe | z kim? | z odbiorcami i dostawcami, publicznoprawne, z pracownikami, pozostałe |
 
@@ -106,7 +107,7 @@ Słowa takie jak odpis aktualizujący, VAT naliczony czy kurs kupna wyjaśniają
 ### Wycena rozrachunków
 
 <Ramka kind="zapamietaj">
-- **W dniu powstania** należności i zobowiązania wpisuje się do ksiąg w **wartości nominalnej**, czyli w kwocie z faktury albo umowy (art. 28 ust. 1 pkt 11 — w konspekcie „art. 28.11”).
+- **W dniu powstania** należności i zobowiązania wpisuje się do ksiąg w **wartości nominalnej**, czyli w kwocie z faktury albo umowy (art. 28 ust. 11 pkt 2 ustawy o rachunkowości, w konspekcie „art. 28.11”).
 - **Na dzień bilansowy** zobowiązania wycenia się **w kwocie wymaganej zapłaty**, czyli razem z odsetkami, które już się należą (art. 28 ust. 1 pkt 8).
 - **Na dzień bilansowy** należności wycenia się w kwocie wymaganej zapłaty **z zachowaniem ostrożności** (art. 28 ust. 1 pkt 7). „Ostrożność” to odpis aktualizujący, gdy firma wątpi, że pieniądze wpłyną. O nim jest następna sekcja.
 </Ramka>
@@ -119,17 +120,17 @@ Ostrożność działa w jedną stronę. Dług firmy wobec innych pokazuje się w
 
 ## Odpisy aktualizujące należności
 
-Klient kupił towar za 8 000 zł i nie zapłacił. Potem sąd ogłosił, że jego firma idzie do likwidacji. Firma nadal ma prawo do tych pieniędzy, ale raczej ich nie zobaczy. Pokazanie w bilansie pełnych 8 000 zł byłoby przesadnym optymizmem.
+Klient kupił towar za 8 000 zł i nie zapłacił. Potem jego spółka została postawiona w stan likwidacji. Firma nadal ma prawo do tych pieniędzy, ale raczej ich nie zobaczy. Pokazanie w bilansie pełnych 8 000 zł byłoby przesadnym optymizmem.
 
 <Ramka kind="zapamietaj">
-**Odpis aktualizujący należność** to zapis, który obniża wartość należności w bilansie do kwoty, którą firma naprawdę spodziewa się dostać. Sama należność **zostaje** na koncie odbiorcy. Klient nadal jest jej winien. Obniżkę zbiera osobne konto: **Odpisy aktualizujące należności**.
+**Odpis aktualizujący należność** to zapis, który obniża wartość należności w bilansie do kwoty, którą firma naprawdę spodziewa się dostać. Sama należność **zostaje** na koncie odbiorcy. Klient nadal jest winien te pieniądze. Obniżkę zbiera osobne konto: **Odpisy aktualizujące należności**.
 </Ramka>
 
-Ustawa (art. 35b ust. 1) wymienia przypadki, w których firma robi odpis:
+Ustawa (art. 35b ust. 1) wymienia między innymi takie przypadki, w których firma robi odpis:
 
 - dłużnik jest w likwidacji albo w upadłości,
 - dłużnik kwestionuje należność albo spóźnia się z zapłatą, a jego sytuacja wskazuje, że nie zapłaci,
-- należność jest przeterminowana albo grozi jej nieściągalność.
+- należność, przeterminowana lub nie, raczej nie zostanie ściągnięta.
 
 <Ramka kind="botak" tytul="gdzie trafia odpis">
 Odpisy aktualizujące należności zalicza się do **pozostałych kosztów operacyjnych** albo do **kosztów finansowych** (art. 35b ust. 2). W przykładach z wykładu reguła jest prosta:
@@ -137,10 +138,10 @@ Odpisy aktualizujące należności zalicza się do **pozostałych kosztów opera
 - kwota główna należności (za towar, za usługę) → **Pozostałe koszty operacyjne**,
 - odsetki od należności → **Koszty finansowe**.
 
-Zasada do zapamiętania: odsetki to zawsze sprawa finansowa.
+Zasada do zapamiętania: w tym kursie odsetki to zawsze sprawa finansowa.
 </Ramka>
 
-**Konto „Odpisy aktualizujące należności”** działa jak konto pasywne: odpis rośnie po **Ma**, maleje po **Wn**, saldo stoi po Ma. W bilansie nie stoi jednak w pasywach. Odejmuje się je od należności w aktywach. Takie konto nazywa się **korygującym**. Znasz już podobne: „Umorzenie środków trwałych” w module o bilansie.
+**Konto „Odpisy aktualizujące należności”** działa jak konto pasywne: odpis rośnie po **Ma**, maleje po **Wn**, saldo stoi po Ma. W bilansie nie stoi jednak w pasywach. Odejmuje się je od należności w aktywach. Takie konto nazywa się **korygującym**. Podobnie działa „Umorzenie środków trwałych”, które poznasz w module o środkach trwałych.
 
 <TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_NALEZNOSCI} />
 
@@ -245,6 +246,7 @@ każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. Numer przy kwocie
 <Ramka kind="granica">
 - Odpis robi się tylko na należności, w które firma wątpi. Nie robi się go „na zapas” od wszystkich.
 - Zobowiązań nie aktualizuje się w dół. Dług firmy pokazuje się w pełnej kwocie.
+- Wyjątek: zobowiązanie przedawnione albo umorzone przez wierzyciela się spisuje. Wtedy Wn konto zobowiązania, Ma Pozostałe przychody operacyjne.
 - Odpis robi się zwykle najpóźniej na dzień bilansowy. W zadaniu decyzję podaje treść.
 </Ramka>
 
@@ -253,10 +255,10 @@ każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. Numer przy kwocie
 ## VAT: naliczony, należny i rozliczenie z urzędem
 
 <Ramka kind="zapamietaj">
-- **VAT naliczony** — VAT z faktur **zakupu**. Firma zapłaciła go dostawcy i może go odliczyć.
-- **VAT należny** — VAT z faktur **sprzedaży**. Firma pobrała go od klienta i musi oddać urzędowi.
-- **Rozliczenie za miesiąc:** należny minus naliczony. Wynik dodatni: firma dopłaca urzędowi skarbowemu. Wynik ujemny: urząd jest winien firmie.
-- Dla podatnika VAT ten podatek nie jest ani kosztem, ani przychodem. Kosztem i przychodem jest kwota **netto**.
+- **VAT naliczony** — VAT z faktur **zakupu**. Firma płaci go dostawcy w cenie zakupu i może go odliczyć.
+- **VAT należny** — VAT z faktur **sprzedaży**. Firma dolicza go do ceny i musi oddać urzędowi.
+- **Rozliczenie za miesiąc:** należny minus naliczony. Wynik dodatni: firma dopłaca urzędowi skarbowemu. Wynik ujemny: urząd jest winien firmie. Firma przenosi nadwyżkę na kolejny miesiąc albo prosi o zwrot.
+- Dla podatnika VAT ten podatek nie jest ani kosztem, ani przychodem, o ile firma może go odliczyć. Kosztem i przychodem jest kwota **netto**.
 </Ramka>
 
 Na wykładzie VAT idzie przez trzy konta. Przez cały miesiąc VAT z faktur zbierają dwa osobne konta: **Rozliczenie naliczonego VAT** (po Wn) i **Rozliczenie należnego VAT** (po Ma). Na koniec miesiąca oba przeksięgowuje się na **Rozrachunki z tytułu VAT**, a różnicę na rozrachunki z urzędem skarbowym.
@@ -352,8 +354,8 @@ Do tego pracodawca płaci **własne** składki, ponad brutto. Tych pracownik nie
 - **Składki na ubezpieczenia społeczne** — emerytalna, rentowa, chorobowa, wypadkowa. Część płaci pracownik (z brutto), część pracodawca (ponad brutto).
 - **Składka zdrowotna** — 9%, płaci ją pracownik. Liczy się od brutto po odjęciu jego składek społecznych.
 - **Koszty uzyskania przychodu** — stała kwota, którą odejmuje się przed liczeniem podatku. Przy jednej umowie: 250 zł miesięcznie.
-- **Zaliczka na podatek dochodowy** — podatek pobierany co miesiąc. 12% od podstawy minus kwota zmniejszająca 300 zł.
-- **Narzuty na wynagrodzenia** — składki pracodawcy: emerytalna, rentowa, wypadkowa, Fundusz Pracy i FGŚP.
+- **Zaliczka na podatek dochodowy** — podatek pobierany co miesiąc. 12% od podstawy minus kwota zmniejszająca 300 zł. Kwotę zmniejszającą odejmuje się, gdy pracownik złożył oświadczenie PIT-2.
+- **Narzuty na wynagrodzenia** — składki pracodawcy: emerytalna, rentowa, wypadkowa, Fundusz Pracy i FGŚP (Fundusz Gwarantowanych Świadczeń Pracowniczych).
 </Ramka>
 
 | Składka | Razem | Pracownik | Pracodawca |
@@ -366,11 +368,11 @@ Do tego pracodawca płaci **własne** składki, ponad brutto. Tych pracownik nie
 | Fundusz Pracy | 2,45% | — | 2,45% |
 | FGŚP | 0,10% | — | 0,10% |
 
-**Jak czytać:** wiersz to jedna składka. Kolumna „Razem” to cała składka, a dwie ostatnie mówią, kto ile z niej płaci. Wszystkie procenty liczy się od brutto. Wyjątek to zdrowotna: liczy się od brutto po odjęciu składek społecznych pracownika. Gwiazdka: wypadkowa zależy od firmy, na wykładzie od 0,67% do 3,33%. W zadaniach przyjmujemy 1,67%. FGŚP to Fundusz Gwarantowanych Świadczeń Pracowniczych. Wypłaca pensje, gdy pracodawca zbankrutuje. Fundusz Pracy finansuje pomoc dla bezrobotnych.
+**Jak czytać:** wiersz to jedna składka. Kolumna „Razem” to cała składka, a dwie ostatnie mówią, kto ile z niej płaci. Wszystkie procenty liczy się od brutto. Wyjątek to zdrowotna: liczy się od brutto po odjęciu składek społecznych pracownika. Gwiazdka: wypadkowa zależy od firmy. Przepisy dają od 0,67% do 3,33%, na slajdzie stoi 1,67–3,33%. W zadaniach przyjmujemy 1,67%. FGŚP wypłaca pensje, gdy pracodawca staje się niewypłacalny. Fundusz Pracy finansuje pomoc dla bezrobotnych.
 
 <Ramka kind="pulapka" tytul="ile razem płaci pracodawca">
 - Składki pracodawcy: 9,76 + 6,50 + 1,67 + 2,45 + 0,10 = **20,48%**.
-- Na slajdzie „Składki obciążające pracodawcę” w wierszu „Razem” stoi 20,61%. Suma składników daje 20,48%, i tej liczby używa przykład z wykładu.
+- Na slajdzie „Składki obciążające pracodawcę” w wierszu „Razem” stoi 20,61%. Suma składników daje 20,48%. Tej liczby używa przykład z wykładu.
 - Licz zawsze sumę składek, które podaje zadanie. Wypadkowa bywa różna.
 </Ramka>
 
@@ -392,7 +394,7 @@ Każdą składkę zaokrąglasz do pełnych groszy. Na wykładzie podstawę opoda
 <Rozwiazanie tytul="Karta zarobkowa Jana Kowalskiego" zrodlo="konspekt „Rozrachunki z pracownikami”, karta zarobkowa">
 <div slot="tresc">
 
-Wynagrodzenie brutto: {zl(LP.brutto)} zł. Jedna umowa o pracę, pracownik mieszka w mieście, w którym pracuje. Policz wynagrodzenie do wypłaty i narzuty pracodawcy.
+Wynagrodzenie brutto: {zl(LP.brutto)} zł. Jedna umowa o pracę, pracownik mieszka w mieście, w którym pracuje. Dlatego koszty uzyskania przychodu to 250 zł, a nie 300 zł. Policz wynagrodzenie do wypłaty i narzuty pracodawcy.
 
 </div>
 
@@ -424,7 +426,7 @@ Procent od kwoty liczysz, mnożąc kwotę przez procent i dzieląc przez 100. Pr
 - Składka: {zl(LP.podstZdr)} · 9% = **{zl(LP.zdr)}**
 
 <Dlaczego>
-Zdrowotną liczy się od tego, co zostaje po składkach społecznych. Dokładny wynik mnożenia to 504,7965 zł. Zaokrąglamy do groszy: czwarta cyfra po przecinku to 9, więc 504,79 rośnie do 504,80.
+Zdrowotną liczy się od tego, co zostaje po składkach społecznych. Dokładny wynik mnożenia to 504,7965 zł. Zaokrąglamy do groszy: trzecia cyfra po przecinku to 6, więc 504,79 rośnie do 504,80.
 </Dlaczego>
 </Krok>
 
@@ -434,7 +436,7 @@ Zdrowotną liczy się od tego, co zostaje po składkach społecznych. Dokładny 
 - Zaliczka: {zl(LP.podatek)} − 300 = **{zl(LP.zaliczka)}**
 
 <Dlaczego>
-Podatek liczy się od brutto po odjęciu składek społecznych i kosztów uzyskania przychodu. Składki zdrowotnej się tu nie odejmuje. Kwota zmniejszająca 300 zł to miesięczna część kwoty wolnej od podatku (3 600 zł rocznie : 12). Odejmuje się ją od gotowego podatku, a nie od podstawy.
+Podatek liczy się od brutto po odjęciu składek społecznych i kosztów uzyskania przychodu. Składki zdrowotnej się tu nie odejmuje. Kwota zmniejszająca 300 zł to 1/12 rocznej kwoty zmniejszającej podatek. Rocznie to 3 600 zł, czyli 12% od kwoty wolnej 30 000 zł. Odejmuje się ją od gotowego podatku, a nie od podstawy.
 </Dlaczego>
 </Krok>
 
@@ -530,7 +532,7 @@ Pracownik dostanie mniej, więc dług wobec niego maleje po Wn. Te pieniądze ni
 </Dlaczego>
 
 <Dlaczego typ="umowa">
-Składkę zdrowotną pobiera ZUS i przekazuje dalej do NFZ. Dlatego trafia na rozrachunki z ZUS. Konspekt mówi ogólnie „Rozrachunki publicznoprawne”. Dzielimy je na ZUS i US, bo tak wygląda ich lista kont szczegółowych.
+Składkę zdrowotną pobiera ZUS i przekazuje dalej do NFZ (Narodowego Funduszu Zdrowia). Dlatego trafia na rozrachunki z ZUS. Konspekt mówi ogólnie „Rozrachunki publicznoprawne”. Dzielimy je na ZUS i US, bo tak wygląda ich lista kont szczegółowych.
 </Dlaczego>
 </Krok>
 
@@ -577,7 +579,7 @@ każde „T” to jedno konto. Konto „Rozrachunki z tytułu wynagrodzeń” ko
 
 ## Ile wolno potrącić z pensji
 
-Po składkach i zaliczce na podatek pracodawca może potrącić jeszcze inne kwoty. Kodeks pracy (art. 87) wymienia je zamkniętą listą i każdej daje górny limit.
+Po składkach i zaliczce na podatek pracodawca może potrącić jeszcze inne kwoty. Bez zgody pracownika wolno potrącić tylko to, co wymienia Kodeks pracy (art. 87). Każda pozycja ma górny limit. Za pisemną zgodą pracownika wolno potrącić więcej (art. 91).
 
 | Co potrąca się z pensji | Ile najwyżej |
 |---|---|
@@ -588,9 +590,11 @@ Po składkach i zaliczce na podatek pracodawca może potrącić jeszcze inne kwo
 
 **Jak czytać:** limit liczy się od wynagrodzenia **po** odjęciu składek i zaliczki na podatek, czyli od netto. Przykład: netto 4 000 zł. Alimenty można potrącić najwyżej do 3/5 · 4 000 = 2 400 zł. Zaliczkę na zakupy do 1/2 · 4 000 = 2 000 zł.
 
+Kodeks dodaje jeszcze kwotę wolną od potrąceń (art. 87¹), czyli część pensji, której nie wolno ruszyć. Konspekt i zadania w tym module ją pomijają.
+
 <Ramka kind="pulapka" tytul="kary pieniężne">
 - Konspekt podaje, że kary potrąca się „w pełnej wysokości”. Kodeks pracy mówi inaczej.
-- Art. 87 § 4 odsyła do art. 108. Według art. 108 § 3 kara za jedno przewinienie nie może przekroczyć jednodniowego wynagrodzenia.
+- Art. 87 § 4 mówi, że kary potrąca się niezależnie od innych potrąceń, w granicach z art. 108. Według art. 108 § 3 kara za jedno przewinienie nie może przekroczyć jednodniowego wynagrodzenia.
 - Wszystkie kary razem nie mogą przekroczyć 1/10 wynagrodzenia do wypłaty po potrąceniu alimentów, egzekucji i zaliczek.
 - Karę można dostać za łamanie BHP i przepisów przeciwpożarowych, nieusprawiedliwioną nieobecność, przyjście do pracy po alkoholu albo picie w pracy.
 - Na kolokwium podaj obie rzeczy: z czego wynika limit (art. 108) i jaki jest.
@@ -639,7 +643,7 @@ Kasa: saldo początkowe 1 200 zł. Konto „Rozliczenie niedoborów i szkód”:
 - 2) **Wn Pozostałe rozrachunki z pracownikami 600, Ma Kasa 600**.
 
 <Dlaczego>
-Gotówka wychodzi z kasy, więc kasa maleje po Ma. To jeszcze nie koszt. Firma nie wie, na co pracownik wyda pieniądze. Na razie ma u niego należność, a ta rośnie po Wn.
+Gotówka wychodzi z kasy, więc kasa maleje po Ma. To jeszcze nie koszt. Firma jeszcze nie wie, ile pracownik wyda. Na razie ma u niego należność, a ta rośnie po Wn.
 </Dlaczego>
 </Krok>
 
@@ -690,7 +694,7 @@ każde „T” to jedno konto. „Pozostałe rozrachunki z pracownikami” to tu
 
 ### Niedobory, szkody i nadwyżki
 
-**Spis z natury**, czyli inwentaryzacja, to policzenie tego, co naprawdę leży w magazynie. Gdy w magazynie jest mniej niż w księgach, to **niedobór**. Zanim kierownik zdecyduje, kto za niego odpowiada, niedobór czeka na koncie **Rozliczenie niedoborów i szkód**.
+**Spis z natury**, najczęstsza metoda inwentaryzacji, to policzenie tego, co naprawdę leży w magazynie. Gdy w magazynie jest mniej niż w księgach, to **niedobór**. Zanim kierownik zdecyduje, kto za niego odpowiada, niedobór czeka na koncie **Rozliczenie niedoborów i szkód**.
 
 <Ramka kind="zapamietaj" tytul="trzy decyzje, trzy konta">
 - **Ubytek w granicach norm** (np. wysychanie, kruszenie) → normalny koszt: **Zużycie materiałów i energii**.
@@ -733,7 +737,7 @@ Materiałów jest mniej, więc konto aktywne maleje po Ma. Na razie nie wiadomo,
 - 2c) **Wn Pozostałe rozrachunki z pracownikami 2 000, Ma Rozliczenie niedoborów i szkód 2 000**.
 
 <Dlaczego>
-Ubytek w normie to coś, co przy pracy z materiałami zdarza się zawsze. Dlatego to zwykły koszt zużycia. Ubytek ponad normę bez winowajcy to strata spoza zwykłej działalności, czyli pozostały koszt operacyjny. Za zawiniony niedobór płaci pracownik, więc firma ma do niego należność. Dwie raty niczego nie zmieniają w tym zapisie. Każda wpłata to później Wn Kasa (albo Rachunek bieżący), Ma Pozostałe rozrachunki z pracownikami.
+Ubytek w normie to coś, co przy pracy z materiałami zdarza się normalnie. Dlatego to zwykły koszt zużycia. Ubytek ponad normę bez winowajcy to strata spoza zwykłej działalności, czyli pozostały koszt operacyjny. Za zawiniony niedobór płaci pracownik, więc firma ma do niego należność. Dwie raty niczego nie zmieniają w tym zapisie. Każda wpłata to później Wn Kasa (albo Rachunek bieżący), Ma Pozostałe rozrachunki z pracownikami.
 </Dlaczego>
 </Krok>
 
@@ -751,7 +755,7 @@ Gdy w magazynie jest **więcej** niż w księgach, to nadwyżka. Zapis jest lust
 
 ## Różnice kursowe
 
-Firma sprzedaje wyroby do Niemiec za 10 000 euro i czeka miesiąc na zapłatę. Księgi prowadzi w złotych. W dniu sprzedaży 10 000 euro to jedna kwota w złotych, a w dniu zapłaty inna, bo kurs euro się zmienił. Ta różnica to **różnica kursowa**.
+Firma sprzedaje wyroby do Norwegii za 10 000 euro i czeka miesiąc na zapłatę. Księgi prowadzi w złotych. W dniu sprzedaży 10 000 euro to jedna kwota w złotych, a w dniu zapłaty inna, bo kurs euro się zmienił. Ta różnica to **różnica kursowa**.
 
 <Ramka kind="zapamietaj" tytul="cztery kursy">
 - **Kurs średni NBP** — kurs, który codziennie ogłasza Narodowy Bank Polski. Służy do przeliczeń w księgach.
@@ -769,7 +773,7 @@ Ustawa (art. 30) każe przeliczać rozrachunki w walucie w trzech momentach. Ka�
 | zapłata zobowiązania | kurs **sprzedaży** banku z dnia zapłaty | firma kupuje w banku 10 000 EUR dla dostawcy |
 | dzień bilansowy (gdy nie zapłacono) | średni NBP z dnia bilansowego | 31.12 należność wciąż czeka |
 
-**Jak czytać:** wiersz to jeden moment w życiu rozrachunku. Kolumna „Kurs” mówi, po jakim kursie przeliczyć euro na złote w tym momencie. Gdy przy zapłacie nie ma wymiany waluty (np. euro wpływa na rachunek walutowy), stosuje się kurs średni NBP z dnia poprzedzającego dzień zapłaty.
+**Jak czytać:** wiersz to jeden moment w życiu rozrachunku. Kolumna „Kurs” mówi, po jakim kursie przeliczyć euro na złote w tym momencie. „Dzień poprzedzający” to ostatni dzień, w którym NBP ogłosił kurs: dla faktury z poniedziałku bierze się kurs z piątku. Gdy przy zapłacie nie ma wymiany waluty (np. euro wpływa na rachunek walutowy), stosuje się kurs średni NBP z dnia poprzedzającego dzień zapłaty.
 
 <Ramka kind="intuicja" tytul="kto zyskuje, kto traci">
 Najpierw pytanie: czy ta zmiana kursu jest dla firmy dobra?
@@ -818,7 +822,7 @@ Zadanie celowo podaje po trzy kursy. Pozostałe dwa w każdym momencie to dane, 
 10 000 · 3,63 = {zl(D4.ksiegi)}. **Wn Rozrachunki z odbiorcami {zl(D4.ksiegi)}, Ma Przychody ze sprzedaży produktów {zl(D4.ksiegi)}**.
 
 <Dlaczego>
-Do ksiąg rozrachunek wpisuje się po kursie średnim NBP z dnia poprzedzającego. Wyroby to produkty, więc przychód idzie na „Przychody ze sprzedaży produktów”. VAT-u tu nie ma, bo przy eksporcie poza Polskę stawka wynosi 0%.
+Do ksiąg rozrachunek wpisuje się po kursie średnim NBP z dnia poprzedzającego. Wyroby to produkty, więc przychód idzie na „Przychody ze sprzedaży produktów”. VAT-u tu nie ma, bo przy eksporcie poza Unię Europejską stawka VAT wynosi 0%.
 </Dlaczego>
 </Krok>
 
@@ -980,22 +984,22 @@ każde „T” to jedno konto. Dostawca zaczyna z saldem {zl(D7.ksiegi)} po Ma i
   <div><b>Należność / zobowiązanie</b>Ktoś winien firmie (aktywa) / firma winna komuś (pasywa). Krótkoterminowe: wszystkie z dostaw i usług plus inne wymagalne w 12 miesięcy.</div>
   <div><b>Kryteria podziału</b>Terminowość, zasięg terytorialny, przedmiot (za co), podmiot (z kim).</div>
   <div><b>Wycena</b>Przy powstaniu: wartość nominalna. Dzień bilansowy: kwota wymaganej zapłaty, należności z ostrożnością.</div>
-  <div><b>Odpis aktualizujący</b>Kwota główna: Wn PKO, Ma Odpisy akt. Odsetki: Wn Koszty fin., Ma Odpisy akt. Należność zostaje na koncie.</div>
-  <div><b>Rozwiązanie odpisu</b>Wn Odpisy akt., Ma PPO (kwota główna) albo Przychody fin. (odsetki).</div>
-  <div><b>Spisanie należności</b>Z odpisem: Wn Odpisy akt., Ma Odbiorcy. Bez odpisu: Wn PKO, Ma Odbiorcy.</div>
+  <div><b>Odpis aktualizujący</b>Kwota główna: Wn Pozostałe koszty operacyjne, Ma Odpisy aktualizujące należności. Odsetki: Wn Koszty finansowe, Ma Odpisy aktualizujące należności. Należność zostaje na koncie.</div>
+  <div><b>Rozwiązanie odpisu</b>Wn Odpisy aktualizujące należności, Ma Pozostałe przychody operacyjne (kwota główna) albo Przychody finansowe (odsetki).</div>
+  <div><b>Spisanie należności</b>Z odpisem: Wn Odpisy aktualizujące należności, Ma Rozrachunki z odbiorcami. Bez odpisu: Wn Pozostałe koszty operacyjne, Ma Rozrachunki z odbiorcami.</div>
   <div><b>VAT</b>Zakup: naliczony, Wn. Sprzedaż: należny, Ma. Koniec miesiąca: należny − naliczony → do zapłaty urzędowi albo do zwrotu.</div>
-  <div><b>Lista płac</b>Brutto − społeczne (13,71%) − zdrowotna (9% od brutto − społeczne) − zaliczka (12% od podstawy − 300) = netto.</div>
-  <div><b>Księgowanie LP</b>Wn Wynagrodzenia / Ma RzTW (brutto). Potrącenia: Wn RzTW / Ma Rozr. publicznoprawne. Wypłata: Wn RzTW / Ma RB.</div>
-  <div><b>Narzuty</b>20,48% od brutto: Wn Ubezpieczenia społeczne i inne świadczenia, Ma Rozr. z ZUS.</div>
-  <div><b>Potrącenia</b>Alimenty 3/5, egzekucja i zaliczki 1/2, kary w granicach art. 108 KP (łącznie 1/10).</div>
-  <div><b>Zaliczka dla pracownika</b>Wypłata: Wn Pozostałe rozr. z prac., Ma Kasa. Rozliczenie: Wn koszt, Ma Pozostałe rozr. z prac.</div>
-  <div><b>Niedobór</b>Wn Rozl. niedoborów, Ma Materiały. Potem: w normie → zużycie, ponad normę → PKO, zawiniony → pracownik.</div>
+  <div><b>Lista płac</b>Brutto − społeczne (13,71%) − zdrowotna (9% od brutto − społeczne) − zaliczka (12% · podstawa − 300 zł) = netto.</div>
+  <div><b>Księgowanie listy płac</b>Brutto: Wn Wynagrodzenia, Ma Rozrachunki z tytułu wynagrodzeń. Potrącenia: Wn Rozrachunki z tytułu wynagrodzeń, Ma Rozrachunki publicznoprawne. Wypłata: Wn Rozrachunki z tytułu wynagrodzeń, Ma Rachunek bieżący.</div>
+  <div><b>Narzuty</b>20,48% od brutto: Wn Ubezpieczenia społeczne i inne świadczenia, Ma Rozrachunki z ZUS.</div>
+  <div><b>Potrącenia</b>Alimenty 3/5, egzekucja i zaliczki 1/2, kary w granicach art. 108 Kodeksu pracy (łącznie 1/10). Liczone od netto.</div>
+  <div><b>Zaliczka dla pracownika</b>Wypłata: Wn Pozostałe rozrachunki z pracownikami, Ma Kasa. Rozliczenie: Wn koszt, Ma Pozostałe rozrachunki z pracownikami.</div>
+  <div><b>Niedobór</b>Wn Rozliczenie niedoborów i szkód, Ma Materiały. Potem: w normie → zużycie materiałów, ponad normę → pozostałe koszty operacyjne, zawiniony → pracownik.</div>
   <div><b>Kursy</b>Wpis: średni NBP z dnia poprzedzającego. Zapłata należności: kupna. Zapłata zobowiązania: sprzedaży. Dzień bilansowy: średni NBP.</div>
-  <div><b>Różnica kursowa</b>Nowa kwota − kwota w księgach. Dobra dla firmy: Przychody fin. Zła: Koszty fin.</div>
+  <div><b>Różnica kursowa</b>Nowa kwota − kwota w księgach. Dobra dla firmy: Przychody finansowe. Zła: Koszty finansowe.</div>
 </div>
 
 <Ramka kind="gdzie">
-Wynagrodzenia i ubezpieczenia wrócą w module o kosztach jako dwie pozycje układu rodzajowego. Pozostałe koszty i przychody operacyjne oraz finansowe trafiają do wyniku finansowego. Zużycie materiałów wróci w module o materiałach. Wycena na dzień bilansowy działa tak samo jak przy inwestycjach krótkoterminowych.
+Wynagrodzenia i ubezpieczenia wrócą w module o kosztach jako dwie pozycje układu rodzajowego. Pozostałe koszty i przychody operacyjne oraz finansowe trafiają do wyniku finansowego. Zużycie materiałów wróci w module o materiałach. Wycena walut na dzień bilansowy przypomina wycenę inwestycji według cen rynkowych: wzrost to przychód finansowy, spadek to koszt finansowy.
 </Ramka>
 
 ## Ćwiczenia przed kolokwium
@@ -1013,7 +1017,7 @@ Wynagrodzenia i ubezpieczenia wrócą w module o kosztach jako dwie pozycje ukł
   { tekst: 'Składki ZUS potrącone z listy płac.', kat: 1, dlaczego: 'ZUS to instytucja publiczna. Składki to rozrachunek publicznoprawny, choć pochodzą z pensji.' },
   { tekst: 'Klient nie zapłacił za usługę serwisową.', kat: 0, dlaczego: 'Klient to odbiorca usługi. To rozrachunek z odbiorcą.' },
   { tekst: 'Pożyczka udzielona innej firmie, która nie jest klientem ani dostawcą.', kat: 3, dlaczego: 'Nie dotyczy dostaw, państwa ani pracowników. To pozostałe rozrachunki.' },
-  { tekst: 'Niedobór zawiniony przez magazyniera.', kat: 2, dlaczego: 'Magazynier jest pracownikiem i musi oddać pieniądze. To pozostałe rozrachunki z pracownikami.' },
+  { tekst: 'Niedobór zawiniony przez magazyniera.', kat: 2, dlaczego: 'Magazynier jest pracownikiem i musi oddać pieniądze. To rozrachunek z pracownikiem (konto: Pozostałe rozrachunki z pracownikami).' },
 ]} />
 
 <Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
@@ -1028,7 +1032,7 @@ Wynagrodzenia i ubezpieczenia wrócą w module o kosztach jako dwie pozycje ukł
 ### Odpisy aktualizujące należności
 
 <Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
-  { q: 'Odbiorca ogłosił upadłość. Firma robi odpis na należność główną 5 000 zł. Jaki zapis?', opcje: ['Wn Pozostałe koszty operacyjne 5 000, Ma Rozrachunki z odbiorcami 5 000', 'Wn Pozostałe koszty operacyjne 5 000, Ma Odpisy aktualizujące należności 5 000', 'Wn Koszty finansowe 5 000, Ma Odpisy aktualizujące należności 5 000'], dobra: 1, dlaczego: 'Kwota główna idzie do pozostałych kosztów operacyjnych, a obniżkę zbiera konto odpisów. Pierwsza odpowiedź zdejmuje należność z konta, a to robi się dopiero przy spisaniu bez odpisu. Trzecia pasowałaby do odsetek.' },
+  { q: 'Sąd ogłosił upadłość odbiorcy. Firma robi odpis na należność główną 5 000 zł. Jaki zapis?', opcje: ['Wn Pozostałe koszty operacyjne 5 000, Ma Rozrachunki z odbiorcami 5 000', 'Wn Pozostałe koszty operacyjne 5 000, Ma Odpisy aktualizujące należności 5 000', 'Wn Koszty finansowe 5 000, Ma Odpisy aktualizujące należności 5 000'], dobra: 1, dlaczego: 'Kwota główna idzie do pozostałych kosztów operacyjnych, a obniżkę zbiera konto odpisów. Pierwsza odpowiedź zdejmuje należność z konta, a to robi się dopiero przy spisaniu bez odpisu. Trzecia pasowałaby do odsetek.' },
   { q: 'Odpis dotyczy odsetek od należności: 300 zł. Gdzie trafia koszt?', opcje: ['Pozostałe koszty operacyjne', 'Usługi obce', 'Koszty finansowe'], dobra: 2, dlaczego: 'Odsetki to sprawa finansowa, więc odpis od nich to koszt finansowy. Kwota główna idzie do pozostałych kosztów operacyjnych.' },
   { q: 'Klient, na którego był odpis 2 000 zł, jednak zapłacił. Jak zaksięgować rozwiązanie odpisu (kwota główna)?', opcje: ['Wn Odpisy aktualizujące należności 2 000, Ma Pozostałe przychody operacyjne 2 000', 'Wn Pozostałe koszty operacyjne 2 000, Ma Odpisy aktualizujące należności 2 000', 'Wn Rachunek bieżący 2 000, Ma Pozostałe przychody operacyjne 2 000'], dobra: 0, dlaczego: 'Odpis znika (Wn konta odpisów), a wcześniejszy koszt odwraca się jako pozostały przychód operacyjny. Druga odpowiedź to nowy odpis. Trzecia myli rozwiązanie odpisu z zapłatą: zapłata to osobny zapis Wn Rachunek bieżący, Ma Rozrachunki z odbiorcami.' },
   { q: 'Spisujesz nieściągalną należność 1 500 zł. Nie było na nią odpisu. Jaki zapis?', opcje: ['Wn Odpisy aktualizujące należności, Ma Rozrachunki z odbiorcami', 'Wn Pozostałe koszty operacyjne, Ma Rozrachunki z odbiorcami', 'Wn Pozostałe koszty operacyjne, Ma Odpisy aktualizujące należności'], dobra: 1, dlaczego: 'Bez odpisu strata jeszcze nie była kosztem, więc koszt powstaje teraz, a należność znika. Pierwsza odpowiedź pasuje do należności objętej odpisem. Trzecia to tworzenie odpisu, a należność zostałaby na koncie.' },
@@ -1053,7 +1057,7 @@ Wynagrodzenia i ubezpieczenia wrócą w module o kosztach jako dwie pozycje ukł
 Brutto: {zl(LP_CW.brutto)} zł. Te same stawki co na wykładzie. Pytania idą po kolei, każde korzysta z poprzedniego wyniku.
 
 <Pytania licznik tag="Ćwiczenia · 6 zadań" tytul="" pytania={[
-  { q: `Ile wynoszą razem składki społeczne pracownika od ${zl(LP_CW.brutto)} zł?`, opcje: [`${zl(LP_CW.spol)} zł`, `${zl(LP_CW.brutto * 0.0976)} zł`, `${zl(LP_CW.narzuty)} zł`], dobra: 0, dlaczego: `9,76% + 1,5% + 2,45% = 13,71%. ${zl(LP_CW.skladki[0].kwota)} + ${zl(LP_CW.skladki[1].kwota)} + ${zl(LP_CW.skladki[2].kwota)} = ${zl(LP_CW.spol)}. ${zl(LP_CW.brutto * 0.0976)} to tylko emerytalna. ${zl(LP_CW.narzuty)} to składki pracodawcy.` },
+  { q: `Ile wynoszą razem składki społeczne pracownika od ${zl(LP_CW.brutto)} zł?`, opcje: [`${zlg(LP_CW.spol)} zł`, `${zlg(LP_CW.brutto * 0.0976)} zł`, `${zlg(LP_CW.narzuty)} zł`], dobra: 0, dlaczego: `9,76% + 1,5% + 2,45% = 13,71%. ${zl(LP_CW.skladki[0].kwota)} + ${zl(LP_CW.skladki[1].kwota)} + ${zl(LP_CW.skladki[2].kwota)} = ${zl(LP_CW.spol)}. ${zl(LP_CW.brutto * 0.0976)} to tylko emerytalna. ${zl(LP_CW.narzuty)} to składki pracodawcy.` },
   { q: 'Ile wynosi składka zdrowotna?', opcje: [`${zl(LP_CW.brutto * 0.09)} zł`, `${zl(LP_CW.zdr)} zł`, `${zl((LP_CW.podstPit) * 0.09)} zł`], dobra: 1, dlaczego: `Podstawa: ${zl(LP_CW.brutto)} − ${zl(LP_CW.spol)} = ${zl(LP_CW.podstZdr)}. 9%: ${zl(LP_CW.zdr)}. ${zl(LP_CW.brutto * 0.09)} liczy od brutto. ${zl(LP_CW.podstPit * 0.09)} odejmuje jeszcze koszty uzyskania, a tych przy zdrowotnej się nie odejmuje.` },
   { q: 'Ile wynosi podstawa opodatkowania?', opcje: [`${zl(LP_CW.podstZdr)} zł`, `${zl(LP_CW.podstPit - LP_CW.zdr)} zł`, `${zl(LP_CW.podstPit)} zł`], dobra: 2, dlaczego: `${zl(LP_CW.podstZdr)} − 250 = ${zl(LP_CW.podstPit)}. Pierwsza odpowiedź pomija koszty uzyskania. Druga odejmuje też składkę zdrowotną, której od podstawy się nie odejmuje.` },
   { q: 'Ile wynosi zaliczka na podatek?', opcje: [`${zl(LP_CW.zaliczka)} zł`, `${zl(LP_CW.podatek)} zł`, `${zl((LP_CW.podstPit - 300) * 0.12)} zł`], dobra: 0, dlaczego: `12% od ${zl(LP_CW.podstPit)} = ${zl(LP_CW.podatek)}. Minus 300 = ${zl(LP_CW.zaliczka)}. ${zl(LP_CW.podatek)} pomija kwotę zmniejszającą. Trzecia odpowiedź odejmuje 300 od podstawy, a trzeba od podatku.` },
@@ -1066,7 +1070,7 @@ Brutto: {zl(LP_CW.brutto)} zł. Te same stawki co na wykładzie. Pytania idą po
 ### Wynagrodzenia i pozostałe rozrachunki z pracownikami na kontach
 
 <CwiczenieKsiegowanie tytul="Zaksięguj listę płac i delegację" konta={KCW} operacje={OCW} typy={false}>
-Pracownik dostaje zaliczkę na delegację, potem firma księguje listę płac na {zl(LP_CW.brutto)} zł brutto, a pracownik rozlicza delegację. Rozrachunki publicznoprawne są tu jednym kontem.
+Kasa ma na początku 2 000 zł, a rachunek bieżący 10 000 zł. Pracownik dostaje zaliczkę na delegację. Potem firma księguje listę płac na {zl(LP_CW.brutto)} zł brutto i wypłaca netto przelewem, a pracownik rozlicza delegację. Rozrachunki publicznoprawne są tu jednym kontem.
 </CwiczenieKsiegowanie>
 
 <Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
@@ -1082,7 +1086,7 @@ Pracownik dostaje zaliczkę na delegację, potem firma księguje listę płac na
 
 <Pytania licznik tag="Ćwiczenia · 3 zadania" tytul="" pytania={[
   { q: 'Wynagrodzenie po składkach i zaliczce na podatek: 3 500 zł. Ile najwyżej można potrącić na alimenty?', opcje: ['1 750 zł', '2 100 zł', '3 500 zł'], dobra: 1, dlaczego: 'Alimenty: do 3/5. 3 500 : 5 = 700, a 700 · 3 = 2 100. 1 750 to połowa, czyli limit dla innych długów i zaliczek.' },
-  { q: 'Ta sama pensja. Pracodawca chce potrącić niespłaconą zaliczkę 2 000 zł. Ile może potrącić w tym miesiącu?', opcje: ['1 750 zł', '2 000 zł', '350 zł'], dobra: 0, dlaczego: 'Zaliczki: do 1/2 wynagrodzenia, czyli 3 500 : 2 = 1 750. Resztę potrąci w następnym miesiącu. 350 to 1/10, limit dla kar.' },
+  { q: 'Ta sama pensja. Pracodawca chce potrącić niespłaconą zaliczkę 2 000 zł. Ile może potrącić w tym miesiącu według ułamków z wykładu?', opcje: ['1 750 zł', '2 000 zł', '350 zł'], dobra: 0, dlaczego: 'Zaliczki: do 1/2 wynagrodzenia, czyli 3 500 : 2 = 1 750. Resztę potrąci w następnym miesiącu. 350 to 1/10, limit dla kar.' },
   { q: 'Od jakiej kwoty liczy się limity potrąceń?', opcje: ['Od wynagrodzenia brutto', 'Od wynagrodzenia po odliczeniu składek i zaliczki na podatek', 'Od kosztu zatrudnienia'], dobra: 1, dlaczego: 'Najpierw odejmuje się składki i zaliczkę na podatek (art. 87 § 1 Kodeksu pracy). Limity liczy się od tego, co zostaje.' },
 ]} />
 

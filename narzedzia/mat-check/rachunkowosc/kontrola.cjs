@@ -7,7 +7,7 @@ const OUT = (process.env.OUT || '/tmp/zrzuty') + '/';
 require('fs').mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium' });
-  for (const w of [1440, 390, 360]) {
+  for (const w of (process.env.W || '1440,390,360').split(',').map(Number)) {
     const p = await b.newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
     const bledy = [];
     p.on('pageerror', (e) => bledy.push(e.message));
