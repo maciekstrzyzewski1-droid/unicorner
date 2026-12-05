@@ -64,5 +64,6 @@ export const ARTICLES = [
   { slug: 'anatomia-bariery', topic: 'Concorde: kto nim latał, dlaczego spadł i czemu dziś nikt nie lata szybciej niż dźwięk', category: 'swiat', seoTitle: 'Anatomia bariery — historia Concorde’a, katastrofa z 2000 roku i przyszłość lotów naddźwiękowych' },
   { slug: 'anatomia-glodu', topic: 'Dlaczego świat, który produkuje dość jedzenia, wciąż nie rozwiązał problemu głodu', category: 'swiat', seoTitle: 'Anatomia głodu — dlaczego wciąż jest głód, mimo że jedzenia wystarcza' },
   { slug: 'anatomia-glosu', topic: 'Afery FIFA od Havelange’a do Infantino: łapówki, Katar, FIFAgate i co zostało po nich', category: 'swiat', seoTitle: 'Anatomia głosu — korupcja w FIFA od Havelange’a do Infantino, Katar, FIFAgate i mundial 2026' },
+  { slug: 'anatomia-kopii', topic: 'Teleportacja kwantowa: co naprawdę przeniesiono, jak to działa i czy przeniesie kiedyś człowieka', category: 'swiat', seoTitle: 'Anatomia kopii — jak działa teleportacja kwantowa i czy da się teleportować człowieka' },
   { slug: 'anatomia-kubitu', topic: 'Jak działa komputer kwantowy, z czego się go buduje i do czego naprawdę się przyda', category: 'swiat', seoTitle: 'Anatomia kubitu — jak działa komputer kwantowy i do czego się przyda' },
 ];
