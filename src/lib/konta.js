@@ -27,9 +27,12 @@
 export const NBSP = ' ';
 
 // 1300 → „1 300” (twarda spacja, żeby liczba nie łamała się na dwie linie)
+// Kwoty z groszami (lista płac, różnice kursowe): 891.15 → „891,15”; liczby całkowite bez zmian.
 export function zl(n) {
-  const s = String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
-  return n < 0 ? `−${s}` : s;
+  const a = Math.abs(n);
+  const gr = Math.round(a * 100) % 100;
+  const s = String(Math.floor(Math.round(a * 100) / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (gr ? `,${String(gr).padStart(2, '0')}` : '');
+  return n < 0 && (Math.round(a * 100) > 0) ? `−${s}` : s;
 }
 
 export const NAZWA_TYPU = { A: 'aktywne', P: 'pasywne', K: 'kosztowe (wynikowe)', R: 'przychodowe (wynikowe)' };

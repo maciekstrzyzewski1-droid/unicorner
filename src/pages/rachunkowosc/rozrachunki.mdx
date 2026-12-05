@@ -1,0 +1,1119 @@
+---
+layout: ../../layouts/Kurs.astro
+kurs: rachunkowosc
+slug: rozrachunki
+wyglad: szeroki
+title: Rozrachunki
+podtytul: należności, zobowiązania, VAT, wynagrodzenia, pracownicy i różnice kursowe
+description: Rozrachunki od zera – należności i zobowiązania krótkoterminowe, klasyfikacja i wycena rozrachunków, odpisy aktualizujące należności, rozliczenie VAT, lista płac i składki, zaliczki i niedobory pracowników, różnice kursowe. Przykłady z wykładu krok po kroku.
+lede: "Firma sprzedała towar, ale klient zapłaci za miesiąc. Pracownik przepracował miesiąc, ale pensję dostanie dziesiątego. Przez ten czas ktoś jest komuś winien pieniądze. Tutaj nauczysz się zapisywać takie długi w obie strony: wobec klientów, dostawców, urzędu skarbowego, ZUS-u i pracowników, także w euro."
+wymaga: Konto teowe, strony Wn i Ma, konta kosztów i przychodów (moduły „Operacje i konta bilansowe” oraz „Konta wynikowe i wynik finansowy”). Najważniejsze przypominamy na miejscu.
+umiesz:
+  - odróżnić należność od zobowiązania i podzielić rozrachunki według czterech kryteriów
+  - zaksięgować odpis aktualizujący należność, jego rozwiązanie i spisanie nieściągalnej należności
+  - rozliczyć VAT naliczony i należny na koniec miesiąca
+  - policzyć wynagrodzenie netto i składki pracodawcy z listy płac
+  - zaksięgować listę płac, zaliczki, delegacje i niedobory pracowników
+  - policzyć i zaksięgować różnicę kursową przy zapłacie i na dzień bilansowy
+---
+
+import Ramka from '../../components/kurs/Ramka.astro';
+import Rozwiazanie from '../../components/kurs/Rozwiazanie.astro';
+import Krok from '../../components/kurs/Krok.astro';
+import Dlaczego from '../../components/kurs/Dlaczego.astro';
+import Pytania from '../../components/kurs/Pytania.astro';
+import Polecenia from '../../components/kurs/Polecenia.astro';
+import Klasyfikator from '../../components/kurs/Klasyfikator.astro';
+import Konta from '../../components/kurs/konta/Konta.astro';
+import CwiczenieKsiegowanie from '../../components/kurs/konta/CwiczenieKsiegowanie.astro';
+import TabelaKarty from '../../components/kurs/TabelaKarty.astro';
+import { ksieguj, zl } from '../../lib/konta.js';
+import { LP, LP_CW, KARTA, STAWKI_PRAC, STAWKI_PRACODAWCY, SCHEMAT_NALEZNOSCI, SCHEMAT_VAT, SCHEMAT_WYN, A1, KA, OA, KV, OV, KW, OW, KP, OP, KN, ON, R4, D4, K4, O4, R5, D5a, D5b, K5, O5, R6, D6a, D6b, R6_ZOSTAJE, K6, O6, R7, D7, K7, O7, KCW, OCW, KCK, OCK, CK1, CK2, CK3 } from '../../lib/rozrachunki-zadania.js';
+
+export const RA = ksieguj(KA, OA);
+export const RW = ksieguj(KW, OW);
+export const RP = ksieguj(KP, OP);
+export const p = (x) => String(x).replace('.', ',');
+
+## Po co to jest
+
+W sklepie płacisz od razu: towar za pieniądze, koniec sprawy. Między firmami tak prawie nigdy nie jest. Hurtownia wysyła towar dziś, a fakturę każe zapłacić za 14 albo 30 dni. Pracownik pracuje cały miesiąc, a pensję dostaje po jego końcu. Podatek za grudzień firma płaci w styczniu.
+
+Przez ten czas ktoś jest komuś winien pieniądze. Takie długi i ich rozliczanie to **rozrachunki**. W bilansie zwykłej firmy to często jedna z największych pozycji.
+
+Na kolokwium dostajesz krótką historię: faktury, listę płac, wypłatę zaliczki, zapłatę w euro. Masz zaksięgować operacje, policzyć brakujące kwoty (wynagrodzenie netto, różnicę kursową, VAT do zapłaty) i powiedzieć, co z tego zostaje w bilansie.
+
+## Co będzie na kolokwium
+
+<Polecenia items={[
+  { polecenie: 'Co to są należności i zobowiązania krótkoterminowe? Podziel rozrachunki według kryteriów', jak: 'Należność: ktoś jest winien firmie. Zobowiązanie: firma jest winna komuś. Krótkoterminowe: wymagalne w ciągu 12 miesięcy. Cztery kryteria podziału: terminowość, zasięg, przedmiot, podmiot.', przepis: 'polecenie-pojecia', cwiczenia: 'cw-pojecia', zrodlo: 'konspekt „Rozrachunki krótkoterminowe”' },
+  { polecenie: 'Zaksięguj odpis aktualizujący należność, jego rozwiązanie i spisanie należności', jak: 'Odpis: koszt (kwota główna do pozostałych kosztów operacyjnych, odsetki do finansowych) na konto „Odpisy aktualizujące należności”. Rozwiązanie: odwrotnie, do przychodów.', przepis: 'polecenie-odpisy', cwiczenia: 'cw-odpisy', zrodlo: 'konspekt, Przykład – aktualizacja należności' },
+  { polecenie: 'Zaksięguj faktury z VAT-em i rozlicz VAT na koniec miesiąca', jak: 'VAT z zakupu: naliczony, po Wn. VAT ze sprzedaży: należny, po Ma. Na koniec miesiąca różnica idzie do urzędu skarbowego.', przepis: 'polecenie-vat', cwiczenia: 'cw-vat', zrodlo: 'konspekt, Przykład VAT i schemat rozrachunków z US' },
+  { polecenie: 'Policz wynagrodzenie netto i składki pracodawcy z listy płac', jak: 'Od brutto odejmujesz składki społeczne pracownika, składkę zdrowotną i zaliczkę na podatek. Pracodawca płaci osobno własne składki ponad brutto.', przepis: 'polecenie-lista', cwiczenia: 'cw-lista', zrodlo: 'konspekt „Rozrachunki z pracownikami”, karta zarobkowa' },
+  { polecenie: 'Zaksięguj listę płac, wypłatę i narzuty pracodawcy', jak: 'Brutto: koszt „Wynagrodzenia” i dług wobec pracownika. Potrącenia przenosisz na ZUS i urząd skarbowy. Netto wychodzi z rachunku. Narzuty to osobny koszt.', przepis: 'polecenie-wynagrodzenia', cwiczenia: 'cw-wynagrodzenia', zrodlo: 'konspekt, Przykład 1' },
+  { polecenie: 'Ile wolno potrącić z wynagrodzenia?', jak: 'Najpierw składki i zaliczka na podatek. Potem: alimenty do 3/5, inne długi z egzekucji i zaliczki do 1/2, kary porządkowe w granicach z Kodeksu pracy.', przepis: 'polecenie-potracenia', cwiczenia: 'cw-potracenia', zrodlo: 'konspekt „Rozrachunki z pracownikami”' },
+  { polecenie: 'Zaksięguj zaliczki, delegacje i niedobory pracowników', jak: 'Wypłata zaliczki: pracownik jest winien firmie (Wn „Pozostałe rozrachunki z pracownikami”). Rozliczenie: koszt po Wn, rozrachunek po Ma. Niedobór czeka na decyzję na koncie „Rozliczenie niedoborów i szkód”.', przepis: 'polecenie-pracownicy', cwiczenia: 'cw-wynagrodzenia', zrodlo: 'konspekt, Przykłady 2 i 3' },
+  { polecenie: 'Policz i zaksięguj różnicę kursową', jak: 'Porównujesz, ile należność albo zobowiązanie jest warte w księgach, z tym, ile naprawdę wpłynęło albo wypłynęło (albo ile jest warte na dzień bilansowy). Korzystna różnica: przychód finansowy. Niekorzystna: koszt finansowy.', przepis: 'polecenie-kursy', cwiczenia: 'cw-kursy', zrodlo: 'konspekt „Różnice kursowe”, Przykłady 4–7' },
+]} />
+
+Słowa takie jak odpis aktualizujący, VAT naliczony czy kurs kupna wyjaśniają kolejne sekcje. Ta lista to tylko mapa.
+
+<a id="polecenie-pojecia" class="k-anchor"></a>
+
+## Należności, zobowiązania, rozrachunki
+
+<Ramka kind="zapamietaj">
+- **Należność** — pieniądze, które ktoś jest winien firmie. Przykład: odbiorca dostał towar i jeszcze nie zapłacił. To aktywo, bo firma ma prawo do tych pieniędzy.
+- **Zobowiązanie** — pieniądze, które firma jest winna komuś. Przykład: firma dostała materiały i jeszcze nie zapłaciła dostawcy. To pasywo, bo to obce źródło finansowania.
+- **Rozrachunki** — wspólna nazwa należności i zobowiązań oraz ich rozliczania. Mówi się „rozrachunki z dostawcami”, „rozrachunki z pracownikami”.
+- **Kontrahent** — druga strona umowy: klient, dostawca, bank.
+</Ramka>
+
+<Ramka kind="zapamietaj" tytul="krótkoterminowe według ustawy">
+- **Należności krótkoterminowe** (art. 3 ust. 1 pkt 18 ustawy o rachunkowości) to:
+  - **wszystkie** należności z tytułu dostaw i usług, bez względu na termin,
+  - te należności z innych tytułów, które stają się wymagalne w ciągu 12 miesięcy od dnia bilansowego. Nie liczą się tu należności, które są aktywami finansowymi.
+- **Zobowiązania krótkoterminowe** (art. 3 ust. 1 pkt 22) to:
+  - **wszystkie** zobowiązania z tytułu dostaw i usług,
+  - pozostałe zobowiązania wymagalne w ciągu 12 miesięcy od dnia bilansowego.
+
+„Wymagalne” znaczy: termin zapłaty już minął albo minie w tym czasie, więc można żądać pieniędzy. „Z tytułu dostaw i usług” znaczy: za sprzedany towar albo wykonaną usługę.
+</Ramka>
+
+<Ramka kind="pulapka">
+- Należność od odbiorcy za towar jest **zawsze** krótkoterminowa. Nawet gdy termin zapłaty to 18 miesięcy.
+- Granica 12 miesięcy dotyczy tylko rozrachunków z innych tytułów: pożyczek, kar umownych, sprzedaży środka trwałego.
+- Przykład: firma pożyczyła pracownikowi pieniądze na 2 lata. To należność długoterminowa.
+</Ramka>
+
+### Cztery kryteria podziału
+
+| Kryterium | Pytanie, które zadaje | Grupy |
+|---|---|---|
+| terminowości | na jak długo? | krótkoterminowe, długoterminowe |
+| zasięgu terytorialnego | z kim, skąd? | krajowe, zagraniczne |
+| przedmiotowe | za co? | z tytułu dostaw i usług, podatków i dotacji, wynagrodzeń, emisji papierów wartościowych, z innych tytułów |
+| podmiotowe | z kim? | z odbiorcami i dostawcami, publicznoprawne, z pracownikami, pozostałe |
+
+**Jak czytać:** wiersz to jeden sposób dzielenia tych samych rozrachunków. Środkowa kolumna podpowiada, po czym rozpoznać kryterium. Ten sam dług ma miejsce w każdym wierszu. Przykład: niezapłacona pensja to rozrachunek krótkoterminowy, krajowy, z tytułu wynagrodzeń i z pracownikami.
+
+<Ramka kind="zapamietaj" tytul="publicznoprawne">
+**Rozrachunki publicznoprawne** to rozrachunki z państwem i instytucjami publicznymi: podatek dochodowy od osób fizycznych i prawnych, akcyza, podatek od nieruchomości, opłaty skarbowe i celne. W księgach zwykle dzieli się je na konta szczegółowe: z ZUS, z urzędem skarbowym (US), z tytułu VAT, z urzędem celnym i pozostałe.
+</Ramka>
+
+**Konta szczegółowe**, czyli analityczne, to podział jednego konta na mniejsze. Konto „Rozrachunki z odbiorcami” ma konto szczegółowe dla każdego klienta. Dzięki temu wiadomo nie tylko, ile firmie należy się razem, ale też kto ile jest winien.
+
+### Wycena rozrachunków
+
+<Ramka kind="zapamietaj">
+- **W dniu powstania** należności i zobowiązania wpisuje się do ksiąg w **wartości nominalnej**, czyli w kwocie z faktury albo umowy (art. 28 ust. 1 pkt 11 — w konspekcie „art. 28.11”).
+- **Na dzień bilansowy** zobowiązania wycenia się **w kwocie wymaganej zapłaty**, czyli razem z odsetkami, które już się należą (art. 28 ust. 1 pkt 8).
+- **Na dzień bilansowy** należności wycenia się w kwocie wymaganej zapłaty **z zachowaniem ostrożności** (art. 28 ust. 1 pkt 7). „Ostrożność” to odpis aktualizujący, gdy firma wątpi, że pieniądze wpłyną. O nim jest następna sekcja.
+</Ramka>
+
+<Ramka kind="intuicja">
+Ostrożność działa w jedną stronę. Dług firmy wobec innych pokazuje się w pełnej kwocie. Pieniądze, które ktoś jest winien firmie, pokazuje się tylko w tej części, w którą naprawdę da się uwierzyć.
+</Ramka>
+
+<a id="polecenie-odpisy" class="k-anchor"></a>
+
+## Odpisy aktualizujące należności
+
+Klient kupił towar za 8 000 zł i nie zapłacił. Potem sąd ogłosił, że jego firma idzie do likwidacji. Firma nadal ma prawo do tych pieniędzy, ale raczej ich nie zobaczy. Pokazanie w bilansie pełnych 8 000 zł byłoby przesadnym optymizmem.
+
+<Ramka kind="zapamietaj">
+**Odpis aktualizujący należność** to zapis, który obniża wartość należności w bilansie do kwoty, którą firma naprawdę spodziewa się dostać. Sama należność **zostaje** na koncie odbiorcy. Klient nadal jest jej winien. Obniżkę zbiera osobne konto: **Odpisy aktualizujące należności**.
+</Ramka>
+
+Ustawa (art. 35b ust. 1) wymienia przypadki, w których firma robi odpis:
+
+- dłużnik jest w likwidacji albo w upadłości,
+- dłużnik kwestionuje należność albo spóźnia się z zapłatą, a jego sytuacja wskazuje, że nie zapłaci,
+- należność jest przeterminowana albo grozi jej nieściągalność.
+
+<Ramka kind="botak" tytul="gdzie trafia odpis">
+Odpisy aktualizujące należności zalicza się do **pozostałych kosztów operacyjnych** albo do **kosztów finansowych** (art. 35b ust. 2). W przykładach z wykładu reguła jest prosta:
+
+- kwota główna należności (za towar, za usługę) → **Pozostałe koszty operacyjne**,
+- odsetki od należności → **Koszty finansowe**.
+
+Zasada do zapamiętania: odsetki to zawsze sprawa finansowa.
+</Ramka>
+
+**Konto „Odpisy aktualizujące należności”** działa jak konto pasywne: odpis rośnie po **Ma**, maleje po **Wn**, saldo stoi po Ma. W bilansie nie stoi jednak w pasywach. Odejmuje się je od należności w aktywach. Takie konto nazywa się **korygującym**. Znasz już podobne: „Umorzenie środków trwałych” w module o bilansie.
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_NALEZNOSCI} />
+
+**Jak czytać:** wiersz to jedna operacja ze schematu „Ewidencja należności” z wykładu. Kolumna „Wn” podaje konto zapisywane po lewej stronie, kolumna „Ma” po prawej. Na schemacie konto odbiorców nazywa się „Należności”. W kursie używamy nazwy „Rozrachunki z odbiorcami”. To to samo konto. Wiersze 4–7 to odpis i jego odwrócenie: 4 i 6 dla kwoty głównej, 5 i 7 dla odsetek. Wiersze 8 i 9 różnią się tym, czy wcześniej był odpis.
+
+<Ramka kind="polecenie" tytul="Zaksięguj odpis, jego rozwiązanie i spisanie należności">
+1. **Odpis.** Rozdziel kwotę na kwotę główną i odsetki. Kwota główna: **Wn Pozostałe koszty operacyjne, Ma Odpisy aktualizujące należności**. Odsetki: **Wn Koszty finansowe, Ma Odpisy aktualizujące należności**.
+2. **Zapłata należności objętej odpisem.** Najpierw sama zapłata: **Wn Rachunek bieżący, Ma Rozrachunki z odbiorcami**.
+3. **Rozwiązanie odpisu**, bo już nie jest potrzebny. Kwota główna: **Wn Odpisy aktualizujące należności, Ma Pozostałe przychody operacyjne**. Odsetki: **Wn Odpisy aktualizujące należności, Ma Przychody finansowe**.
+4. **Spisanie nieściągalnej należności.** Była objęta odpisem: **Wn Odpisy aktualizujące należności, Ma Rozrachunki z odbiorcami**. Nie była: **Wn Pozostałe koszty operacyjne, Ma Rozrachunki z odbiorcami**.
+5. **Wartość w bilansie:** saldo „Rozrachunków z odbiorcami” minus saldo „Odpisów aktualizujących należności”.
+</Ramka>
+
+<Ramka kind="pulapka">
+- Odpis **nie** zdejmuje należności z konta odbiorcy. Klient nadal jest winien.
+- Zapis „Wn Pozostałe koszty operacyjne, Ma Rozrachunki z odbiorcami” przy odpisie to błąd. Ten zapis jest tylko przy spisaniu należności bez odpisu.
+- Spisanie należności objętej odpisem **nie** jest drugim kosztem. Koszt był już przy odpisie.
+</Ramka>
+
+<Rozwiazanie tytul="Odpis, zapłata, rozwiązanie odpisu, spisanie" zrodlo="konspekt, Przykład – aktualizacja należności">
+<div slot="tresc">
+
+W spółce stan należności od odbiorców wynosi {zl(A1.stan)} zł, w tym naliczone odsetki {zl(A1.odsetki)} zł. Na należności wątpliwe zrobiono już odpisy aktualizujące na {zl(A1.odpisy)} zł.
+
+1. Pk: odpis aktualizujący należność od kontrahenta A, który jest w likwidacji: {zl(A1.aNom + A1.aOds)} zł, w tym wartość nominalna {zl(A1.aNom)} zł i odsetki {A1.aOds} zł.
+2. WB: kontrahent B spłacił przelewem część należności za wyroby: {zl(A1.bNom)} zł wartości nominalnej i {A1.bOds} zł odsetek.
+3. Rozwiązano niewykorzystany odpis od kontrahenta B.
+4. Spisano nieściągalną należność od kontrahenta C (upadłość). Była objęta odpisem w 100%: {zl(A1.c)} zł.
+
+„Pk” to polecenie księgowania, czyli dowód wewnętrzny dla zapisów bez dokumentu z zewnątrz. „WB” to wyciąg bankowy.
+
+</div>
+
+<div slot="plan">
+
+1. Otwieramy konta. Odbiorcy mają saldo {zl(A1.stan)} po Wn. Odpisy mają saldo {zl(A1.odpisy)} po Ma.
+2. Operacja 1: odpis od A dzielimy na kwotę główną i odsetki, bo trafiają do różnych kosztów.
+3. Operacja 2: zapłata od B, zwykły wpływ pieniędzy.
+4. Operacja 3: odpis od B jest już niepotrzebny, więc go odwracamy. Też w dwóch częściach.
+5. Operacja 4: należność C znika razem z odpisem.
+6. Kontrola: ile należności jest w bilansie.
+
+Konspekt nie mówi, jaki odpis miał B. Przyjmujemy to, co sugeruje operacja 3: spłacona część należności B ({zl(A1.bNom)} + {A1.bOds}) była objęta odpisem w całości.
+
+</div>
+
+<Krok tytul="Operacja 1: odpis od kontrahenta A">
+- 1a) Kwota główna: **Wn Pozostałe koszty operacyjne {zl(A1.aNom)}, Ma Odpisy aktualizujące należności {zl(A1.aNom)}**.
+- 1b) Odsetki: **Wn Koszty finansowe {A1.aOds}, Ma Odpisy aktualizujące należności {A1.aOds}**.
+
+<Dlaczego>
+Firma uznaje, że te pieniądze raczej nie wpłyną. Taka strata zmniejsza zysk, więc jest kosztem i stoi po Wn. Należność A zostaje na koncie odbiorców bez zmian. Obniżkę zbiera konto odpisów, które rośnie po Ma. Kwota główna dotyczy sprzedaży, ale to nie zwykły koszt działalności, więc trafia do pozostałych kosztów operacyjnych. Odsetki są sprawą finansową.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: kontrahent B płaci">
+{zl(A1.bNom)} + {A1.bOds} = {zl(A1.bNom + A1.bOds)}. **Wn Rachunek bieżący {zl(A1.bNom + A1.bOds)}, Ma Rozrachunki z odbiorcami {zl(A1.bNom + A1.bOds)}**.
+
+<Dlaczego>
+Pieniądze wpływają na rachunek, więc aktywo rośnie po Wn. B jest winien mniej, więc należność maleje po Ma. Odsetki też były zapisane na koncie odbiorców, bo wcześniej je naliczono (wiersz 2 schematu). Dlatego schodzą razem z kwotą główną.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 3: rozwiązanie odpisu od B">
+- 3a) Kwota główna: **Wn Odpisy aktualizujące należności {zl(A1.bNom)}, Ma Pozostałe przychody operacyjne {zl(A1.bNom)}**.
+- 3b) Odsetki: **Wn Odpisy aktualizujące należności {A1.bOds}, Ma Przychody finansowe {A1.bOds}**.
+
+<Dlaczego>
+B zapłacił, więc obawa okazała się niepotrzebna. Odpis znika, więc konto odpisów maleje po Wn. Kiedyś ten odpis był kosztem. Teraz ten koszt się odwraca i wraca do wyniku jako przychód. Dlatego kwota główna idzie do pozostałych przychodów operacyjnych, a odsetki do przychodów finansowych. To lustro operacji 1.
+</Dlaczego>
+
+<Dlaczego typ="umowa">
+„Rozwiązać odpis” znaczy: zdjąć go, bo przyczyna zniknęła. W konspekcie to „korekta odpisu aktualizującego”.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 4: spisanie należności od C">
+**Wn Odpisy aktualizujące należności {zl(A1.c)}, Ma Rozrachunki z odbiorcami {zl(A1.c)}**.
+
+<Dlaczego>
+Upadłość C kończy sprawę: pieniędzy nie będzie. Należność schodzi z konta odbiorców po Ma. Kosztu nie księgujemy drugi raz. Firma zrobiła go już wtedy, gdy tworzyła odpis na C. Teraz odpis zrobił swoje i znika po Wn.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Kontrola: ile należności w bilansie">
+- Rozrachunki z odbiorcami: {zl(A1.stan)} − {zl(A1.bNom + A1.bOds)} − {zl(A1.c)} = **{zl(RA.zam.odb.saldo)}**.
+- Odpisy aktualizujące: {zl(A1.odpisy)} + {zl(A1.aNom)} + {A1.aOds} − {zl(A1.bNom)} − {A1.bOds} − {zl(A1.c)} = **{zl(RA.zam.oan.saldo)}**.
+- W bilansie: {zl(RA.zam.odb.saldo)} − {zl(RA.zam.oan.saldo)} = **{zl(RA.zam.odb.saldo - RA.zam.oan.saldo)} zł** należności.
+- Wpływ na wynik: koszty {zl(A1.aNom)} + {A1.aOds} = {zl(A1.aNom + A1.aOds)}, przychody {zl(A1.bNom)} + {A1.bOds} = {zl(A1.bNom + A1.bOds)}. Razem wynik spada o {zl(A1.aNom + A1.aOds - A1.bNom - A1.bOds)} zł.
+
+<Dlaczego>
+W bilansie należności pokazuje się „netto”, czyli po odjęciu odpisów. Tak działa każde konto korygujące.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KA} operacje={OA}>
+każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. Numer przy kwocie to numer operacji. Ta sama kwota z tym samym numerem stoi zawsze na dwóch kontach, raz po Wn i raz po Ma. „Sp.” to saldo początkowe, „Obr.” to obroty razem z saldem początkowym, „Sk” to saldo końcowe. Konto odpisów ma kolor pasywów, bo zachowuje się jak pasywo, ale w bilansie odejmuje się je od należności.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="granica">
+- Odpis robi się tylko na należności, w które firma wątpi. Nie robi się go „na zapas” od wszystkich.
+- Zobowiązań nie aktualizuje się w dół. Dług firmy pokazuje się w pełnej kwocie.
+- Odpis robi się zwykle najpóźniej na dzień bilansowy. W zadaniu decyzję podaje treść.
+</Ramka>
+
+<a id="polecenie-vat" class="k-anchor"></a>
+
+## VAT: naliczony, należny i rozliczenie z urzędem
+
+<Ramka kind="zapamietaj">
+- **VAT naliczony** — VAT z faktur **zakupu**. Firma zapłaciła go dostawcy i może go odliczyć.
+- **VAT należny** — VAT z faktur **sprzedaży**. Firma pobrała go od klienta i musi oddać urzędowi.
+- **Rozliczenie za miesiąc:** należny minus naliczony. Wynik dodatni: firma dopłaca urzędowi skarbowemu. Wynik ujemny: urząd jest winien firmie.
+- Dla podatnika VAT ten podatek nie jest ani kosztem, ani przychodem. Kosztem i przychodem jest kwota **netto**.
+</Ramka>
+
+Na wykładzie VAT idzie przez trzy konta. Przez cały miesiąc VAT z faktur zbierają dwa osobne konta: **Rozliczenie naliczonego VAT** (po Wn) i **Rozliczenie należnego VAT** (po Ma). Na koniec miesiąca oba przeksięgowuje się na **Rozrachunki z tytułu VAT**, a różnicę na rozrachunki z urzędem skarbowym.
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_VAT} />
+
+**Jak czytać:** dwa pierwsze wiersze to zapisy przy każdej fakturze w ciągu miesiąca. Wiersze 1–4 mają numery ze schematu „Ewidencja rozrachunków z Urzędem Skarbowym z tytułu VAT” i robi się je na koniec miesiąca. Wiersz 3 albo wiersz 4, nigdy oba: zależy od tego, który VAT jest większy.
+
+<Ramka kind="botak" tytul="jedno konto czy trzy">
+We wcześniejszych modułach VAT szedł od razu na jedno konto „Rozrachunki z tytułu VAT”. To uproszczenie i daje ten sam wynik. Wersja z trzema kontami pozwala zobaczyć osobno, ile VAT-u było z zakupów, a ile ze sprzedaży. W zadaniu rób tak, jak każe treść. Gdy treść milczy, wystarczy jedno konto.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj faktury z VAT-em i rozlicz miesiąc">
+1. **Faktura zakupu:** netto po Wn konta kosztu albo składnika (np. Usługi obce, Materiały). VAT po **Wn Rozliczenie naliczonego VAT**. Brutto po **Ma Rozrachunki z dostawcami**.
+2. **Faktura sprzedaży:** brutto po **Wn Rozrachunki z odbiorcami**. Netto po Ma przychodów. VAT po **Ma Rozliczenie należnego VAT**.
+3. **Koniec miesiąca:** przenieś saldo naliczonego VAT: **Wn Rozrachunki z tytułu VAT, Ma Rozliczenie naliczonego VAT**.
+4. Przenieś saldo należnego VAT: **Wn Rozliczenie należnego VAT, Ma Rozrachunki z tytułu VAT**.
+5. Policz: należny − naliczony. Dodatni wynik: **Wn Rozrachunki z tytułu VAT, Ma Rozrachunki publicznoprawne z US**. Ujemny: odwrotnie.
+</Ramka>
+
+<Rozwiazanie tytul="Faktura za remont, sprzedaż towarów i rozliczenie VAT" zrodlo="konspekt, Przykład (rozrachunki publicznoprawne)">
+<div slot="tresc">
+
+1. Otrzymano fakturę za remont maszyny: netto 1 000 zł, VAT 23% 230 zł, razem 1 220 zł.
+2. Wystawiono fakturę VAT za sprzedane towary:
+   - a) netto 2 000 zł, VAT 23% 460 zł, razem 2 460 zł,
+   - b) wartość towarów w cenie nabycia 1 500 zł.
+
+Rozliczenie VAT na koniec miesiąca dopisujemy sami, według schematu z wykładu. Stanu magazynu konspekt nie podaje. Przyjmujemy 5 000 zł towarów na początek, żeby było z czego wydać.
+
+</div>
+
+<div slot="plan">
+
+1. Każdą fakturę rozbijamy na netto i VAT. Netto to koszt albo przychód, VAT idzie na osobne konto.
+2. Sprzedaż towarów to dwa zapisy: przychód z ceną sprzedaży i koszt z ceną nabycia. Znasz to z modułu o wyniku finansowym.
+3. Na koniec miesiąca zbieramy oba VAT-y na jednym koncie i sprawdzamy, kto komu jest winien.
+
+</div>
+
+<Krok tytul="Operacja 1: faktura za remont">
+- 1.1) **Wn Usługi obce 1 000, Ma Rozrachunki z dostawcami 1 000**.
+- 1.2) **Wn Rozliczenie naliczonego VAT 230, Ma Rozrachunki z dostawcami 230**.
+
+<Dlaczego>
+Remont zrobiła obca firma, więc to usługa obca, czyli koszt w kwocie netto. Firma jest winna dostawcy całą kwotę brutto: 1 000 + 230 = 1 220. Dlatego obie części idą po Ma tego samego konta. VAT z zakupu to VAT naliczony. Firma odliczy go od VAT-u, który musi oddać, więc działa jak należność od urzędu i stoi po Wn.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: sprzedaż towarów">
+- 2a.1) **Wn Rozrachunki z odbiorcami 2 000, Ma Przychody ze sprzedaży towarów 2 000**.
+- 2a.2) **Wn Rozrachunki z odbiorcami 460, Ma Rozliczenie należnego VAT 460**.
+- 2b) **Wn Wartość sprzedanych towarów 1 500, Ma Towary 1 500**.
+
+<Dlaczego>
+Odbiorca jest winien brutto: 2 000 + 460 = 2 460. Przychodem jest tylko netto. VAT ze sprzedaży to VAT należny. Firma musi go oddać urzędowi, więc działa jak zobowiązanie i stoi po Ma. Zapis 2b zdejmuje towar z magazynu w cenie, w której go kupiono, i robi z niej koszt.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Koniec miesiąca: rozliczenie VAT">
+- K1) **Wn Rozrachunki z tytułu VAT 230, Ma Rozliczenie naliczonego VAT 230**.
+- K2) **Wn Rozliczenie należnego VAT 460, Ma Rozrachunki z tytułu VAT 460**.
+- Rachunek: należny − naliczony = 460 − 230 = **230** na plus.
+- K3) **Wn Rozrachunki z tytułu VAT 230, Ma Rozrachunki publicznoprawne z US 230**.
+
+<Dlaczego>
+Przeksięgowanie przenosi saldo na drugą stronę, żeby konto wyzerować. Naliczony miał saldo Wn, więc zdejmujemy go po Ma i dopisujemy po Wn konta zbiorczego. Z należnym odwrotnie. Na koncie zbiorczym widać teraz 230 po Wn i 460 po Ma. Przeważa Ma o 230, czyli firma jest winna urzędowi. Ten dług przenosimy na rozrachunki z urzędem skarbowym. Zapłata będzie w przyszłym miesiącu: Wn Rozrachunki publicznoprawne z US, Ma Rachunek bieżący.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KV} operacje={OV}>
+każde „T” to jedno konto. Kolor mówi, czy konto jest aktywne, pasywne, kosztowe czy przychodowe. Po operacji K3 trzy konta VAT mają saldo zero. Dług wobec urzędu stoi na ostatnim koncie. Konto „Towary” zaczyna od przyjętego stanu 5 000.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- VAT **nie** wchodzi do kosztu remontu ani do przychodu ze sprzedaży. Koszt to 1 000, przychód to 2 000.
+- Dostawca i odbiorca dostają kwotę **brutto**. Na ich kontach jest VAT.
+- Naliczony = zakup = Wn. Należny = sprzedaż = Ma. Najczęstszy błąd to zamiana tych słów.
+</Ramka>
+
+<a id="polecenie-lista" class="k-anchor"></a>
+
+## Wynagrodzenia: lista płac
+
+Pensja z umowy to **wynagrodzenie brutto**. Pracownik nie dostaje jej w całości. Zanim pieniądze trafią na jego konto, pracodawca potrąca z nich składki i zaliczkę na podatek, a potem sam je przelewa do ZUS-u i urzędu skarbowego. To, co zostaje, to **wynagrodzenie netto**, czyli „na rękę”.
+
+Do tego pracodawca płaci **własne** składki, ponad brutto. Tych pracownik nie widzi na swoim koncie, ale są kosztem firmy.
+
+<Ramka kind="zapamietaj" tytul="słowa z listy płac">
+- **Lista płac (LP)** — dokument, który dla każdego pracownika wylicza brutto, potrącenia i netto.
+- **Składki na ubezpieczenia społeczne** — emerytalna, rentowa, chorobowa, wypadkowa. Część płaci pracownik (z brutto), część pracodawca (ponad brutto).
+- **Składka zdrowotna** — 9%, płaci ją pracownik. Liczy się od brutto po odjęciu jego składek społecznych.
+- **Koszty uzyskania przychodu** — stała kwota, którą odejmuje się przed liczeniem podatku. Przy jednej umowie: 250 zł miesięcznie.
+- **Zaliczka na podatek dochodowy** — podatek pobierany co miesiąc. 12% od podstawy minus kwota zmniejszająca 300 zł.
+- **Narzuty na wynagrodzenia** — składki pracodawcy: emerytalna, rentowa, wypadkowa, Fundusz Pracy i FGŚP.
+</Ramka>
+
+| Składka | Razem | Pracownik | Pracodawca |
+|---|---|---|---|
+| emerytalna | 19,52% | 9,76% | 9,76% |
+| rentowa | 8% | 1,50% | 6,50% |
+| chorobowa | 2,45% | 2,45% | — |
+| wypadkowa | 1,67%* | — | 1,67% |
+| zdrowotna | 9% | 9% (od innej podstawy) | — |
+| Fundusz Pracy | 2,45% | — | 2,45% |
+| FGŚP | 0,10% | — | 0,10% |
+
+**Jak czytać:** wiersz to jedna składka. Kolumna „Razem” to cała składka, a dwie ostatnie mówią, kto ile z niej płaci. Wszystkie procenty liczy się od brutto. Wyjątek to zdrowotna: liczy się od brutto po odjęciu składek społecznych pracownika. Gwiazdka: wypadkowa zależy od firmy, na wykładzie od 0,67% do 3,33%. W zadaniach przyjmujemy 1,67%. FGŚP to Fundusz Gwarantowanych Świadczeń Pracowniczych. Wypłaca pensje, gdy pracodawca zbankrutuje. Fundusz Pracy finansuje pomoc dla bezrobotnych.
+
+<Ramka kind="pulapka" tytul="ile razem płaci pracodawca">
+- Składki pracodawcy: 9,76 + 6,50 + 1,67 + 2,45 + 0,10 = **20,48%**.
+- Na slajdzie „Składki obciążające pracodawcę” w wierszu „Razem” stoi 20,61%. Suma składników daje 20,48%, i tej liczby używa przykład z wykładu.
+- Licz zawsze sumę składek, które podaje zadanie. Wypadkowa bywa różna.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Policz wynagrodzenie netto">
+1. **Składki społeczne pracownika:** emerytalna 9,76%, rentowa 1,5%, chorobowa 2,45% od brutto. Dodaj je.
+2. **Podstawa zdrowotnej:** brutto − składki społeczne.
+3. **Składka zdrowotna:** 9% od podstawy z punktu 2.
+4. **Podstawa opodatkowania:** podstawa z punktu 2 − koszty uzyskania przychodu (250 zł).
+5. **Podatek:** 12% od podstawy z punktu 4.
+6. **Zaliczka na podatek:** podatek − kwota zmniejszająca (300 zł).
+7. **Netto:** brutto − składki społeczne − składka zdrowotna − zaliczka.
+8. **Narzuty pracodawcy:** 20,48% od brutto (albo suma stawek z zadania).
+</Ramka>
+
+<Ramka kind="botak" tytul="zaokrąglenia">
+Każdą składkę zaokrąglasz do pełnych groszy. Na wykładzie podstawę opodatkowania i zaliczkę liczy się z groszami. W prawdziwej liście płac podstawę opodatkowania i zaliczkę zaokrągla się do pełnych złotych. Na kolokwium licz tak jak na wykładzie.
+</Ramka>
+
+<Rozwiazanie tytul="Karta zarobkowa Jana Kowalskiego" zrodlo="konspekt „Rozrachunki z pracownikami”, karta zarobkowa">
+<div slot="tresc">
+
+Wynagrodzenie brutto: {zl(LP.brutto)} zł. Jedna umowa o pracę, pracownik mieszka w mieście, w którym pracuje. Policz wynagrodzenie do wypłaty i narzuty pracodawcy.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy trzy składki społeczne pracownika. Każda to procent od brutto.
+2. Liczymy składkę zdrowotną. Ma inną podstawę, więc najpierw ją ustalamy.
+3. Liczymy podatek i zaliczkę.
+4. Odejmujemy wszystko od brutto. Wynik to przelew na konto.
+5. Osobno liczymy, ile pracodawca dopłaca ponad brutto.
+
+Kolejność jest ważna: każdy krok potrzebuje wyniku poprzedniego.
+
+</div>
+
+<Krok tytul="Składki społeczne pracownika (wiersze 3–6)">
+- Emerytalna: {zl(LP.brutto)} · 9,76% = {zl(LP.skladki[0].kwota)}
+- Rentowa: {zl(LP.brutto)} · 1,5% = {zl(LP.skladki[1].kwota)}
+- Chorobowa: {zl(LP.brutto)} · 2,45% = {zl(LP.skladki[2].kwota)}
+- Razem: {zl(LP.skladki[0].kwota)} + {zl(LP.skladki[1].kwota)} + {zl(LP.skladki[2].kwota)} = **{zl(LP.spol)}**
+
+<Dlaczego>
+Procent od kwoty liczysz, mnożąc kwotę przez procent i dzieląc przez 100. Przykład: 6 500 · 9,76 = 63 440, a 63 440 : 100 = 634,40. Podstawą wszystkich trzech składek jest pełne brutto (wiersz 2 karty).
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Składka zdrowotna (wiersze 7–8)">
+- Podstawa: {zl(LP.brutto)} − {zl(LP.spol)} = {zl(LP.podstZdr)}
+- Składka: {zl(LP.podstZdr)} · 9% = **{zl(LP.zdr)}**
+
+<Dlaczego>
+Zdrowotną liczy się od tego, co zostaje po składkach społecznych. Dokładny wynik mnożenia to 504,7965 zł. Zaokrąglamy do groszy: czwarta cyfra po przecinku to 9, więc 504,79 rośnie do 504,80.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Podatek i zaliczka (wiersze 9–13)">
+- Podstawa opodatkowania: {zl(LP.podstZdr)} − 250 = {zl(LP.podstPit)}
+- Podatek 12%: {zl(LP.podstPit)} · 12% = {zl(LP.podatek)}
+- Zaliczka: {zl(LP.podatek)} − 300 = **{zl(LP.zaliczka)}**
+
+<Dlaczego>
+Podatek liczy się od brutto po odjęciu składek społecznych i kosztów uzyskania przychodu. Składki zdrowotnej się tu nie odejmuje. Kwota zmniejszająca 300 zł to miesięczna część kwoty wolnej od podatku (3 600 zł rocznie : 12). Odejmuje się ją od gotowego podatku, a nie od podstawy.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Do wypłaty (wiersze 14–16)">
+- Razem potrącenia: {zl(LP.spol)} + {zl(LP.zdr)} + {zl(LP.zaliczka)} = {zl(LP.potracenia)}
+- Wynagrodzenie po potrąceniach: {zl(LP.brutto)} − {zl(LP.potracenia)} = **{zl(LP.netto)}**
+
+<Dlaczego>
+Potrącenia to trzy rzeczy, które firma zatrzymuje i przelewa dalej za pracownika: składki społeczne, zdrowotna i zaliczka na podatek. Reszta trafia na konto pracownika.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Narzuty pracodawcy">
+{LP.pracodawca.map((s) => `${s.nazwa} ${p(s.p)}%: ${zl(s.kwota)}`).join('; ')}.
+
+Razem: **{zl(LP.narzuty)}** ({p(LP.procNarzutow)}% od {zl(LP.brutto)}). Pełny koszt zatrudnienia: {zl(LP.brutto)} + {zl(LP.narzuty)} = **{zl(LP.koszt)} zł**.
+
+<Dlaczego>
+Te składki pracodawca płaci z własnych pieniędzy. Nie zmniejszają pensji pracownika. Dla firmy są dodatkowym kosztem.
+</Dlaczego>
+</Krok>
+
+<TabelaKarty naglowki={['Wiersz', 'Pozycja', 'Kwota']} wiersze={KARTA.map((w) => [w[0], w[1], zl(w[2])])} mocne={[2]} />
+
+**Jak czytać:** to karta zarobkowa z wykładu, wiersz po wierszu. Każda liczba wynika z wierszy nad nią. Wiersze 6, 8 i 13 to trzy potrącenia, a wiersz 14 to ich suma.
+
+</Rozwiazanie>
+
+<a id="polecenie-wynagrodzenia" class="k-anchor"></a>
+
+## Wynagrodzenia na kontach
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_WYN} />
+
+**Jak czytać:** to typowe zapisy na koncie „Rozrachunki z tytułu wynagrodzeń” ze schematu z wykładu. Konto ma zawsze tę samą rolę: pokazuje, ile firma jest jeszcze winna pracownikom. Wynagrodzenie brutto je zwiększa (po Ma). Potrącenia i wypłata je zmniejszają (po Wn). Po wypłacie saldo wynosi zero. Wiersz 6 nie dotyczy tego konta, ale dopełnia obraz: składki pracodawcy idą na osobny koszt.
+
+<Ramka kind="zapamietaj" tytul="dwa koszty pracy w układzie rodzajowym">
+- **Wynagrodzenia** — brutto pracowników.
+- **Ubezpieczenia społeczne i inne świadczenia** — narzuty pracodawcy (oraz np. BHP, szkolenia). Na schemacie z wykładu: „Świadczenia na rzecz pracowników”.
+
+Razem dają **koszt zatrudnienia pracownika**.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj listę płac">
+1. **Brutto:** **Wn Wynagrodzenia, Ma Rozrachunki z tytułu wynagrodzeń**.
+2. **Każde potrącenie:** **Wn Rozrachunki z tytułu wynagrodzeń, Ma Rozrachunki publicznoprawne** (składki: z ZUS; zaliczka na podatek: z US).
+3. **Wypłata netto:** **Wn Rozrachunki z tytułu wynagrodzeń, Ma Rachunek bieżący** (albo Kasa).
+4. **Narzuty pracodawcy:** **Wn Ubezpieczenia społeczne i inne świadczenia, Ma Rozrachunki publicznoprawne (z ZUS)**.
+5. Kontrola: saldo „Rozrachunków z tytułu wynagrodzeń” = 0.
+</Ramka>
+
+<Rozwiazanie tytul="Lista płac na kontach" zrodlo="konspekt „Rozrachunki z pracownikami”, Przykład 1">
+<div slot="tresc">
+
+W jednostce X:
+
+1. Zaksięgowano wynagrodzenie brutto według LP: {zl(LP.brutto)} zł.
+2. Zaksięgowano potrącenia ujęte w LP:
+   - a) składki na ubezpieczenia emerytalne, rentowe i chorobowe: {zl(LP.spol)} zł,
+   - b) składki na ubezpieczenia zdrowotne: {zl(LP.zdr)} zł,
+   - c) zaliczkę na podatek dochodowy od osób fizycznych: {zl(LP.zaliczka)} zł.
+3. Wypłacono przelewem wynagrodzenie: {zl(LP.netto)} zł (rachunek bieżący: 5 000 zł).
+4. Naliczono narzuty na wynagrodzenia obciążające pracodawcę: {zl(LP.narzuty)} zł ({p(LP.procNarzutow)}%).
+
+</div>
+
+<div slot="plan">
+
+1. Brutto zapisujemy jako koszt i dług wobec pracownika.
+2. Każde potrącenie przenosi część tego długu na ZUS albo urząd skarbowy. Pracownikowi należy się mniej, ale firma nadal tyle samo płaci, tylko komu innemu.
+3. Wypłata zeruje dług wobec pracownika.
+4. Narzuty to osobny koszt i osobny dług wobec ZUS.
+
+Kwoty to te same liczby, które policzyliśmy na karcie zarobkowej.
+
+</div>
+
+<Krok tytul="Operacja 1: wynagrodzenie brutto">
+**Wn Wynagrodzenia {zl(LP.brutto)}, Ma Rozrachunki z tytułu wynagrodzeń {zl(LP.brutto)}**.
+
+<Dlaczego>
+Pracownik przepracował miesiąc. Jego praca to koszt firmy, więc koszt rośnie po Wn. Firma jest mu winna pensję, czyli powstaje zobowiązanie. Zobowiązanie to pasywo, rośnie po Ma.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: potrącenia">
+- 2a) **Wn Rozrachunki z tytułu wynagrodzeń {zl(LP.spol)}, Ma Rozrachunki publicznoprawne z ZUS {zl(LP.spol)}**.
+- 2b) **Wn Rozrachunki z tytułu wynagrodzeń {zl(LP.zdr)}, Ma Rozrachunki publicznoprawne z ZUS {zl(LP.zdr)}**.
+- 2c) **Wn Rozrachunki z tytułu wynagrodzeń {zl(LP.zaliczka)}, Ma Rozrachunki publicznoprawne z US {zl(LP.zaliczka)}**.
+
+<Dlaczego>
+Pracownik dostanie mniej, więc dług wobec niego maleje po Wn. Te pieniądze nie znikają. Firma musi je przelać za pracownika do ZUS-u i do urzędu skarbowego. Powstaje nowe zobowiązanie, które rośnie po Ma. Kosztu nie ma: koszt był już w operacji 1 w pełnym brutto.
+</Dlaczego>
+
+<Dlaczego typ="umowa">
+Składkę zdrowotną pobiera ZUS i przekazuje dalej do NFZ. Dlatego trafia na rozrachunki z ZUS. Konspekt mówi ogólnie „Rozrachunki publicznoprawne”. Dzielimy je na ZUS i US, bo tak wygląda ich lista kont szczegółowych.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 3: wypłata">
+**Wn Rozrachunki z tytułu wynagrodzeń {zl(LP.netto)}, Ma Rachunek bieżący {zl(LP.netto)}**.
+
+<Dlaczego>
+Pieniądze wychodzą z rachunku, więc aktywo maleje po Ma. Dług wobec pracownika maleje po Wn. Sprawdź saldo: {zl(LP.brutto)} − {zl(LP.spol)} − {zl(LP.zdr)} − {zl(LP.zaliczka)} − {zl(LP.netto)} = 0. Firma nic już pracownikowi nie jest winna.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 4: narzuty pracodawcy">
+**Wn Ubezpieczenia społeczne i inne świadczenia {zl(LP.narzuty)}, Ma Rozrachunki publicznoprawne z ZUS {zl(LP.narzuty)}**.
+
+<Dlaczego>
+Te składki płaci firma z własnych pieniędzy, ponad pensję. To drugi koszt pracy. Firma przeleje je do ZUS-u, więc rośnie dług wobec ZUS.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Kontrola">
+- Do ZUS: {zl(LP.spol)} + {zl(LP.zdr)} + {zl(LP.narzuty)} = **{zl(RW.zam.zus.saldo)}**.
+- Do urzędu skarbowego: **{zl(RW.zam.us.saldo)}**.
+- Rachunek bieżący: 5 000 − {zl(LP.netto)} = **{zl(RW.zam.rb.saldo)}**.
+- Koszt zatrudnienia: {zl(LP.brutto)} + {zl(LP.narzuty)} = **{zl(LP.koszt)}**.
+
+<Dlaczego>
+Pieniądze z brutto rozchodzą się w trzy strony: pracownik, ZUS, urząd. Suma musi dać brutto: {zl(LP.netto)} + {zl(LP.spol + LP.zdr)} + {zl(LP.zaliczka)} = {zl(LP.brutto)}.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KW} operacje={OW}>
+każde „T” to jedno konto. Konto „Rozrachunki z tytułu wynagrodzeń” kończy z saldem zero: firma rozliczyła się z pracownikiem. Dwa konta rozrachunków publicznoprawnych pokazują, ile firma ma jeszcze przelać. Kwoty mają grosze, bo tak wychodzą procenty z listy płac.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Kosztem jest **brutto**, a nie netto. Potrącenia nie zmniejszają kosztu.
+- Narzuty pracodawcy **nie** idą na „Rozrachunki z tytułu wynagrodzeń”. Pracownik ich nie dostaje.
+- Składki pracownika i składki pracodawcy to dwie różne kwoty, choć emerytalna ma u obu 9,76%.
+</Ramka>
+
+<a id="polecenie-potracenia" class="k-anchor"></a>
+
+## Ile wolno potrącić z pensji
+
+Po składkach i zaliczce na podatek pracodawca może potrącić jeszcze inne kwoty. Kodeks pracy (art. 87) wymienia je zamkniętą listą i każdej daje górny limit.
+
+| Co potrąca się z pensji | Ile najwyżej |
+|---|---|
+| alimenty z wyroku sądu | 3/5 wynagrodzenia |
+| inne długi ściągane przez komornika | 1/2 wynagrodzenia |
+| zaliczki pieniężne udzielone pracownikowi | 1/2 wynagrodzenia |
+| kary pieniężne z art. 108 Kodeksu pracy | w granicach z art. 108 |
+
+**Jak czytać:** limit liczy się od wynagrodzenia **po** odjęciu składek i zaliczki na podatek, czyli od netto. Przykład: netto 4 000 zł. Alimenty można potrącić najwyżej do 3/5 · 4 000 = 2 400 zł. Zaliczkę na zakupy do 1/2 · 4 000 = 2 000 zł.
+
+<Ramka kind="pulapka" tytul="kary pieniężne">
+- Konspekt podaje, że kary potrąca się „w pełnej wysokości”. Kodeks pracy mówi inaczej.
+- Art. 87 § 4 odsyła do art. 108. Według art. 108 § 3 kara za jedno przewinienie nie może przekroczyć jednodniowego wynagrodzenia.
+- Wszystkie kary razem nie mogą przekroczyć 1/10 wynagrodzenia do wypłaty po potrąceniu alimentów, egzekucji i zaliczek.
+- Karę można dostać za łamanie BHP i przepisów przeciwpożarowych, nieusprawiedliwioną nieobecność, przyjście do pracy po alkoholu albo picie w pracy.
+- Na kolokwium podaj obie rzeczy: z czego wynika limit (art. 108) i jaki jest.
+</Ramka>
+
+<a id="polecenie-pracownicy" class="k-anchor"></a>
+
+## Pozostałe rozrachunki z pracownikami
+
+Pracownik dostaje z kasy 250 zł i jedzie kupić materiały. Albo dostaje 600 zł na delegację. Do czasu rozliczenia ma cudze pieniądze, więc jest winien firmie. Takie sprawy zbiera konto **Pozostałe rozrachunki z pracownikami**.
+
+<Ramka kind="zapamietaj">
+- Wypłata zaliczki: **Wn Pozostałe rozrachunki z pracownikami, Ma Kasa**. Pracownik jest winien rozliczenie.
+- Rozliczenie zakupów albo delegacji: **Wn konto kosztu (albo składnika), Ma Pozostałe rozrachunki z pracownikami**.
+- Zwrot niewykorzystanej części: **Wn Kasa, Ma Pozostałe rozrachunki z pracownikami**.
+- Dopłata do pracownika, gdy wydał więcej: **Wn Pozostałe rozrachunki z pracownikami, Ma Kasa**.
+- Saldo po Wn: pracownik jest winien firmie. Saldo po Ma: firma jest winna pracownikowi.
+</Ramka>
+
+<Rozwiazanie tytul="Zaliczki, delegacja i niedobór" zrodlo="konspekt „Rozrachunki z pracownikami”, Przykład 2">
+<div slot="tresc">
+
+Kasa: saldo początkowe 1 200 zł. Konto „Rozliczenie niedoborów i szkód”: saldo początkowe 300 zł.
+
+1. Wypłacono pracownikowi X z kasy zaliczkę na zakup materiałów: 250 zł.
+2. Wypłacono pracownikowi Y z kasy zaliczkę na delegację służbową: 600 zł.
+3. Przyjęto materiały kupione przez X do bezpośredniego zużycia: 225 zł.
+4. X wpłacił do kasy niewykorzystaną część zaliczki: … zł.
+5. Y przedstawił rozliczenie kosztów podróży służbowej: 650 zł.
+6. Wypłacono z kasy pracownikowi Y: 50 zł.
+7. Obciążono pracownika Z należnością z tytułu zawinionego niedoboru: 300 zł.
+
+</div>
+
+<div slot="plan">
+
+1. Każda wypłata zaliczki tworzy dług pracownika wobec firmy.
+2. Każde rozliczenie zamienia ten dług na koszt.
+3. Kwotę w punkcie 4 liczymy z różnicy: zaliczka minus wydatki.
+4. Na koniec sprawdzamy, kto komu jest jeszcze winien.
+
+</div>
+
+<Krok tytul="Operacje 1 i 2: zaliczki">
+- 1) **Wn Pozostałe rozrachunki z pracownikami 250, Ma Kasa 250**.
+- 2) **Wn Pozostałe rozrachunki z pracownikami 600, Ma Kasa 600**.
+
+<Dlaczego>
+Gotówka wychodzi z kasy, więc kasa maleje po Ma. To jeszcze nie koszt. Firma nie wie, na co pracownik wyda pieniądze. Na razie ma u niego należność, a ta rośnie po Wn.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacje 3 i 4: X rozlicza zakup">
+- 3) **Wn Zużycie materiałów i energii 225, Ma Pozostałe rozrachunki z pracownikami 225**.
+- 4) Zwrot: 250 − 225 = **25**. **Wn Kasa 25, Ma Pozostałe rozrachunki z pracownikami 25**.
+
+<Dlaczego>
+Materiały idą od razu do zużycia, więc nie przyjmujemy ich do magazynu, tylko zapisujemy koszt zużycia. X rozliczył 225 zł, więc jego dług maleje po Ma. Z zaliczki zostało mu 25 zł i oddaje je do kasy. Teraz X ma saldo zero.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacje 5 i 6: Y rozlicza delegację">
+- 5) **Wn Pozostałe koszty rodzajowe 650, Ma Pozostałe rozrachunki z pracownikami 650**.
+- 6) **Wn Pozostałe rozrachunki z pracownikami 50, Ma Kasa 50**.
+
+<Dlaczego>
+Y wydał 650 zł, a dostał 600 zł. Po rozliczeniu firma jest mu winna 50 zł. Wypłata z kasy zamyka sprawę: 600 − 650 + 50 = 0.
+</Dlaczego>
+
+<Dlaczego typ="umowa">
+Podróże służbowe w układzie rodzajowym należą do „Pozostałych kosztów rodzajowych”. Niektóre firmy mają na nie osobne konto „Podróże służbowe”. Oba zapisy są poprawne.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 7: niedobór pracownika Z">
+**Wn Pozostałe rozrachunki z pracownikami 300, Ma Rozliczenie niedoborów i szkód 300**.
+
+<Dlaczego>
+Saldo 300 na koncie „Rozliczenie niedoborów i szkód” to brak, który czekał na decyzję. Decyzja zapadła: winny jest pracownik Z i musi oddać pieniądze. Firma ma do niego należność (Wn), a sprawa niedoboru jest zamknięta (Ma).
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Kontrola">
+- Kasa: 1 200 − 250 − 600 + 25 − 50 = **{zl(RP.zam.kasa.saldo)}**.
+- Pozostałe rozrachunki z pracownikami: X = 0, Y = 0, Z = 300. Razem **{zl(RP.zam.prp.saldo)}** po Wn.
+
+<Dlaczego>
+Na koncie syntetycznym widać tylko sumę. Kto ile jest winien, pokazują konta szczegółowe dla każdego pracownika.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KP} operacje={OP}>
+każde „T” to jedno konto. „Pozostałe rozrachunki z pracownikami” to tu konto aktywne: saldo Wn znaczy, że pracownicy są winni firmie.
+</Konta>
+
+</Rozwiazanie>
+
+### Niedobory, szkody i nadwyżki
+
+**Spis z natury**, czyli inwentaryzacja, to policzenie tego, co naprawdę leży w magazynie. Gdy w magazynie jest mniej niż w księgach, to **niedobór**. Zanim kierownik zdecyduje, kto za niego odpowiada, niedobór czeka na koncie **Rozliczenie niedoborów i szkód**.
+
+<Ramka kind="zapamietaj" tytul="trzy decyzje, trzy konta">
+- **Ubytek w granicach norm** (np. wysychanie, kruszenie) → normalny koszt: **Zużycie materiałów i energii**.
+- **Ubytek ponad normy, niezawiniony** → **Pozostałe koszty operacyjne**.
+- **Niedobór zawiniony przez pracownika** → pracownik oddaje pieniądze: **Pozostałe rozrachunki z pracownikami**.
+</Ramka>
+
+<Rozwiazanie tytul="Niedobór materiałów po spisie" zrodlo="konspekt „Rozrachunki z pracownikami”, Przykład 3">
+<div slot="tresc">
+
+Spis z natury wykazał niedobór materiałów: 3 000 zł. Decyzją kierownika jednostki niedobór podzielono:
+
+- a) ubytek w granicach norm: 400 zł,
+- b) ubytek ponad normy, niezawiniony przez pracowników: 600 zł,
+- c) niedobór zawiniony przez pracownika odpowiedzialnego materialnie: 2 000 zł. Pracownik zgodził się na piśmie spłacić go w dwóch ratach.
+
+Stanu materiałów konspekt nie podaje. Przyjmujemy 10 000 zł.
+
+</div>
+
+<div slot="plan">
+
+1. Niedobór zdejmujemy z materiałów i odkładamy na konto rozliczeniowe.
+2. Każda część decyzji zdejmuje z tego konta swoją kwotę i kieruje ją tam, gdzie należy.
+3. Kontrola: 400 + 600 + 2 000 = 3 000, więc konto rozliczeniowe kończy z zerem.
+
+</div>
+
+<Krok tytul="Operacja 1: niedobór">
+**Wn Rozliczenie niedoborów i szkód 3 000, Ma Materiały 3 000**.
+
+<Dlaczego>
+Materiałów jest mniej, więc konto aktywne maleje po Ma. Na razie nie wiadomo, kto ten brak pokryje. Dlatego nie piszemy kosztu, tylko odkładamy kwotę na konto przejściowe.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: decyzja kierownika">
+- 2a) **Wn Zużycie materiałów i energii 400, Ma Rozliczenie niedoborów i szkód 400**.
+- 2b) **Wn Pozostałe koszty operacyjne 600, Ma Rozliczenie niedoborów i szkód 600**.
+- 2c) **Wn Pozostałe rozrachunki z pracownikami 2 000, Ma Rozliczenie niedoborów i szkód 2 000**.
+
+<Dlaczego>
+Ubytek w normie to coś, co przy pracy z materiałami zdarza się zawsze. Dlatego to zwykły koszt zużycia. Ubytek ponad normę bez winowajcy to strata spoza zwykłej działalności, czyli pozostały koszt operacyjny. Za zawiniony niedobór płaci pracownik, więc firma ma do niego należność. Dwie raty niczego nie zmieniają w tym zapisie. Każda wpłata to później Wn Kasa (albo Rachunek bieżący), Ma Pozostałe rozrachunki z pracownikami.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KN} operacje={ON}>
+każde „T” to jedno konto. „Rozliczenie niedoborów i szkód” jest puste na końcu: cały niedobór dostał swoje miejsce.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="podobny" tytul="nadwyżka">
+Gdy w magazynie jest **więcej** niż w księgach, to nadwyżka. Zapis jest lustrzany: **Wn Materiały, Ma Rozliczenie niedoborów i szkód**. Po decyzji nadwyżkę, której nie da się wyjaśnić, zalicza się zwykle do pozostałych przychodów operacyjnych. Konspekt wymienia nadwyżki w tytule przykładu, ale ich nie liczy.
+</Ramka>
+
+<a id="polecenie-kursy" class="k-anchor"></a>
+
+## Różnice kursowe
+
+Firma sprzedaje wyroby do Niemiec za 10 000 euro i czeka miesiąc na zapłatę. Księgi prowadzi w złotych. W dniu sprzedaży 10 000 euro to jedna kwota w złotych, a w dniu zapłaty inna, bo kurs euro się zmienił. Ta różnica to **różnica kursowa**.
+
+<Ramka kind="zapamietaj" tytul="cztery kursy">
+- **Kurs średni NBP** — kurs, który codziennie ogłasza Narodowy Bank Polski. Służy do przeliczeń w księgach.
+- **Kurs kupna banku** — po tyle bank **kupuje** od firmy euro. Firma sprzedaje euro, gdy dostaje zapłatę i wymienia ją na złote.
+- **Kurs sprzedaży banku** — po tyle bank **sprzedaje** firmie euro. Firma kupuje euro, gdy płaci dostawcy.
+- Kurs kupna jest zawsze niższy od kursu sprzedaży. Na różnicy zarabia bank.
+</Ramka>
+
+Ustawa (art. 30) każe przeliczać rozrachunki w walucie w trzech momentach. Każdy ma swój kurs.
+
+| Moment | Kurs | Przykład |
+|---|---|---|
+| wpisanie do ksiąg (sprzedaż, zakup) | średni NBP z dnia **poprzedzającego** | faktura z 15.10 → kurs średni z 14.10 |
+| zapłata należności | kurs **kupna** banku z dnia zapłaty | klient płaci 10 000 EUR, bank wymienia je na złote |
+| zapłata zobowiązania | kurs **sprzedaży** banku z dnia zapłaty | firma kupuje w banku 10 000 EUR dla dostawcy |
+| dzień bilansowy (gdy nie zapłacono) | średni NBP z dnia bilansowego | 31.12 należność wciąż czeka |
+
+**Jak czytać:** wiersz to jeden moment w życiu rozrachunku. Kolumna „Kurs” mówi, po jakim kursie przeliczyć euro na złote w tym momencie. Gdy przy zapłacie nie ma wymiany waluty (np. euro wpływa na rachunek walutowy), stosuje się kurs średni NBP z dnia poprzedzającego dzień zapłaty.
+
+<Ramka kind="intuicja" tytul="kto zyskuje, kto traci">
+Najpierw pytanie: czy ta zmiana kursu jest dla firmy dobra?
+
+- Firma **dostaje** euro (należność). Euro podrożało → dostaje więcej złotych → **dodatnia** różnica → **przychód finansowy**.
+- Firma **płaci** euro (zobowiązanie). Euro podrożało → płaci więcej złotych → **ujemna** różnica → **koszt finansowy**.
+</Ramka>
+
+| | Kurs spadł | Kurs wzrósł |
+|---|---|---|
+| **Należność** (firma dostaje euro) | ujemna → Koszty finansowe | dodatnia → Przychody finansowe |
+| **Zobowiązanie** (firma płaci euro) | dodatnia → Przychody finansowe | ujemna → Koszty finansowe |
+
+**Jak czytać:** wiersz mówi, czy firma dostaje, czy płaci. Kolumna mówi, w którą stronę zmienił się kurs. W kratce: znak różnicy i konto. Przykład ze slajdu: 100 EUR należności po 4,20 = 420 zł, a przy zapłacie po 4,10 = 410 zł. Firma dostała 10 zł mniej: ujemna różnica, koszt finansowy. To samo dla zobowiązania: firma zapłaciła 10 zł mniej, czyli dodatnia różnica, przychód finansowy.
+
+<Ramka kind="polecenie" tytul="Policz i zaksięguj różnicę kursową">
+1. Ustal, **w jakim kursie** rozrachunek jest teraz w księgach. Przy pierwszym wpisie: średni NBP. Po wycenie na dzień bilansowy: kurs z tej wyceny.
+2. Ustal **nowy kurs**: kupna (zapłata należności), sprzedaży (zapłata zobowiązania), średni NBP (dzień bilansowy).
+3. Policz dwie kwoty w złotych: waluta · stary kurs i waluta · nowy kurs.
+4. Odejmij: nowa kwota − kwota w księgach.
+5. Zdecyduj, czy to dobrze dla firmy (tabela wyżej). Dobrze: przychód finansowy. Źle: koszt finansowy.
+6. Zaksięguj zapłatę w **nowej** kwocie, a różnicę osobnym zapisem na koncie rozrachunku. Należność: dodatnia **Wn Rozrachunki z odbiorcami, Ma Przychody finansowe**, ujemna **Wn Koszty finansowe, Ma Rozrachunki z odbiorcami**. Zobowiązanie: ujemna **Wn Koszty finansowe, Ma Rozrachunki z dostawcami**, dodatnia **Wn Rozrachunki z dostawcami, Ma Przychody finansowe**.
+7. Kontrola: po zapłacie całości konto rozrachunku z tym kontrahentem ma saldo zero.
+</Ramka>
+
+<Rozwiazanie tytul="Eksport za 10 000 EUR, zapłata miesiąc później" zrodlo="konspekt „Różnice kursowe”, Przykład 4">
+<div slot="tresc">
+
+1. W październiku sprzedano w eksporcie wyroby za 10 000 EUR. Kursy z dnia poprzedzającego: kupna banku 3,62, sprzedaży banku 3,71, średni NBP 3,63.
+2. W listopadzie wpłynęła przelewem na rachunek bieżący cała należność. Kursy z dnia zapłaty: kupna banku 3,82, sprzedaży banku 3,87, średni NBP 3,85.
+3. Zaksięgowano powstałą różnicę kursową: … zł.
+
+</div>
+
+<div slot="plan">
+
+1. Wybieramy kurs do wpisania sprzedaży. Z trzech podanych bierzemy jeden: średni NBP.
+2. Wybieramy kurs do zapłaty. Firma dostaje euro i bank wymienia je na złote, więc kurs kupna.
+3. Odejmujemy dwie kwoty w złotych i decydujemy o koncie.
+
+Zadanie celowo podaje po trzy kursy. Pozostałe dwa w każdym momencie to dane, których nie używasz.
+
+</div>
+
+<Krok tytul="Operacja 1: sprzedaż">
+10 000 · 3,63 = {zl(D4.ksiegi)}. **Wn Rozrachunki z odbiorcami {zl(D4.ksiegi)}, Ma Przychody ze sprzedaży produktów {zl(D4.ksiegi)}**.
+
+<Dlaczego>
+Do ksiąg rozrachunek wpisuje się po kursie średnim NBP z dnia poprzedzającego. Wyroby to produkty, więc przychód idzie na „Przychody ze sprzedaży produktów”. VAT-u tu nie ma, bo przy eksporcie poza Polskę stawka wynosi 0%.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: zapłata">
+10 000 · 3,82 = {zl(D4.nowa)}. **Wn Rachunek bieżący {zl(D4.nowa)}, Ma Rozrachunki z odbiorcami {zl(D4.nowa)}**.
+
+<Dlaczego>
+Na rachunek złotowy wpływa tyle złotych, ile bank dał za 10 000 euro. Bank je kupuje, więc stosuje swój kurs kupna. Zapłatę księgujemy w tej kwocie, którą naprawdę widać na wyciągu.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 3: różnica kursowa">
+{zl(D4.nowa)} − {zl(D4.ksiegi)} = **{zl(D4.r)}** na plus. **Wn Rozrachunki z odbiorcami {zl(D4.kwota)}, Ma Przychody finansowe {zl(D4.kwota)}**.
+
+<Dlaczego>
+Po operacji 2 konto odbiorcy ma po Ma o {zl(D4.kwota)} więcej niż po Wn. Odbiorca zapłacił całość, a w złotych wpłynęło więcej, niż było w księgach. Euro podrożało, a firma euro dostawała. To dla niej dobrze, więc różnica jest dodatnia i trafia do przychodów finansowych. Zapis po Wn odbiorcy wyrównuje jego konto do zera.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K4} operacje={O4}>
+każde „T” to jedno konto. Konto odbiorcy kończy z saldem zero: należność rozliczona w całości.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Dzień bilansowy między sprzedażą a zapłatą" zrodlo="konspekt „Różnice kursowe”, Przykład 5">
+<div slot="tresc">
+
+1. W czerwcu sprzedano wyroby za 10 000 EUR. Kursy z dnia poprzedzającego: kupna 4,83, sprzedaży 4,95, średni NBP 4,91.
+2. Jednostka sporządza sprawozdanie finansowe na 30.06. Kursy tego dnia: kupna 4,83, sprzedaży 4,95, średni NBP 4,90.
+3. W lipcu wpłynęła przelewem cała należność. Kursy z dnia zapłaty: kupna 4,75, sprzedaży 4,84, średni NBP 4,80.
+4. Zaksięgowano powstałą różnicę kursową: … zł.
+
+</div>
+
+<div slot="plan">
+
+1. Sprzedaż po kursie średnim z dnia poprzedzającego.
+2. Na 30.06 należność nie jest zapłacona, więc wyceniamy ją po kursie średnim z tego dnia. Powstaje pierwsza różnica.
+3. Przy zapłacie porównujemy kurs kupna z kursem **z wyceny**, a nie z kursem ze sprzedaży. Powstaje druga różnica.
+
+</div>
+
+<Krok tytul="Operacja 1: sprzedaż">
+10 000 · 4,91 = {zl(D5a.ksiegi)}. **Wn Rozrachunki z odbiorcami, Ma Przychody ze sprzedaży produktów: {zl(D5a.ksiegi)}**.
+</Krok>
+
+<Krok tytul="Operacja 2: wycena na 30.06">
+10 000 · 4,90 = {zl(D5a.nowa)}. Różnica: {zl(D5a.nowa)} − {zl(D5a.ksiegi)} = **{zl(D5a.r)}**. **Wn Koszty finansowe {zl(D5a.kwota)}, Ma Rozrachunki z odbiorcami {zl(D5a.kwota)}**.
+
+<Dlaczego>
+Na dzień bilansowy niezapłacone rozrachunki w walucie przelicza się po kursie średnim NBP z tego dnia. Euro potaniało, a firma euro dostanie. Należność jest więc warta mniej w złotych: ujemna różnica, koszt finansowy. Konto odbiorcy maleje po Ma do {zl(D5a.nowa)}.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 3: zapłata">
+10 000 · 4,75 = {zl(D5b.nowa)}. **Wn Rachunek bieżący {zl(D5b.nowa)}, Ma Rozrachunki z odbiorcami {zl(D5b.nowa)}**.
+</Krok>
+
+<Krok tytul="Operacja 4: różnica przy zapłacie">
+W księgach należność stoi po 4,90: {zl(D5b.ksiegi)}. Wpłynęło {zl(D5b.nowa)}. Różnica: {zl(D5b.nowa)} − {zl(D5b.ksiegi)} = **{zl(D5b.r)}**. **Wn Koszty finansowe {zl(D5b.kwota)}, Ma Rozrachunki z odbiorcami {zl(D5b.kwota)}**.
+
+<Dlaczego>
+Porównujemy z kwotą, która jest **teraz** w księgach, czyli po wycenie z 30.06. Gdyby porównać z kursem 4,91 ze sprzedaży, różnica 100 zł zostałaby zaksięgowana drugi raz. Razem obie różnice dają {zl(D5a.kwota)} + {zl(D5b.kwota)} = {zl(D5a.kwota + D5b.kwota)}, czyli dokładnie 49 100 − 47 500.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K5} operacje={O5}>
+każde „T” to jedno konto. Koszty finansowe zbierają dwie różnice: z wyceny i z zapłaty. Konto odbiorcy kończy z zerem.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Zapłata części należności po dniu bilansowym" zrodlo="konspekt „Różnice kursowe”, Przykład 6">
+<div slot="tresc">
+
+1. Sprzedano towary za 5 000 EUR według kursu średniego NBP 3,60.
+2. Na dzień bilansowy nieuregulowaną należność wyceniono. Kursy: kupna 3,65, sprzedaży 3,77, średni NBP 3,67. Zaksięgowano różnicę kursową.
+3. W styczniu wpłynęło na rachunek bieżący 2 000 EUR. Kursy z dnia zapłaty: kupna 4,12, sprzedaży 4,27, średni NBP 4,18.
+4. Zaksięgowano różnicę kursową.
+
+</div>
+
+<div slot="plan">
+
+1. Sprzedaż i wycena tak jak w poprzednim przykładzie.
+2. Przy zapłacie części liczymy różnicę **tylko od zapłaconej części**: 2 000 euro, a nie 5 000.
+3. Reszta należności zostaje w księgach po kursie z wyceny.
+
+</div>
+
+<Krok tytul="Sprzedaż i wycena na dzień bilansowy">
+- 1) 5 000 · 3,60 = {zl(D6a.ksiegi)}. **Wn Rozrachunki z odbiorcami, Ma Przychody ze sprzedaży towarów: {zl(D6a.ksiegi)}**.
+- 2) 5 000 · 3,67 = {zl(D6a.nowa)}. Różnica {zl(D6a.r)} na plus. **Wn Rozrachunki z odbiorcami {zl(D6a.kwota)}, Ma Przychody finansowe {zl(D6a.kwota)}**.
+
+<Dlaczego>
+Euro podrożało, a firma euro dostanie. Należność jest warta więcej: dodatnia różnica. W zapisie 1 brakuje drugiej części sprzedaży towarów (wartości sprzedanych towarów), bo konspekt jej nie podaje.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Zapłata 2 000 EUR i różnica">
+- 3) 2 000 · 4,12 = {zl(D6b.nowa)}. **Wn Rachunek bieżący {zl(D6b.nowa)}, Ma Rozrachunki z odbiorcami {zl(D6b.nowa)}**.
+- W księgach te 2 000 euro stoją po 3,67: 2 000 · 3,67 = {zl(D6b.ksiegi)}.
+- 4) Różnica: {zl(D6b.nowa)} − {zl(D6b.ksiegi)} = **{zl(D6b.r)}** na plus. **Wn Rozrachunki z odbiorcami {zl(D6b.kwota)}, Ma Przychody finansowe {zl(D6b.kwota)}**.
+
+<Dlaczego>
+Pozostałe 3 000 euro jeszcze nie wpłynęły, więc dla nich nie ma różnicy. Zostają w księgach po 3,67: 3 000 · 3,67 = {zl(R6_ZOSTAJE)}. Tyle wynosi saldo konta odbiorcy na końcu.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K6} operacje={O6}>
+każde „T” to jedno konto. Saldo konta odbiorcy, {zl(R6_ZOSTAJE)}, to 3 000 euro po kursie 3,67.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Zapłata zobowiązania w euro" zrodlo="konspekt „Różnice kursowe”, Przykład 7">
+<div slot="tresc">
+
+1. Jednostka ma zobowiązanie za towary: 42 000 zł, czyli 10 000 EUR według kursu średniego 4,20.
+2. W dniu zapłaty kursy: kupna banku 4,72, sprzedaży banku 4,87, średni NBP 4,78. Zaksięgowano różnicę kursową.
+
+Stanu rachunku bieżącego konspekt nie podaje. Przyjmujemy 60 000 zł.
+
+</div>
+
+<div slot="plan">
+
+1. Firma płaci w euro, a ma złote. Kupuje euro w banku, więc kurs sprzedaży banku.
+2. Porównujemy z kwotą w księgach i zastanawiamy się, czy to dla firmy dobrze.
+
+</div>
+
+<Krok tytul="Zapłata i różnica">
+- 1) 10 000 · 4,87 = {zl(D7.nowa)}. **Wn Rozrachunki z dostawcami {zl(D7.nowa)}, Ma Rachunek bieżący {zl(D7.nowa)}**.
+- 2) Różnica: {zl(D7.nowa)} − {zl(D7.ksiegi)} = **{zl(D7.r)}**. **Wn Koszty finansowe {zl(D7.kwota)}, Ma Rozrachunki z dostawcami {zl(D7.kwota)}**.
+
+<Dlaczego>
+Euro podrożało, a firma euro płaci. Musiała wydać więcej złotych, niż było w księgach. To dla niej źle: ujemna różnica, koszt finansowy. Po zapłacie konto dostawcy ma po Wn o {zl(D7.kwota)} więcej, niż wynosił dług. Zapis po Ma wyrównuje je do zera.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K7} operacje={O7}>
+każde „T” to jedno konto. Dostawca zaczyna z saldem {zl(D7.ksiegi)} po Ma i kończy z zerem.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Przy zapłacie **należności** bierzesz kurs **kupna**. Przy zapłacie **zobowiązania** kurs **sprzedaży**. Firma sprzedaje bankowi euro albo je od niego kupuje.
+- Różnicę zawsze liczysz od kwoty, która jest **teraz** w księgach. Po wycenie bilansowej to kurs z wyceny, nie ze sprzedaży.
+- Przy zapłacie części różnicę liczysz tylko od zapłaconej części.
+- Wzrost kursu nie znaczy „przychód”. Dla zobowiązania wzrost kursu to koszt.
+</Ramka>
+
+## Ściąga przed kolokwium
+
+<div class="k-sciaga">
+  <div><b>Należność / zobowiązanie</b>Ktoś winien firmie (aktywa) / firma winna komuś (pasywa). Krótkoterminowe: wszystkie z dostaw i usług plus inne wymagalne w 12 miesięcy.</div>
+  <div><b>Kryteria podziału</b>Terminowość, zasięg terytorialny, przedmiot (za co), podmiot (z kim).</div>
+  <div><b>Wycena</b>Przy powstaniu: wartość nominalna. Dzień bilansowy: kwota wymaganej zapłaty, należności z ostrożnością.</div>
+  <div><b>Odpis aktualizujący</b>Kwota główna: Wn PKO, Ma Odpisy akt. Odsetki: Wn Koszty fin., Ma Odpisy akt. Należność zostaje na koncie.</div>
+  <div><b>Rozwiązanie odpisu</b>Wn Odpisy akt., Ma PPO (kwota główna) albo Przychody fin. (odsetki).</div>
+  <div><b>Spisanie należności</b>Z odpisem: Wn Odpisy akt., Ma Odbiorcy. Bez odpisu: Wn PKO, Ma Odbiorcy.</div>
+  <div><b>VAT</b>Zakup: naliczony, Wn. Sprzedaż: należny, Ma. Koniec miesiąca: należny − naliczony → do zapłaty urzędowi albo do zwrotu.</div>
+  <div><b>Lista płac</b>Brutto − społeczne (13,71%) − zdrowotna (9% od brutto − społeczne) − zaliczka (12% od podstawy − 300) = netto.</div>
+  <div><b>Księgowanie LP</b>Wn Wynagrodzenia / Ma RzTW (brutto). Potrącenia: Wn RzTW / Ma Rozr. publicznoprawne. Wypłata: Wn RzTW / Ma RB.</div>
+  <div><b>Narzuty</b>20,48% od brutto: Wn Ubezpieczenia społeczne i inne świadczenia, Ma Rozr. z ZUS.</div>
+  <div><b>Potrącenia</b>Alimenty 3/5, egzekucja i zaliczki 1/2, kary w granicach art. 108 KP (łącznie 1/10).</div>
+  <div><b>Zaliczka dla pracownika</b>Wypłata: Wn Pozostałe rozr. z prac., Ma Kasa. Rozliczenie: Wn koszt, Ma Pozostałe rozr. z prac.</div>
+  <div><b>Niedobór</b>Wn Rozl. niedoborów, Ma Materiały. Potem: w normie → zużycie, ponad normę → PKO, zawiniony → pracownik.</div>
+  <div><b>Kursy</b>Wpis: średni NBP z dnia poprzedzającego. Zapłata należności: kupna. Zapłata zobowiązania: sprzedaży. Dzień bilansowy: średni NBP.</div>
+  <div><b>Różnica kursowa</b>Nowa kwota − kwota w księgach. Dobra dla firmy: Przychody fin. Zła: Koszty fin.</div>
+</div>
+
+<Ramka kind="gdzie">
+Wynagrodzenia i ubezpieczenia wrócą w module o kosztach jako dwie pozycje układu rodzajowego. Pozostałe koszty i przychody operacyjne oraz finansowe trafiają do wyniku finansowego. Zużycie materiałów wróci w module o materiałach. Wycena na dzień bilansowy działa tak samo jak przy inwestycjach krótkoterminowych.
+</Ramka>
+
+## Ćwiczenia przed kolokwium
+
+<a id="cwiczenia" class="k-anchor"></a>
+
+<a id="cw-pojecia" class="k-anchor"></a>
+
+### Rodzaje rozrachunków
+
+<Klasyfikator pytanie="Do której grupy należy ten rozrachunek według kryterium podmiotowego?" kategorie={['Z odbiorcami i dostawcami', 'Publicznoprawne', 'Z pracownikami', 'Pozostałe']} elementy={[
+  { tekst: 'Niezapłacona faktura od hurtowni za materiały.', kat: 0, dlaczego: 'Hurtownia to dostawca. To rozrachunek z dostawcą.' },
+  { tekst: 'VAT do zapłaty za listopad.', kat: 1, dlaczego: 'Dług wobec państwa, czyli urzędu skarbowego. To rozrachunek publicznoprawny.' },
+  { tekst: 'Zaliczka wypłacona księgowej na zakup tonerów.', kat: 2, dlaczego: 'Księgowa jest pracownikiem i ma rozliczyć zaliczkę. To rozrachunek z pracownikiem.' },
+  { tekst: 'Składki ZUS potrącone z listy płac.', kat: 1, dlaczego: 'ZUS to instytucja publiczna. Składki to rozrachunek publicznoprawny, choć pochodzą z pensji.' },
+  { tekst: 'Klient nie zapłacił za usługę serwisową.', kat: 0, dlaczego: 'Klient to odbiorca usługi. To rozrachunek z odbiorcą.' },
+  { tekst: 'Pożyczka udzielona innej firmie, która nie jest klientem ani dostawcą.', kat: 3, dlaczego: 'Nie dotyczy dostaw, państwa ani pracowników. To pozostałe rozrachunki.' },
+  { tekst: 'Niedobór zawiniony przez magazyniera.', kat: 2, dlaczego: 'Magazynier jest pracownikiem i musi oddać pieniądze. To pozostałe rozrachunki z pracownikami.' },
+]} />
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Firma sprzedała towar z terminem zapłaty 15 miesięcy. Jaka to należność w bilansie?', opcje: ['Długoterminowa, bo termin jest dłuższy niż 12 miesięcy', 'Krótkoterminowa, bo to należność z tytułu dostaw i usług', 'Żadna, bo jeszcze nie jest wymagalna'], dobra: 1, dlaczego: 'Należności z tytułu dostaw i usług są krótkoterminowe zawsze, bez względu na termin. Granica 12 miesięcy dotyczy tylko innych tytułów.' },
+  { q: 'Niezapłacona pensja pracownika z Polski to według kryterium przedmiotowego rozrachunek:', opcje: ['z tytułu wynagrodzeń', 'z pracownikami', 'krajowy'], dobra: 0, dlaczego: 'Kryterium przedmiotowe pyta „za co?”: za pracę, czyli z tytułu wynagrodzeń. „Z pracownikami” to kryterium podmiotowe (z kim). „Krajowy” to kryterium zasięgu terytorialnego.' },
+  { q: 'W jakiej wartości wpisuje się należność do ksiąg w dniu sprzedaży?', opcje: ['W kwocie wymaganej zapłaty z ostrożnością', 'W wartości rynkowej', 'W wartości nominalnej'], dobra: 2, dlaczego: 'Przy powstaniu: wartość nominalna, czyli kwota z faktury. Kwota wymaganej zapłaty z ostrożnością to wycena na dzień bilansowy.' },
+  { q: 'Jak wycenia się zobowiązania na dzień bilansowy?', opcje: ['W kwocie wymaganej zapłaty', 'W kwocie wymaganej zapłaty pomniejszonej o odpis', 'W wartości nominalnej bez odsetek'], dobra: 0, dlaczego: 'Zobowiązania: kwota wymaganej zapłaty, czyli z należnymi odsetkami. Odpis aktualizujący dotyczy należności, nie zobowiązań.' },
+]} />
+
+<a id="cw-odpisy" class="k-anchor"></a>
+
+### Odpisy aktualizujące należności
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Odbiorca ogłosił upadłość. Firma robi odpis na należność główną 5 000 zł. Jaki zapis?', opcje: ['Wn Pozostałe koszty operacyjne 5 000, Ma Rozrachunki z odbiorcami 5 000', 'Wn Pozostałe koszty operacyjne 5 000, Ma Odpisy aktualizujące należności 5 000', 'Wn Koszty finansowe 5 000, Ma Odpisy aktualizujące należności 5 000'], dobra: 1, dlaczego: 'Kwota główna idzie do pozostałych kosztów operacyjnych, a obniżkę zbiera konto odpisów. Pierwsza odpowiedź zdejmuje należność z konta, a to robi się dopiero przy spisaniu bez odpisu. Trzecia pasowałaby do odsetek.' },
+  { q: 'Odpis dotyczy odsetek od należności: 300 zł. Gdzie trafia koszt?', opcje: ['Pozostałe koszty operacyjne', 'Usługi obce', 'Koszty finansowe'], dobra: 2, dlaczego: 'Odsetki to sprawa finansowa, więc odpis od nich to koszt finansowy. Kwota główna idzie do pozostałych kosztów operacyjnych.' },
+  { q: 'Klient, na którego był odpis 2 000 zł, jednak zapłacił. Jak zaksięgować rozwiązanie odpisu (kwota główna)?', opcje: ['Wn Odpisy aktualizujące należności 2 000, Ma Pozostałe przychody operacyjne 2 000', 'Wn Pozostałe koszty operacyjne 2 000, Ma Odpisy aktualizujące należności 2 000', 'Wn Rachunek bieżący 2 000, Ma Pozostałe przychody operacyjne 2 000'], dobra: 0, dlaczego: 'Odpis znika (Wn konta odpisów), a wcześniejszy koszt odwraca się jako pozostały przychód operacyjny. Druga odpowiedź to nowy odpis. Trzecia myli rozwiązanie odpisu z zapłatą: zapłata to osobny zapis Wn Rachunek bieżący, Ma Rozrachunki z odbiorcami.' },
+  { q: 'Spisujesz nieściągalną należność 1 500 zł. Nie było na nią odpisu. Jaki zapis?', opcje: ['Wn Odpisy aktualizujące należności, Ma Rozrachunki z odbiorcami', 'Wn Pozostałe koszty operacyjne, Ma Rozrachunki z odbiorcami', 'Wn Pozostałe koszty operacyjne, Ma Odpisy aktualizujące należności'], dobra: 1, dlaczego: 'Bez odpisu strata jeszcze nie była kosztem, więc koszt powstaje teraz, a należność znika. Pierwsza odpowiedź pasuje do należności objętej odpisem. Trzecia to tworzenie odpisu, a należność zostałaby na koncie.' },
+  { q: 'Odbiorcy: saldo 40 000. Odpisy aktualizujące należności: saldo 6 000. Ile należności pokaże bilans?', opcje: ['46 000 zł', '40 000 zł', '34 000 zł'], dobra: 2, dlaczego: 'Konto odpisów jest korygujące: odejmuje się je od należności. 40 000 − 6 000 = 34 000. 40 000 pomija odpis. 46 000 dodaje go, jakby był należnością.' },
+]} />
+
+<a id="cw-vat" class="k-anchor"></a>
+
+### VAT
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Faktura za energię: netto 2 000, VAT 460. Na jakim koncie i po której stronie jest VAT?', opcje: ['Rozliczenie należnego VAT, po Ma', 'Rozliczenie naliczonego VAT, po Wn', 'Zużycie materiałów i energii, po Wn'], dobra: 1, dlaczego: 'VAT z zakupu to VAT naliczony. Firma go odliczy, więc stoi po Wn. Należny jest przy sprzedaży. Do kosztu energii idzie tylko netto.' },
+  { q: 'W miesiącu: VAT naliczony 1 800, VAT należny 2 500. Ile i komu?', opcje: ['Firma płaci urzędowi 700 zł', 'Urząd zwraca firmie 700 zł', 'Firma płaci urzędowi 2 500 zł'], dobra: 0, dlaczego: 'Należny − naliczony = 2 500 − 1 800 = 700 na plus, więc firma dopłaca urzędowi. 2 500 pomija odliczenie VAT-u z zakupów.' },
+  { q: 'W miesiącu: VAT naliczony 3 000, VAT należny 1 200. Jaki zapis na koniec miesiąca (po przeksięgowaniach)?', opcje: ['Wn Rozrachunki z tytułu VAT 1 800, Ma Rozrachunki publicznoprawne z US 1 800', 'Wn Rozrachunki publicznoprawne z US 1 800, Ma Rozrachunki z tytułu VAT 1 800', 'Brak zapisu'], dobra: 1, dlaczego: 'Naliczony jest większy, więc urząd jest winien firmie 1 800. Należność od urzędu rośnie po Wn (wiersz 4 schematu). Pierwsza odpowiedź to sytuacja odwrotna.' },
+  { q: 'Odbiorca dostał fakturę: netto 4 000, VAT 920. Ile wynosi przychód ze sprzedaży?', opcje: ['4 920 zł', '4 000 zł', '920 zł'], dobra: 1, dlaczego: 'Przychodem jest netto. VAT należny firma odda urzędowi. 4 920 to kwota, którą jest winien odbiorca.' },
+]} />
+
+<a id="cw-lista" class="k-anchor"></a>
+
+### Lista płac
+
+Brutto: {zl(LP_CW.brutto)} zł. Te same stawki co na wykładzie. Pytania idą po kolei, każde korzysta z poprzedniego wyniku.
+
+<Pytania licznik tag="Ćwiczenia · 6 zadań" tytul="" pytania={[
+  { q: `Ile wynoszą razem składki społeczne pracownika od ${zl(LP_CW.brutto)} zł?`, opcje: [`${zl(LP_CW.spol)} zł`, `${zl(LP_CW.brutto * 0.0976)} zł`, `${zl(LP_CW.narzuty)} zł`], dobra: 0, dlaczego: `9,76% + 1,5% + 2,45% = 13,71%. ${zl(LP_CW.skladki[0].kwota)} + ${zl(LP_CW.skladki[1].kwota)} + ${zl(LP_CW.skladki[2].kwota)} = ${zl(LP_CW.spol)}. ${zl(LP_CW.brutto * 0.0976)} to tylko emerytalna. ${zl(LP_CW.narzuty)} to składki pracodawcy.` },
+  { q: 'Ile wynosi składka zdrowotna?', opcje: [`${zl(LP_CW.brutto * 0.09)} zł`, `${zl(LP_CW.zdr)} zł`, `${zl((LP_CW.podstPit) * 0.09)} zł`], dobra: 1, dlaczego: `Podstawa: ${zl(LP_CW.brutto)} − ${zl(LP_CW.spol)} = ${zl(LP_CW.podstZdr)}. 9%: ${zl(LP_CW.zdr)}. ${zl(LP_CW.brutto * 0.09)} liczy od brutto. ${zl(LP_CW.podstPit * 0.09)} odejmuje jeszcze koszty uzyskania, a tych przy zdrowotnej się nie odejmuje.` },
+  { q: 'Ile wynosi podstawa opodatkowania?', opcje: [`${zl(LP_CW.podstZdr)} zł`, `${zl(LP_CW.podstPit - LP_CW.zdr)} zł`, `${zl(LP_CW.podstPit)} zł`], dobra: 2, dlaczego: `${zl(LP_CW.podstZdr)} − 250 = ${zl(LP_CW.podstPit)}. Pierwsza odpowiedź pomija koszty uzyskania. Druga odejmuje też składkę zdrowotną, której od podstawy się nie odejmuje.` },
+  { q: 'Ile wynosi zaliczka na podatek?', opcje: [`${zl(LP_CW.zaliczka)} zł`, `${zl(LP_CW.podatek)} zł`, `${zl((LP_CW.podstPit - 300) * 0.12)} zł`], dobra: 0, dlaczego: `12% od ${zl(LP_CW.podstPit)} = ${zl(LP_CW.podatek)}. Minus 300 = ${zl(LP_CW.zaliczka)}. ${zl(LP_CW.podatek)} pomija kwotę zmniejszającą. Trzecia odpowiedź odejmuje 300 od podstawy, a trzeba od podatku.` },
+  { q: 'Ile pracownik dostanie na konto?', opcje: [`${zl(LP_CW.brutto - LP_CW.spol - LP_CW.zaliczka)} zł`, `${zl(LP_CW.netto)} zł`, `${zl(LP_CW.brutto - LP_CW.potracenia - LP_CW.narzuty)} zł`], dobra: 1, dlaczego: `${zl(LP_CW.brutto)} − ${zl(LP_CW.spol)} − ${zl(LP_CW.zdr)} − ${zl(LP_CW.zaliczka)} = ${zl(LP_CW.netto)}. Pierwsza odpowiedź zapomina o składce zdrowotnej. Trzecia odejmuje też składki pracodawcy, a tych pracownik nie płaci.` },
+  { q: 'Ile kosztuje firmę zatrudnienie tego pracownika (brutto + narzuty 20,48%)?', opcje: [`${zl(LP_CW.brutto)} zł`, `${zl(LP_CW.brutto + LP_CW.spol)} zł`, `${zl(LP_CW.koszt)} zł`], dobra: 2, dlaczego: `Narzuty: ${zl(LP_CW.brutto)} · 20,48% = ${zl(LP_CW.narzuty)}. Koszt: ${zl(LP_CW.brutto)} + ${zl(LP_CW.narzuty)} = ${zl(LP_CW.koszt)}. Druga odpowiedź dodaje składki pracownika, a te są już w brutto.` },
+]} />
+
+<a id="cw-wynagrodzenia" class="k-anchor"></a>
+
+### Wynagrodzenia i pozostałe rozrachunki z pracownikami na kontach
+
+<CwiczenieKsiegowanie tytul="Zaksięguj listę płac i delegację" konta={KCW} operacje={OCW} typy={false}>
+Pracownik dostaje zaliczkę na delegację, potem firma księguje listę płac na {zl(LP_CW.brutto)} zł brutto, a pracownik rozlicza delegację. Rozrachunki publicznoprawne są tu jednym kontem.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Jakim zapisem księguje się wynagrodzenie brutto z listy płac?', opcje: ['Wn Rozrachunki z tytułu wynagrodzeń, Ma Wynagrodzenia', 'Wn Wynagrodzenia, Ma Rachunek bieżący', 'Wn Wynagrodzenia, Ma Rozrachunki z tytułu wynagrodzeń'], dobra: 2, dlaczego: 'Koszt rośnie po Wn, dług wobec pracownika po Ma. Pierwsza odpowiedź ma odwrócone strony. Druga pomija rozrachunek: pieniądze wychodzą dopiero przy wypłacie i tylko netto.' },
+  { q: 'Gdzie trafiają składki pracodawcy?', opcje: ['Wn Ubezpieczenia społeczne i inne świadczenia, Ma Rozrachunki publicznoprawne', 'Wn Rozrachunki z tytułu wynagrodzeń, Ma Rozrachunki publicznoprawne', 'Wn Wynagrodzenia, Ma Rozrachunki z tytułu wynagrodzeń'], dobra: 0, dlaczego: 'To osobny koszt firmy i dług wobec ZUS. Druga odpowiedź to potrącenie z pensji, czyli składka pracownika. Trzecia dopisałaby narzuty do pensji pracownika.' },
+  { q: 'Pracownik dostał 500 zł zaliczki, a wydał 520 zł na materiały do zużycia. Co dalej?', opcje: ['Pracownik oddaje 20 zł do kasy', 'Firma dopłaca pracownikowi 20 zł: Wn Pozostałe rozrachunki z pracownikami, Ma Kasa', 'Firma księguje koszt 500 zł i nic więcej'], dobra: 1, dlaczego: 'Pracownik wydał więcej, niż dostał, więc firma jest mu winna 20 zł. Koszt to 520, nie 500.' },
+  { q: 'Niedobór zawiniony przez pracownika: 1 200 zł. Jaki zapis po decyzji kierownika?', opcje: ['Wn Pozostałe koszty operacyjne, Ma Rozliczenie niedoborów i szkód', 'Wn Zużycie materiałów i energii, Ma Rozliczenie niedoborów i szkód', 'Wn Pozostałe rozrachunki z pracownikami, Ma Rozliczenie niedoborów i szkód'], dobra: 2, dlaczego: 'Pracownik odda pieniądze, więc firma ma do niego należność. Pozostałe koszty operacyjne są dla ubytków ponad normy bez winnego. Zużycie materiałów jest dla ubytków w granicach norm.' },
+]} />
+
+<a id="cw-potracenia" class="k-anchor"></a>
+
+### Potrącenia
+
+<Pytania licznik tag="Ćwiczenia · 3 zadania" tytul="" pytania={[
+  { q: 'Wynagrodzenie po składkach i zaliczce na podatek: 3 500 zł. Ile najwyżej można potrącić na alimenty?', opcje: ['1 750 zł', '2 100 zł', '3 500 zł'], dobra: 1, dlaczego: 'Alimenty: do 3/5. 3 500 : 5 = 700, a 700 · 3 = 2 100. 1 750 to połowa, czyli limit dla innych długów i zaliczek.' },
+  { q: 'Ta sama pensja. Pracodawca chce potrącić niespłaconą zaliczkę 2 000 zł. Ile może potrącić w tym miesiącu?', opcje: ['1 750 zł', '2 000 zł', '350 zł'], dobra: 0, dlaczego: 'Zaliczki: do 1/2 wynagrodzenia, czyli 3 500 : 2 = 1 750. Resztę potrąci w następnym miesiącu. 350 to 1/10, limit dla kar.' },
+  { q: 'Od jakiej kwoty liczy się limity potrąceń?', opcje: ['Od wynagrodzenia brutto', 'Od wynagrodzenia po odliczeniu składek i zaliczki na podatek', 'Od kosztu zatrudnienia'], dobra: 1, dlaczego: 'Najpierw odejmuje się składki i zaliczkę na podatek (art. 87 § 1 Kodeksu pracy). Limity liczy się od tego, co zostaje.' },
+]} />
+
+<a id="cw-kursy" class="k-anchor"></a>
+
+### Różnice kursowe
+
+<Pytania licznik tag="Ćwiczenia · 6 zadań" tytul="" pytania={[
+  { q: 'Klient płaci należność w euro, a firma wymienia euro na złote. Jaki kurs?', opcje: ['Kurs kupna banku', 'Kurs sprzedaży banku', 'Kurs średni NBP z dnia poprzedzającego'], dobra: 0, dlaczego: 'Bank kupuje od firmy euro, więc stosuje kurs kupna. Kurs sprzedaży jest dla zapłaty zobowiązań. Kurs średni z dnia poprzedzającego jest do wpisania rozrachunku do ksiąg.' },
+  { q: `Należność 2 000 EUR w księgach po 4,30. Zapłata po kursie kupna 4,18. Jaka różnica?`, opcje: [`Dodatnia ${zl(CK1.kwota)} zł, przychód finansowy`, `Ujemna ${zl(CK1.kwota)} zł, koszt finansowy`, 'Brak różnicy'], dobra: 1, dlaczego: `${zl(CK1.nowa)} − ${zl(CK1.ksiegi)} = ${zl(CK1.r)}. Firma dostała mniej złotych, niż było w księgach: koszt finansowy.` },
+  { q: `Zobowiązanie 3 000 EUR w księgach po 4,25. Zapłata po kursie sprzedaży 4,31. Jaka różnica?`, opcje: [`Dodatnia ${zl(CK2.kwota)} zł, przychód finansowy`, `Ujemna ${zl(CK2.kwota)} zł, koszt finansowy`, `Ujemna ${zl(3000 * 0.06 + 30)} zł, koszt finansowy`], dobra: 1, dlaczego: `${zl(CK2.nowa)} − ${zl(CK2.ksiegi)} = ${zl(CK2.r)}. Firma zapłaciła więcej złotych, niż było w księgach. Przy zobowiązaniu to źle: koszt finansowy. Wzrost kursu jest dla płacącego niekorzystny.` },
+  { q: `Należność 1 000 EUR w księgach po 4,10. Na dzień bilansowy średni NBP 4,20, kurs kupna 4,15. Jaki zapis?`, opcje: [`Wn Rozrachunki z odbiorcami ${zl(CK3.kwota)}, Ma Przychody finansowe ${zl(CK3.kwota)}`, 'Wn Rozrachunki z odbiorcami 50, Ma Przychody finansowe 50', `Wn Koszty finansowe ${zl(CK3.kwota)}, Ma Rozrachunki z odbiorcami ${zl(CK3.kwota)}`], dobra: 0, dlaczego: `Na dzień bilansowy: kurs średni NBP. 1 000 · 4,20 = ${zl(CK3.nowa)}, w księgach ${zl(CK3.ksiegi)}. Należność wzrosła o ${zl(CK3.kwota)}: przychód finansowy. 50 zł wychodzi po kursie kupna, a ten jest tylko przy zapłacie.` },
+  { q: 'Należność wyceniona na dzień bilansowy po 3,67. W styczniu zapłata po kursie kupna 4,12. Od jakiego kursu liczysz różnicę?', opcje: ['Od kursu ze sprzedaży', 'Od kursu z wyceny bilansowej, 3,67', 'Od kursu średniego z dnia zapłaty'], dobra: 1, dlaczego: 'Różnicę liczy się od kwoty, która jest teraz w księgach, czyli po wycenie. Od kursu ze sprzedaży część różnicy policzyłoby się dwa razy.' },
+  { q: 'Należność 5 000 EUR. Klient płaci tylko 1 000 EUR. Od ilu euro liczysz różnicę przy tej zapłacie?', opcje: ['Od 5 000 EUR', 'Od 4 000 EUR', 'Od 1 000 EUR'], dobra: 2, dlaczego: 'Różnica powstaje tylko na zapłaconej części. Reszta zostaje w księgach po dotychczasowym kursie.' },
+]} />
+
+<CwiczenieKsiegowanie tytul="Zaksięguj sprzedaż i zakup w euro" konta={KCK} operacje={OCK} typy={false}>
+Firma sprzedaje wyroby za 2 000 EUR i dostaje zapłatę po spadku kursu. Potem płaci dostawcy 3 000 EUR po wzroście kursu. Zobowiązanie wobec dostawcy jest w księgach od początku: 3 000 · 4,25 = {zl(CK2.ksiegi)} zł.
+</CwiczenieKsiegowanie>
+
+## Quiz z teorii
+
+<Pytania licznik tytul="Sprawdź, czy rozumiesz rozrachunki" pytania={[
+  { q: 'Należność to:', opcje: ['pieniądze, które firma jest winna innym', 'pieniądze, które ktoś jest winien firmie', 'pieniądze w kasie i na rachunku'], dobra: 1, dlaczego: 'Należność to prawo firmy do pieniędzy od kogoś. Dług firmy to zobowiązanie. Pieniądze w kasie i na rachunku to środki pieniężne.' },
+  { q: 'Które kryterium dzieli rozrachunki na krajowe i zagraniczne?', opcje: ['Przedmiotowe', 'Podmiotowe', 'Zasięgu terytorialnego'], dobra: 2, dlaczego: 'Krajowe i zagraniczne to podział według miejsca, czyli zasięgu terytorialnego. Przedmiotowe pyta „za co”, podmiotowe „z kim”.' },
+  { q: 'Po co firma robi odpis aktualizujący należność?', opcje: ['Żeby nie pokazywać w bilansie pieniędzy, których raczej nie dostanie', 'Żeby zmniejszyć dług wobec dostawcy', 'Żeby zapłacić mniejszy VAT'], dobra: 0, dlaczego: 'Odpis to ostrożność: należność w bilansie ma pokazać tyle, w ile firma naprawdę wierzy. Zobowiązań się tak nie obniża, a odpis nie dotyczy VAT-u.' },
+  { q: 'Odpis aktualizujący kwotę główną należności trafia do:', opcje: ['kosztów finansowych', 'pozostałych kosztów operacyjnych', 'kosztów rodzajowych'], dobra: 1, dlaczego: 'Kwota główna: pozostałe koszty operacyjne. Odsetki: koszty finansowe.' },
+  { q: 'VAT naliczony to VAT:', opcje: ['z faktur zakupu', 'z faktur sprzedaży', 'zapłacony urzędowi'], dobra: 0, dlaczego: 'Naliczony pochodzi z zakupów i firma go odlicza. Należny pochodzi ze sprzedaży.' },
+  { q: 'Co jest kosztem firmy przy wynagrodzeniach?', opcje: ['Tylko wynagrodzenie netto', 'Wynagrodzenie brutto i składki pracodawcy', 'Wynagrodzenie netto i zaliczka na podatek'], dobra: 1, dlaczego: 'Koszt to brutto („Wynagrodzenia”) i narzuty pracodawcy („Ubezpieczenia społeczne i inne świadczenia”). Netto i zaliczka to tylko części brutto.' },
+  { q: 'Składkę zdrowotną pracownika liczy się od:', opcje: ['brutto', 'brutto po odjęciu składek społecznych pracownika', 'podstawy opodatkowania'], dobra: 1, dlaczego: 'Podstawa zdrowotnej to brutto minus składki emerytalna, rentowa i chorobowa pracownika.' },
+  { q: 'Jakie jest saldo konta „Rozrachunki z tytułu wynagrodzeń” po wypłacie pensji i odprowadzeniu potrąceń na właściwe konta?', opcje: ['Saldo Ma równe brutto', 'Saldo Wn równe potrąceniom', 'Zero'], dobra: 2, dlaczego: 'Brutto po Ma, potrącenia i wypłata po Wn. Razem dają tę samą kwotę, więc saldo wynosi zero. Firma nic nie jest winna pracownikowi.' },
+  { q: 'Firma płaci dostawcy w euro i kupuje euro w banku. Jaki kurs?', opcje: ['Kurs sprzedaży banku', 'Kurs kupna banku', 'Kurs średni NBP z dnia bilansowego'], dobra: 0, dlaczego: 'Bank sprzedaje firmie euro, więc stosuje swój kurs sprzedaży. Kurs kupna jest przy zapłacie należności.' },
+  { q: 'Euro podrożało między zakupem a zapłatą zobowiązania. Różnica kursowa to:', opcje: ['przychód finansowy', 'koszt finansowy', 'pozostały koszt operacyjny'], dobra: 1, dlaczego: 'Firma płaci euro, a euro podrożało, więc zapłaciła więcej złotych. To ujemna różnica kursowa, czyli koszt finansowy.' },
+]} />

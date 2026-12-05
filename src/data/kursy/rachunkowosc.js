@@ -24,7 +24,7 @@ export const MODULES = [
   { nr: 5, slug: 'wynik-finansowy', title: 'Konta wynikowe i wynik finansowy', short: 'Przychody i koszty, sprzedaż w dwóch zapisach, PPO i PKO, przeksięgowanie na wynik, podatek dochodowy i zysk netto.', status: 'live', minutes: 75, cwiczenia: 'cwiczenia' },
   { nr: 6, slug: 'srodki-pieniezne', title: 'Środki pieniężne', short: 'Kasa i raport kasowy, rachunek bieżący i wyciąg, środki pieniężne w drodze, akredytywa, czeki, weksle obce i własne, suma wekslowa i dyskonto.', status: 'live', minutes: 75, cwiczenia: 'cwiczenia' },
   { nr: 7, slug: 'inwestycje-krotkoterminowe', title: 'Inwestycje krótkoterminowe', short: 'Podział inwestycji, cena nabycia, zakup i sprzedaż akcji, wycena na dzień bilansowy według cen rynkowych i według ostrożnej wyceny.', status: 'live', minutes: 55, cwiczenia: 'cwiczenia' },
-  { nr: 8, slug: 'rozrachunki', title: 'Rozrachunki', short: 'Należności i zobowiązania, konta analityczne, storno, rozrachunki z pracownikami, różnice kursowe.', status: 'soon' },
+  { nr: 8, slug: 'rozrachunki', title: 'Rozrachunki', short: 'Należności i zobowiązania, odpisy aktualizujące, VAT, lista płac i rozrachunki z pracownikami, różnice kursowe.', status: 'soon', minutes: 80, cwiczenia: 'cwiczenia' },
   { nr: 9, slug: 'srodki-trwale', title: 'Środki trwałe', short: 'Klasyfikacja, amortyzacja i ulepszenie środka trwałego.', status: 'soon' },
   { nr: 10, slug: 'materialy', title: 'Materiały', short: 'Dokumenty obrotu, wycena i ewidencja materiałów.', status: 'soon' },
   { nr: 11, slug: 'koszty', title: 'Koszty', short: 'Układ rodzajowy i funkcjonalno-kalkulacyjny, działalność pomocnicza.', status: 'soon' },
