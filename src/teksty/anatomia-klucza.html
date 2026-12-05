@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomia klucza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14150f;--text:#ece5d1;--muted:#a9a292;--gold:#d1a13f;--line:#2b2c23;--card:#1b1c15;--red:#c96a4e;--green:#7fa06a;--blue:#6f8fa8;color-scheme:dark;}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Work Sans',-apple-system,'Segoe UI',sans-serif;font-weight:300;font-size:18px;line-height:1.72;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px 120px;}
+header.top{padding:72px 0 36px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:22px;}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(2.3rem,8vw,3.6rem);line-height:1.04;margin:0 0 20px;letter-spacing:-.02em;}
+.lede{font-size:1.14rem;color:var(--muted);line-height:1.68;margin:0;}
+.meta{margin-top:28px;font-size:13px;color:var(--muted);letter-spacing:.04em;}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(1.5rem,4.6vw,2rem);line-height:1.18;margin:68px 0 20px;}
+h2 .num{display:block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:10px;}
+h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.2rem;margin:40px 0 12px;color:#fff;}
+strong{font-weight:500;color:#fff;}
+a{color:var(--gold);}
+.box{border:1px solid var(--line);background:var(--card);padding:18px 20px;margin:30px 0;}
+.box .bt{font-family:'Fraunces',serif;color:var(--gold);margin-bottom:8px;}
+.box p{margin:0 0 10px;} .box p:last-child{margin-bottom:0;}
+.box ul{margin:0;padding-left:20px;} .box li{margin-bottom:6px;}
+/* statusy */
+.tags{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0 0;font-size:.92rem;line-height:1.5;}
+.tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:3px 8px;border:1px solid var(--line);white-space:nowrap;align-self:start;}
+.tag.w{color:var(--green);} .tag.u{color:var(--blue);} .tag.z{color:var(--gold);} .tag.s{color:var(--red);}
+/* liczby */
+.nums{margin:34px 0;border:1px solid var(--line);}
+.nums .nhead{padding:12px 18px;border-bottom:1px solid var(--line);font-family:'Fraunces',serif;color:#fff;font-size:1.05rem;}
+.nums .nrow{display:flex;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:baseline;}
+.nums .nrow:last-child{border-bottom:none;}
+.nums .n{font-family:'Fraunces',serif;font-size:1.3rem;color:var(--gold);flex:0 0 132px;line-height:1.1;font-variant-numeric:tabular-nums;}
+.nums .d{font-size:.92rem;line-height:1.5;}
+/* oś czasu */
+.tl{border-left:1px solid var(--line);padding-left:20px;margin:30px 0;}
+.tl .ev{margin-bottom:22px;position:relative;}
+.tl .ev:before{content:"";position:absolute;left:-25px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);}
+.tl .ev.crit:before{background:var(--red);}
+.tl .ev.after:before{background:var(--blue);}
+.tl .yr{font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600;text-transform:uppercase;}
+.tl .ev.crit .yr{color:var(--red);}
+.tl .ev.after .yr{color:var(--blue);}
+.tl .txt{font-size:.94rem;line-height:1.55;}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.8rem;color:var(--muted);margin:-10px 0 24px;}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;}
+.legend .lg:before{background:var(--gold);} .legend .lb:before{background:var(--blue);}
+/* wykres słupkowy poziomy */
+.bars{margin:30px 0;} .bars .bt{font-family:'Fraunces',serif;color:#fff;margin-bottom:14px;font-size:1.05rem;}
+.bars .row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:.85rem;}
+.bars .lab{flex:0 0 150px;color:var(--muted);line-height:1.3;} .bars .track{flex:1;background:var(--card);height:16px;}
+.bars .fill{height:100%;background:var(--gold);} .bars .fill.red{background:var(--red);} .bars .fill.blue{background:var(--blue);} .bars .fill.green{background:var(--green);}
+.bars .val{flex:0 0 64px;text-align:right;font-variant-numeric:tabular-nums;}
+.bars .grp{margin-bottom:16px;} .bars .gl{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;}
+.caption{font-size:.8rem;color:var(--muted);margin-top:10px;line-height:1.5;}
+/* dwie strony sporu */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:30px 0;}
+.twocol .side{border:1px solid var(--line);background:var(--card);padding:16px 18px;font-size:.9rem;line-height:1.55;}
+.twocol .side .st{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+.twocol .side.a .st{color:var(--red);} .twocol .side.b .st{color:var(--green);}
+.twocol .side p{margin:0 0 8px;} .twocol .side p:last-child{margin-bottom:0;}
+/* schemat SVG */
+figure.diag{margin:34px 0;border:1px solid var(--line);background:var(--card);padding:18px;}
+figure.diag svg{width:100%;max-width:540px;height:auto;display:block;margin:0 auto;}
+figure.diag figcaption{font-size:.8rem;color:var(--muted);margin-top:12px;line-height:1.5;}
+blockquote{margin:30px 0;padding:4px 0 4px 20px;border-left:2px solid var(--gold);font-family:'Fraunces',serif;font-size:1.15rem;line-height:1.5;color:#fff;}
+blockquote cite{display:block;font-family:'Work Sans',sans-serif;font-style:normal;font-size:.8rem;color:var(--muted);margin-top:8px;}
+hr.sep{border:none;border-top:1px solid var(--line);margin:56px 0;}
+/* źródła — bez numeracji */
+ul.sources{list-style:none;padding:0;font-size:.85rem;color:var(--muted);line-height:1.6;}
+ul.sources li{margin-bottom:10px;padding-left:14px;border-left:1px solid var(--line);}
+ul.sources a{color:var(--muted);word-break:break-word;}
+.srch{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:30px 0 12px;}
+footer.end{margin-top:70px;padding-top:30px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);}
+footer.end p{margin:0 0 10px;}
+/* elementy ułatwiające skupienie */
+.tldr{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--card);padding:18px 22px 16px;margin:34px 0;}
+.tldr .bt,.keep .bt{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px;}
+.tldr ul{margin:0;padding:0;list-style:none;}
+.tldr li{position:relative;padding-left:20px;margin-bottom:9px;font-size:.96rem;line-height:1.55;}
+.tldr li:before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:var(--gold);}
+.tldr .tm{font-size:.82rem;color:var(--muted);margin:12px 0 0;}
+.stop{margin:60px 0;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);}
+.stop .sl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:14px;}
+.stop .sc{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.stop .sh{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1rem;margin-bottom:6px;}
+.stop p{margin:0;font-size:.92rem;line-height:1.58;}
+.stop .sb{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);}
+.check{margin:44px 0;padding:16px 20px 18px;border:1px dashed var(--line);}
+.check .cl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:8px;}
+.check .q{font-family:'Fraunces',Georgia,serif;color:#fff;font-size:1.08rem;line-height:1.45;margin:0 0 6px;}
+.check .hint{font-size:.8rem;color:var(--muted);margin:0 0 12px;}
+.check details summary{cursor:pointer;display:inline-block;font-size:.85rem;font-weight:500;color:var(--gold);border:1px solid var(--line);padding:5px 12px;list-style:none;}
+.check details summary::-webkit-details-marker{display:none;}
+.check details summary .hide{display:none;}
+.check details[open] summary .show{display:none;}
+.check details[open] summary .hide{display:inline;}
+.check details[open] summary{margin-bottom:12px;}
+.check details p{margin:0;font-size:.95rem;line-height:1.62;}
+.check + .check{margin-top:-28px;border-top:none;}
+.keep{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--card);padding:20px 22px;margin:48px 0 30px;}
+.keep ol{counter-reset:k;list-style:none;padding:0;margin:0;}
+.keep li{counter-increment:k;position:relative;padding-left:36px;margin-bottom:12px;font-size:.96rem;line-height:1.55;}
+.keep li:last-child{margin-bottom:0;}
+.keep li:before{content:counter(k);position:absolute;left:0;top:-3px;font-family:'Fraunces',Georgia,serif;color:var(--gold);font-size:1.3rem;}
+@media (max-width:560px){.stop .sc{grid-template-columns:1fr;gap:14px;} body{font-size:17px;} .nums .n{flex:0 0 96px;font-size:1.08rem;} .bars .lab{flex:0 0 100px;font-size:.78rem;} .bars .val{flex:0 0 54px;font-size:.78rem;} .twocol{grid-template-columns:1fr;} .tags{grid-template-columns:1fr;gap:4px;} .tags .tag{justify-self:start;margin-top:8px;}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top">
+  <div class="kicker">Artykuł badawczy · część dziewiąta</div>
+  <h1>Anatomia klucza</h1>
+  <p class="lede">Komputer kwantowy nie sprawi, że blockchain zniknie. Może za to ukraść monety, których klucz publiczny leży na widoku, a dotyczy to dziś mniej więcej jednej trzeciej wszystkich bitcoinów. Sprawdzamy, co naprawdę grozi kryptowalutom, kto mógłby zbudować taką maszynę i dlaczego najtrudniejsza część obrony to nie fizyka, tylko porozumienie między ludźmi.</p>
+  <div class="meta">Grudzień 2026 · czas czytania ok. 29 minut</div>
+</header>
+
+<p>31 marca 2026 roku Google opublikował pracę o tym, jak komputer kwantowy mógłby złamać kryptografię bitcoina. Taka praca nie byłaby niczym niezwykłym, gdyby nie jeden szczegół. Autorzy nie pokazali w niej najważniejszego elementu, czyli samego przepisu na atak.</p>
+
+<p>Zamiast tego dołączyli tak zwany dowód z wiedzą zerową. To matematyczna sztuczka, która pozwala każdemu sprawdzić, że ktoś zna rozwiązanie, bez poznawania tego rozwiązania. Zespół Google Quantum AI napisał, że przed publikacją skonsultował się z rządem USA. Celem było to, żeby wyniki dało się zweryfikować, ale żeby nie stały się instrukcją dla przestępców.</p>
+
+<p>Tak zwykle postępuje się z lukami w oprogramowaniu: najpierw ostrzega się producenta, dopiero potem świat. Tym razem „producentem” była cała branża kryptowalut. Wśród współautorów byli Justin Drake z Ethereum Foundation i kryptograf Dan Boneh ze Stanfordu.</p>
+
+<p>Przyznam, że wcześniej ten temat mnie nie przekonywał. Co jakiś czas słyszałem, że komputery kwantowe „rozwalą bitcoina” i że blockchain przestanie istnieć. Wydawało mi się to dziwne. Ktoś, kto ma maszynę zdolną łamać szyfry świata, miałby się brać akurat za kryptowaluty? Przecież w bankach leży znacznie więcej pieniędzy. A skąd grupa przestępcza czy terrorystyczna miałaby wziąć sprzęt, na który stać tylko największe firmy technologiczne?</p>
+
+<p>Te pytania są dobre. Część mojej intuicji okazała się trafna, ale część była zbudowana na błędnym założeniu. Łatwo nam myśleć, że złodziej z supermaszyną wybiera cel tak, jak włamywacz wybiera bank: tam, gdzie leży najwięcej. Komputer kwantowy działa jednak inaczej. Nie wchodzi wszędzie. Otwiera tylko jeden rodzaj zamka. A bitcoin ma ten zamek wystawiony na widok publiczny od 2009 roku.</p>
+
+<p>Teza tego tekstu brzmi tak: <strong>komputer kwantowy nie zniszczy blockchaina jako technologii, ale może ukraść monety, których klucz publiczny jest już ujawniony. Kryptowaluty nie są najcenniejszym celem. Są celem najsłabiej bronionym, bo nikt nie może ich odgórnie przenieść w bezpieczne miejsce.</strong> Dlatego prawdziwy wyścig nie toczy się w laboratoriach, tylko w społeczności, która musi się dogadać, zanim maszyna powstanie.</p>
+
+<div class="tldr">
+  <div class="bt">W skrócie</div>
+  <ul>
+    <li>Komputer kwantowy łamie tylko określony typ matematyki. Bitcoin używa go do podpisów, więc zagrożone są monety z ujawnionym kluczem publicznym, a nie kopanie ani sam łańcuch bloków.</li>
+    <li>Ujawniony klucz ma ok. 6,9 mln BTC, czyli około jednej trzeciej podaży. Część z nich to monety z czasów Satoshiego, których najpewniej nikt już nie przeniesie.</li>
+    <li>Banki i wojsko są zagrożone tą samą maszyną. Różnica polega na tym, że one mogą wymienić zamki odgórnie, a bitcoin musi przekonać miliony niezależnych właścicieli.</li>
+    <li>Takiej maszyny jeszcze nie ma i nie zbudują jej terroryści. Szacowane wymagania spadły jednak w ciągu roku kilkadziesiąt razy, a część ekspertów mówi o roku 2029.</li>
+  </ul>
+  <p class="tm">Po drodze są dwa przystanki, dobre na przerwę, i krótkie pytania, które pomagają zapamiętać najważniejsze rzeczy.</p>
+</div>
+
+<div class="box">
+  <div class="bt">Zastrzeżenie</div>
+  <p>Ten tekst wyjaśnia technologię i stan wiedzy na grudzień 2026 roku. Nie jest poradą inwestycyjną. Prognozy dotyczące komputerów kwantowych są niepewne i zmieniały się w ostatnich latach bardzo szybko, dlatego przy każdej liczbie mówimy, skąd pochodzi i czego dotyczy.</p>
+</div>
+
+<h2><span class="num">Rozdział pierwszy</span>Strach, który trafił do prospektów</h2>
+
+<p>Obawy o komputery kwantowe przez lata żyły głównie na forach i w filmach na YouTube. W latach 2025 i 2026 przeniosły się do dokumentów, które piszą prawnicy największych instytucji finansowych.</p>
+
+<p>9 maja 2025 roku BlackRock, największy zarządca aktywów na świecie, zaktualizował prospekt swojego funduszu iShares Bitcoin Trust. Wcześniej ryzyko kwantowe było tam wspomniane jednym zdaniem. Po zmianie dostało rozbudowany opis. BlackRock zaznaczył w nim, że ewentualne ulepszenia kryptografii wymagałyby szerokiej koordynacji w zdecentralizowanej społeczności bitcoina. Analitycy przypominali przy tym, że prospekty z natury wyliczają każde możliwe ryzyko. Sam fakt, że temat się tam znalazł, był jednak sygnałem.</p>
+
+<p>W styczniu 2026 roku poszedł krok dalej Christopher Wood, szef strategii rynku akcji w banku inwestycyjnym Jefferies. Usunął bitcoina ze swojego modelowego portfela „Greed &amp; Fear”, w którym bitcoin miał 10 procent udziału od końca 2020 roku. W jego miejsce wstawił po 5 procent fizycznego złota i akcji spółek wydobywających złoto.</p>
+
+<blockquote>„Idea przechowywania wartości stoi na mniej pewnym fundamencie z punktu widzenia długoterminowego portfela emerytalnego”.<cite>Christopher Wood, Jefferies, styczeń 2026 (tłumaczenie własne)</cite></blockquote>
+
+<p>Wood zastrzegł przy tym, że nie spodziewa się, by problem kwantowy w najbliższym czasie mocno uderzył w cenę. Chodziło mu o horyzont dziesięcioleci, a nie miesięcy.</p>
+
+<p>Potem przyszła wspomniana praca Google. Według jej autorów złamanie kryptografii bitcoina może wymagać około dwudziestu razy mniej sprzętu, niż wcześniej sądzono. Tego samego dnia zespół z Caltechu i firmy Oratomic opublikował jeszcze śmielsze szacunki. Do tych liczb wrócimy w rozdziale piątym.</p>
+
+<p>Warto od razu oddzielić dwie rzeczy, które w nagłówkach często się zlewają. Pierwsza to pytanie, czy taka maszyna jest możliwa. Tu odpowiedź fizyków od dawna brzmi „tak, w zasadzie”. Druga to pytanie, kiedy powstanie i co dokładnie będzie mogła zrobić. Tu zaczyna się prawdziwa niepewność. Żeby ją zrozumieć, trzeba najpierw wiedzieć, co właściwie chroni bitcoina.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Co było nietypowego w sposobie, w jaki Google opublikował pracę o łamaniu kryptografii bitcoina?</p>
+  <p class="hint">Spróbuj odpowiedzieć w myślach, zanim odsłonisz odpowiedź.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Autorzy nie ujawnili samych obwodów kwantowych, czyli przepisu na atak. Opublikowali dowód z wiedzą zerową, który pozwala sprawdzić ich szacunki bez poznania szczegółów. Przed publikacją skonsultowali się z rządem USA.</p></details>
+</div>
+
+<h2><span class="num">Rozdział drugi</span>Co właściwie chroni bitcoina</h2>
+
+<p>Bitcoin nie ma haseł ani kont w banku. Ma pary kluczy. To pojęcie jest kluczowe dla całego tekstu, więc rozłóżmy je na części.</p>
+
+<p><strong>Klucz prywatny</strong> to bardzo duża losowa liczba. Kto ją zna, ten może wydać monety. Z klucza prywatnego da się łatwo obliczyć <strong>klucz publiczny</strong>. To też liczba, a dokładniej punkt na tak zwanej krzywej eliptycznej. Bitcoin używa krzywej o nazwie secp256k1. Krzywa eliptyczna to po prostu konkretny zbiór punktów, na którym da się wykonywać działania przypominające mnożenie.</p>
+
+<p>Cała sztuka polega na tym, że to działanie jest jednokierunkowe. Z klucza prywatnego do publicznego idzie się w ułamku sekundy. W drugą stronę zwykły komputer szedłby dłużej, niż istnieje wszechświat. Matematycy nazywają to problemem logarytmu dyskretnego na krzywej eliptycznej (w skrócie ECDLP).</p>
+
+<p>Dobrze oddaje to porównanie z mieszaniem farb. Żółtą i niebieską łatwo zmieszać w zieleń. Z samej zieleni nie da się jednak odtworzyć dokładnych proporcji, w jakich zmieszano kolory. Klucz publiczny to zieleń, a klucz prywatny to przepis na nią.</p>
+
+<p>Kiedy wydajemy bitcoina, składamy <strong>podpis cyfrowy</strong>. Podpis powstaje z klucza prywatnego. Każdy uczestnik sieci może go sprawdzić za pomocą klucza publicznego, nie poznając klucza prywatnego. W bitcoinie służą do tego dwa schematy podpisu: starszy ECDSA i nowszy Schnorr, wprowadzony razem z aktualizacją Taproot. Oba opierają się na tej samej krzywej.</p>
+
+<p>Jest jeszcze trzecia warstwa: <strong>adres</strong>. W większości współczesnych formatów adres nie jest kluczem publicznym. Jest jego skrótem, czyli wynikiem funkcji skrótu (hash). Funkcja skrótu przerabia dowolne dane na krótki „odcisk palca”, z którego nie da się odtworzyć danych wejściowych. Klucz publiczny pojawia się w sieci dopiero wtedy, gdy wydajemy monety z danego adresu.</p>
+
+<figure class="diag">
+<svg viewBox="0 0 540 250" xmlns="http://www.w3.org/2000/svg" font-family="inherit" role="img" aria-label="Schemat: klucz prywatny, klucz publiczny, adres">
+  <rect x="10" y="80" width="140" height="70" fill="#1b1c15" stroke="#d1a13f" stroke-width="1.5"/>
+  <text x="80" y="110" text-anchor="middle" fill="#ece5d1" font-size="15">Klucz</text>
+  <text x="80" y="130" text-anchor="middle" fill="#ece5d1" font-size="15">prywatny</text>
+  <rect x="200" y="80" width="140" height="70" fill="#1b1c15" stroke="#d1a13f" stroke-width="1.5"/>
+  <text x="270" y="110" text-anchor="middle" fill="#ece5d1" font-size="15">Klucz</text>
+  <text x="270" y="130" text-anchor="middle" fill="#ece5d1" font-size="15">publiczny</text>
+  <rect x="390" y="80" width="140" height="70" fill="#1b1c15" stroke="#d1a13f" stroke-width="1.5"/>
+  <text x="460" y="120" text-anchor="middle" fill="#ece5d1" font-size="15">Adres</text>
+  <line x1="152" y1="100" x2="194" y2="100" stroke="#7fa06a" stroke-width="2"/>
+  <polygon points="194,95 200,100 194,105" fill="#7fa06a"/>
+  <line x1="342" y1="100" x2="384" y2="100" stroke="#7fa06a" stroke-width="2"/>
+  <polygon points="384,95 390,100 384,105" fill="#7fa06a"/>
+  <text x="175" y="62" text-anchor="middle" fill="#7fa06a" font-size="14">łatwo</text>
+  <text x="365" y="62" text-anchor="middle" fill="#7fa06a" font-size="14">łatwo (skrót)</text>
+  <path d="M 268 160 C 230 215, 120 215, 82 160" fill="none" stroke="#c96a4e" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="78,166 82,156 88,165" fill="#c96a4e"/>
+  <text x="175" y="232" text-anchor="middle" fill="#c96a4e" font-size="14">wstecz: dziś niemożliwe, z algorytmem Shora możliwe</text>
+  <path d="M 458 160 C 430 200, 300 200, 272 160" fill="none" stroke="#6f8fa8" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="400" y="205" text-anchor="middle" fill="#6f8fa8" font-size="14">wstecz: nadal praktycznie niemożliwe</text>
+</svg>
+<figcaption>Trzy warstwy ochrony bitcoina. Zielone strzałki to obliczenia łatwe. Czerwona przerywana to droga, którą otwiera komputer kwantowy: z klucza publicznego do prywatnego. Droga z adresu do klucza publicznego (niebieska) pozostaje zamknięta także dla komputera kwantowego. Schemat własny.</figcaption>
+</figure>
+
+<p>Ta trójwarstwowa budowa jest najważniejszą rzeczą do zapamiętania. Zagrożenie kwantowe dotyczy tylko jednej strzałki: tej, która prowadzi z klucza publicznego do prywatnego. Jeśli klucz publiczny jest ukryty za skrótem, złodziej nie ma od czego zacząć.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>Najstarsze bitcoiny, z lat 2009–2010, używały formatu P2PK (zapłać na klucz publiczny). W tym formacie zamiast adresu w łańcuchu zapisywano bezpośrednio klucz publiczny. Według raportu Chaincode Labs w takich wyjściach leży około 1,72 mln BTC, czyli niecałe 9 procent wartości całej sieci. Większość z nich nie ruszyła się od kilkunastu lat. Szacuje się, że od 600 tysięcy do 1,1 mln BTC z tamtej epoki należy do samego Satoshiego Nakamoto.</div>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego monety na typowym adresie, z którego nigdy niczego nie wysłano, są bezpieczniejsze niż monety w formacie P2PK?</p>
+  <p class="hint">Pomyśl o tym, co widać w łańcuchu bloków.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Typowy adres to skrót klucza publicznego, więc sam klucz publiczny nie jest widoczny, dopóki właściciel nie wyda monet. W formacie P2PK klucz publiczny jest zapisany w łańcuchu na stałe, więc atakujący ma punkt wyjścia do obliczenia klucza prywatnego.</p></details>
+</div>
+
+<h2><span class="num">Rozdział trzeci</span>Wytrych do jednego zamka</h2>
+
+<p>Najczęstszy błąd w myśleniu o komputerach kwantowych to wyobrażenie, że to po prostu bardzo szybki komputer. Taki, który zrobi wszystko to, co nasz laptop, tylko miliony razy szybciej. Tak nie jest.</p>
+
+<p>Komputer kwantowy daje ogromne przyspieszenie tylko w niektórych zadaniach. Muszą one mieć szczególną matematyczną strukturę, którą da się wykorzystać. W kryptografii liczą się przede wszystkim dwa algorytmy.</p>
+
+<h3>Algorytm Shora: prawdziwe zagrożenie</h3>
+
+<p>W 1994 roku matematyk Peter Shor pokazał, że komputer kwantowy mógłby szybko rozkładać duże liczby na czynniki pierwsze i rozwiązywać problem logarytmu dyskretnego. Na pierwszym z tych zadań opiera się szyfr RSA. Na drugim opierają się podpisy na krzywych eliptycznych, czyli także bitcoin.</p>
+
+<p>Zwykłym komputerom te zadania zajmują czas, który rośnie gwałtownie wraz z długością klucza. Dla algorytmu Shora rośnie on znacznie wolniej. To różnica między „nigdy” a „w kilka godzin”. Dlatego mówi się o komputerze „istotnym kryptograficznie”. Po angielsku to CRQC, cryptographically relevant quantum computer. Ten skrót będzie się przewijał przez cały tekst.</p>
+
+<h3>Algorytm Grovera: zagrożenie, które okazało się papierowe</h3>
+
+<p>Drugi algorytm, opracowany przez Lova Grovera, przyspiesza przeszukiwanie na ślepo. Gdyby trzeba było sprawdzić milion możliwości, wystarczy mu około tysiąca kroków, bo liczba kroków to pierwiastek z liczby możliwości. Brzmi groźnie dla funkcji skrótu SHA-256, na której opiera się kopanie bitcoina.</p>
+
+<p>W praktyce wypada to blado. Według raportu Chaincode Labs, firmy badawczej związanej z rozwojem bitcoina, algorytmu Grovera nie da się skutecznie rozproszyć na wiele maszyn. Do tego bramki kwantowe działają z częstotliwością dziesiątek lub setek megaherców, a zwykłe układy z gigahercami. Raport szacuje, że kwantowa koparka o optymistycznych parametrach osiągnęłaby około 13,8 GH/s. Pojedyncza współczesna koparka ASIC robi około 500 TH/s, czyli ponad 36 tysięcy razy więcej (obliczenie własne). Cała sieć przekracza 800 EH/s.</p>
+
+<p>Podobnie jest z szyfrowaniem symetrycznym, takim jak AES, które chroni na przykład pliki na dysku. Kryptograf Filippo Valsorda pisze wprost, że AES-128 i SHA-256 są bezpieczne wobec komputerów kwantowych. To według niego opinia niemal jednogłośna wśród ekspertów i instytucji standaryzacyjnych.</p>
+
+<div class="twocol">
+  <div class="side a"><div class="st">Co komputer kwantowy łamie</div>Podpisy i szyfry oparte na krzywych eliptycznych (ECDSA, Schnorr w bitcoinie, podpisy kont w Ethereum). Szyfr RSA. Wymianę kluczy Diffie–Hellmana, z której korzysta zabezpieczenie stron internetowych. Wszystko to łamie algorytm Shora.</div>
+  <div class="side b"><div class="st">Czego praktycznie nie łamie</div>Kopania bitcoina (SHA-256). Szyfrowania symetrycznego, takiego jak AES. Samego łańcucha bloków, jego zasad i limitu 21 mln monet. Systemów fizycznie odciętych od sieci, bo do nich trzeba się najpierw dostać.</div>
+</div>
+
+<p>To od razu odpowiada na jedno z pytań ze wstępu. Złamanie kryptografii bitcoina nie jest „szczytem możliwości” komputera kwantowego. Jest dla niego zadaniem tego samego rodzaju co złamanie RSA, które chroni sporą część internetu i bankowości. Maszyna, która poradzi sobie z jednym, poradzi sobie z drugim.</p>
+
+<p>Nie jest to też uniwersalny wytrych. Komputer kwantowy nie przejdzie przez ścianę. Nie zgadnie hasła, którego nigdy nie wysłano przez sieć. Nie dostanie się do systemu, który nie jest podłączony do internetu. Potrafi jedno: z publicznie znanej informacji, czyli klucza publicznego, odtworzyć sekret, czyli klucz prywatny.</p>
+
+<p>Raport Presidio Bitcoin z kwietnia 2026 roku ujmuje to precyzyjnie. Komputer kwantowy nie jest strukturalnym zagrożeniem dla zasad bitcoina. Nie zmieni harmonogramu emisji ani limitu podaży. Głównym ryzykiem jest kradzież konkretnych monet, których klucze publiczne są ujawnione. <strong>Blockchain nie przestanie istnieć. Zagrożeni są konkretni właściciele.</strong></p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego kopanie bitcoina nie jest realnie zagrożone przez komputery kwantowe?</p>
+  <p class="hint">Chodzi o algorytm Grovera i szybkość sprzętu.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Grover daje tylko przyspieszenie „pierwiastkowe”, nie da się go skutecznie rozproszyć na wiele maszyn, a bramki kwantowe są wolne. Według Chaincode Labs kwantowa koparka osiągnęłaby ok. 13,8 GH/s, wobec ok. 500 TH/s jednej zwykłej koparki ASIC.</p></details>
+</div>
+
+<div class="stop">
+  <div class="sl">Przystanek · ok. 10 minut za nami</div>
+  <div class="sc">
+    <div><div class="sh">Co już wiemy</div><p>Instytucje finansowe zaczęły traktować ryzyko kwantowe poważnie, a Google opublikował szacunki z ukrytym przepisem na atak. Bitcoin chroni się trzema warstwami: kluczem prywatnym, kluczem publicznym i adresem. Komputer kwantowy otwiera tylko drogę od klucza publicznego do prywatnego. Kopanie, szyfrowanie symetryczne i zasady łańcucha zostają bezpieczne.</p></div>
+    <div><div class="sh">Co przed nami</div><p>Ile monet ma ujawniony klucz, dlaczego banki są w innej sytuacji niż bitcoin, kto mógłby zbudować taką maszynę i jak kryptowaluty próbują się bronić.</p></div>
+  </div>
+  <div class="sb">Dobre miejsce na przerwę. Do końca zostało ok. 19 minut.</div>
+</div>
+
+<h2><span class="num">Rozdział czwarty</span>Ile monet leży na widoku</h2>
+
+<p>Skoro zagrożone są tylko monety z ujawnionym kluczem publicznym, pytanie brzmi: ile ich jest? Odpowiedź zależy od tego, kogo pytamy i co liczy. Różnice są duże, więc warto rozumieć, skąd się biorą.</p>
+
+<h3>Gdzie klucz wychodzi na wierzch</h3>
+
+<p>Klucz publiczny ujawnia się na kilka sposobów. Pierwszy to wspomniany format P2PK z pierwszych lat. Drugi to <strong>ponowne użycie adresu</strong>. Gdy ktoś wyśle monety z adresu, klucz publiczny pojawia się w łańcuchu. Jeśli potem na ten sam adres przyjdą nowe monety, leżą one już przy ujawnionym kluczu. Tak latami działały niektóre giełdy i instytucje.</p>
+
+<p>Trzeci sposób to adresy Taproot. Dla wygody zapisują one w łańcuchu klucz publiczny (w nieco zmodyfikowanej postaci). Według Chaincode Labs to około jedna trzecia wszystkich nierozliczonych wyjść, ale tylko około 147 tysięcy BTC wartości.</p>
+
+<div class="nums">
+  <div class="nrow"><div class="n">~1,7 mln BTC</div><div class="d">w najstarszym formacie P2PK, z kluczem zapisanym na stałe. W większości nieruszane od lat 2009–2010. Źródło: Chaincode Labs (1 720 747 BTC), podobnie praca Google.</div></div>
+  <div class="nrow"><div class="n">~2,3 mln BTC</div><div class="d">monet z ujawnionym kluczem, które są uśpione. Ich właściciele mogli stracić klucze, więc monety mogą nigdy nie zostać przeniesione. Praca Google według omówienia PostQuantum.</div></div>
+  <div class="nrow"><div class="n">~6,9 mln BTC</div><div class="d">wszystkich monet z ujawnionym kluczem, czyli około jednej trzeciej podaży. Praca Google według omówienia PostQuantum. Chaincode Labs podawało wcześniej przedział 4–10 mln BTC.</div></div>
+  <div class="nrow"><div class="n">~10 200 BTC</div><div class="d">tylko tyle według CoinShares leży w adresach P2PK na tyle dużych, by ich kradzież mogła wyraźnie poruszyć rynek.</div></div>
+</div>
+
+<p>Skąd taka rozbieżność między 6,9 miliona a 10 tysiącami? CoinShares, zarządca funduszy kryptowalutowych, w lutym 2026 roku argumentował, że wyższe szacunki wrzucają do jednego worka ryzyka o bardzo różnych skutkach. Według autora raportu, Christophera Bendiksena, większość monet P2PK jest rozproszona w ponad 32 tysiącach małych wyjść po około 50 BTC. Złamanie każdego z nich wymaga osobnych obliczeń, więc ich kradzież trwałaby bardzo długo.</p>
+
+<p>Ten argument ma jednak słaby punkt, który dobrze pokazuje tempo zmian. CoinShares opierał się na szacunku, że odtworzenie jednego klucza w ciągu doby wymaga około 13 milionów kubitów fizycznych. Kubit to podstawowa jednostka informacji w komputerze kwantowym. Sześć tygodni później Google podał liczbę mniejszą niż 500 tysięcy i czas liczony w minutach. Raport, który w lutym brzmiał uspokajająco, w kwietniu był już nieaktualny w kluczowym założeniu.</p>
+
+<h3>Atak „w spoczynku” i atak „w locie”</h3>
+
+<p>Badacze rozróżniają dwa rodzaje ataku. Chaincode Labs nazywa je atakiem dalekiego i bliskiego zasięgu.</p>
+
+<p><strong>Atak w spoczynku</strong> (dalekiego zasięgu) celuje w monety, których klucz publiczny już leży w łańcuchu. Złodziej ma tu dowolnie dużo czasu. Może liczyć dzień albo tydzień. Monety nigdzie nie uciekną, dopóki właściciel ich nie przeniesie.</p>
+
+<p><strong>Atak w locie</strong> (bliskiego zasięgu) jest bardziej podstępny. Kiedy wysyłamy bitcoiny z bezpiecznego adresu, nasz klucz publiczny pojawia się w sieci razem z transakcją. Transakcja czeka chwilę w poczekalni, czyli mempoolu, zanim górnik dopisze ją do bloku. Blok powstaje średnio co 10 minut. Jeśli atakujący w tym czasie obliczy klucz prywatny, może wysłać konkurencyjną transakcję z wyższą opłatą i przechwycić monety.</p>
+
+<p>Tu praca Google przynosi najbardziej niepokojącą liczbę. Według omówienia na portalu PostQuantum algorytm Shora można „przygotować” zawczasu, bo część obliczeń zależy tylko od parametrów krzywej. Wtedy po ujawnieniu klucza zostaje około 9 minut pracy. Autorzy oceniają, że w wyidealizowanych warunkach taka maszyna miałaby około 41 procent szans na zdążenie przed zatwierdzeniem typowej transakcji bitcoina.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>W tym wyścigu liczy się czas między blokami. Według tego samego omówienia dla Litecoina (blok co 2,5 minuty) szanse atakującego spadają poniżej 3 procent, a dla Dogecoina (blok co minutę) poniżej 0,01 procent. Ethereum z blokami co 12 sekund jest według autorów praktycznie poza zasięgiem ataku w locie dla pierwszej generacji takich maszyn. Ma za to inne słabe punkty, o których za chwilę.</div>
+
+<h3>A Ethereum?</h3>
+
+<p>Ethereum jest pod pewnymi względami bardziej narażone niż bitcoin. Konta w Ethereum ujawniają klucz publiczny przy pierwszej wysłanej transakcji i potem są używane wielokrotnie. Według omówienia pracy Google w tysiącu największych kont z ujawnionym kluczem leży około 20,5 mln ETH.</p>
+
+<p>Do tego dochodzi warstwa konsensusu. Ethereum zatwierdza bloki dzięki walidatorom, którzy blokują swoje ETH jako zabezpieczenie. Ich podpisy także opierają się na krzywych eliptycznych. Chodzi o około 37 milionów zablokowanych ETH. Ethereum ma też inteligentne kontrakty, czyli programy w łańcuchu. Część z nich, w tym kontrakty dużych stablecoinów, ma klucze administratorów, które również trzeba będzie wymienić.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Czym różni się atak „w spoczynku” od ataku „w locie” i który jest groźniejszy dla zwykłego użytkownika, który nigdy nie używa adresów ponownie?</p>
+  <p class="hint">Pomyśl o momencie, w którym klucz publiczny staje się widoczny.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Atak w spoczynku celuje w monety, których klucz już leży w łańcuchu, i atakujący ma na niego dowolnie dużo czasu. Atak w locie przechwytuje transakcję w ciągu kilku minut po tym, jak ujawniła klucz. Dla kogoś, kto nie używa adresów ponownie, groźniejszy jest atak w locie, bo jego klucz pojawia się tylko w chwili wysyłania.</p></details>
+</div>
+
+<h2><span class="num">Rozdział piąty</span>Dlaczego krypto, a nie banki</h2>
+
+<p>Wróćmy do pytania ze wstępu. Dlaczego ktoś z komputerem kwantowym miałby atakować kryptowaluty, a nie banki albo systemy wojskowe? Odpowiedź jest zaskakująca: <strong>nie musiałby wybierać</strong>. Banki i wojsko też są zagrożone. Różnica polega na tym, co każdy z nich może zrobić, zanim maszyna powstanie.</p>
+
+<h3>Banki wymieniają zamki odgórnie</h3>
+
+<p>Bank za Międzynarodowych Rozrachunków (BIS) od kilku lat prowadzi Projekt Leap, przygotowujący finanse na kryptografię odporną na komputery kwantowe. W drugiej fazie, zakończonej w grudniu 2025 roku, Bank Włoch, Bank Francji, Bundesbank, Nexi-Colt i Swift przetestowały nowe podpisy w działającym systemie płatności Eurosystemu. Wszystkie scenariusze testowe się powiodły.</p>
+
+<p>Amerykański Instytut Standardów i Technologii (NIST) zatwierdził 13 sierpnia 2024 roku pierwsze trzy standardy kryptografii postkwantowej: FIPS 203, 204 i 205. 27 października 2026 roku opublikował ostateczny harmonogram. Po 2030 roku obecne algorytmy z kluczem publicznym, w tym RSA i krzywe eliptyczne, będą uznane za przestarzałe. Po 2035 roku nie będzie wolno ich używać w systemach zgodnych ze standardami NIST.</p>
+
+<p>Wojsko robi to samo. Strategia kryptografii postkwantowej Pentagonu z czerwca 2026 roku wymienia wprost komunikację „od autoryzacji i użycia broni jądrowej” po wspólne manewry z sojusznikami. Systemy, które do końca 2030 roku nie obsłużą nowej kryptografii, mają być wycofane. Do końca 2031 roku nowa kryptografia ma działać w każdym systemie resortu.</p>
+
+<p>Te instytucje nie są więc bezpieczne dlatego, że nikt by ich nie zaatakował. Są lepiej przygotowane, bo mogą zmienić szyfry odgórnie, jednym poleceniem, w całej organizacji.</p>
+
+<h3>Prawdziwe zagrożenie dla banków przyszło już dziś</h3>
+
+<p>Banki mają też problem, który bitcoina dotyczy w mniejszym stopniu. BIS nazywa go „zbieraj teraz, odszyfruj później” (ang. harvest now, decrypt later). Ktoś może już dziś przechwytywać zaszyfrowane dane i przechowywać je latami. Gdy powstanie odpowiedni komputer, odczyta je wstecz. Dla tajemnic, które mają być tajemnicami jeszcze za dwadzieścia lat, zagrożenie zaczęło się więc w dniu przechwycenia, a nie w dniu powstania maszyny.</p>
+
+<p>W bitcoinie sytuacja jest odwrotna. Nie ma tam tajnych danych do odczytania, bo wszystko jest jawne. Jest za to wartość, którą można przenieść.</p>
+
+<h3>Cztery cechy, które czynią krypto łatwym celem</h3>
+
+<p>Po zestawieniu źródeł widać cztery cechy, które odróżniają kryptowaluty od banków.</p>
+
+<p><strong>Po pierwsze, klucze leżą na widoku.</strong> W banku klucze kryptograficzne siedzą w zamkniętych systemach i co jakiś czas się je wymienia. W bitcoinie klucze publiczne części monet są zapisane w publicznym rejestrze, który każdy może pobrać i przeszukać.</p>
+
+<p><strong>Po drugie, transakcji nie da się cofnąć.</strong> Gdy ktoś ukradnie pieniądze z konta bankowego, istnieją procedury, sądy i ubezpieczenia. Przelew bitcoina zatwierdzony w łańcuchu jest ostateczny. Nie ma działu reklamacji.</p>
+
+<p><strong>Po trzecie, nikt nie może wymusić przeprowadzki.</strong> Bank może wymienić zamki wszystkim klientom naraz. W bitcoinie każdy właściciel musi sam przenieść monety na nowy typ adresu. A właściciele, którzy zgubili klucze albo nie żyją, nie przeniosą niczego.</p>
+
+<p><strong>Po czwarte, łup jest od razu płynny.</strong> Skradzione bitcoiny można w ciągu godzin rozproszyć po tysiącach adresów i zamienić na inne aktywa.</p>
+
+<p>Do tego dochodzi argument, który podkreślają sami autorzy pracy Google. Wartość kryptowalut opiera się nie tylko na bezpieczeństwie sieci, ale też na zaufaniu ludzi. Nawet niepotwierdzone pogłoski o złamaniu szyfrów mogą to zaufanie podkopać. Jameson Lopp, znany programista bitcoina, pisał w 2025 roku, że kradzież milionów monet mogłaby zniszczyć wartość całej waluty. Ostrzegał też, że możemy nawet nie wiedzieć, że atak już trwa.</p>
+
+<p><strong>Kryptowaluty nie są więc najcenniejszym celem. Są najsłabiej bronionym, najbardziej widocznym i najłatwiejszym do spieniężenia.</strong> Moja intuicja ze wstępu zakładała, że atakujący wybiera jeden cel. W rzeczywistości ten sam komputer zagraża wszystkim. Pytanie brzmi tylko, kto zdąży wymienić zamki.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Wymień cechy, które sprawiają, że bitcoin jest łatwiejszym celem niż bank, choć oba używają podatnej kryptografii.</p>
+  <p class="hint">Są cztery.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Klucze publiczne części monet leżą w publicznym rejestrze. Transakcji nie da się cofnąć. Nikt nie może odgórnie przenieść monet na bezpieczne adresy, a zgubione monety nie przeniosą się same. Łup jest od razu płynny.</p></details>
+</div>
+
+<h2><span class="num">Rozdział szósty</span>Kto mógłby zbudować taką maszynę</h2>
+
+<p>To druga część mojej intuicji ze wstępu: skąd grupa przestępcza miałaby wziąć tak drogi sprzęt? Tu intuicja okazała się w dużej mierze trafna. Trzeba jednak dopowiedzieć, kto zamiast przestępców jest realnym kandydatem.</p>
+
+<h3>Ile kubitów potrzeba i ile ich jest</h3>
+
+<p>Kubit fizyczny to pojedynczy, bardzo kruchy element komputera kwantowego. Łatwo go zakłócić, więc kubity fizyczne mylą się co kilkaset lub kilka tysięcy operacji. Żeby liczyć bez błędów, łączy się wiele kubitów fizycznych w jeden <strong>kubit logiczny</strong>, który sam koryguje swoje pomyłki. Szacunki zagrożenia podaje się zwykle w kubitach fizycznych, bo to one mówią, jak dużą maszynę trzeba zbudować.</p>
+
+<div class="bars">
+  <div class="bt">Ile kubitów fizycznych trzeba do złamania szyfru, według kolejnych szacunków</div>
+  <div class="row"><div class="lab">2012 · RSA-2048</div><div class="track"><div class="fill red" style="width:100%"></div></div><div class="val">~1 mld</div></div>
+  <div class="row"><div class="lab">2019 · RSA-2048</div><div class="track"><div class="fill red" style="width:81%"></div></div><div class="val">20 mln</div></div>
+  <div class="row"><div class="lab">przed 2024 · ECC-256</div><div class="track"><div class="fill" style="width:79%"></div></div><div class="val">13 mln</div></div>
+  <div class="row"><div class="lab">2025 · RSA-2048</div><div class="track"><div class="fill red" style="width:67%"></div></div><div class="val">&lt;1 mln</div></div>
+  <div class="row"><div class="lab">2026 · ECC-256, Google</div><div class="track"><div class="fill" style="width:63%"></div></div><div class="val">&lt;0,5 mln</div></div>
+  <div class="row"><div class="lab">2026 · ECC-256, atomy</div><div class="track"><div class="fill" style="width:49%"></div></div><div class="val">~26 tys.</div></div>
+  <div class="row"><div class="lab">dziś · najlepsze maszyny</div><div class="track"><div class="fill blue" style="width:22%"></div></div><div class="val">~100</div></div>
+  <div class="caption">Skala logarytmiczna: każdy krok w lewo to wielokrotnie mniej kubitów. Kolor czerwony to RSA, złoty to krzywe eliptyczne (jak w bitcoinie), niebieski to dzisiejsze maszyny o wysokiej jakości kubitów (Google Willow: 105, Quantinuum Helios: 98). Źródła: Google (2025, 2026), NIST (2024), Cain i in. (2026). Szacunek „atomy” (od ok. 10 do ok. 26 tys. kubitów, zależnie od wariantu) dotyczy krzywej P-256, kuzynki krzywej bitcoina, i czasu obliczeń liczonego w dniach. Długości pasków: obliczenie własne.</div>
+</div>
+
+<p>Spadek wymagań jest dramatyczny. W 2012 roku szacowano, że do złamania RSA-2048 trzeba miliarda kubitów fizycznych. W 2019 roku Craig Gidney i Martin Ekerå zeszli do 20 milionów i ośmiu godzin pracy. W maju 2025 roku Gidney pokazał, że wystarczy mniej niż milion kubitów pracujących niecały tydzień. Sam zastrzegł przy tym, że przy tych samych założeniach o sprzęcie nie widzi sposobu na kolejne zejście o rząd wielkości.</p>
+
+<p>Dla krzywych eliptycznych wcześniejsze szacunki, przytaczane w materiałach NIST, mówiły o 13 milionach kubitów i dobie obliczeń. Praca Google z marca 2026 roku podaje dwa warianty obwodu. Jeden potrzebuje mniej niż 1200 kubitów logicznych, drugi mniej niż 1450. Na nadprzewodzącym komputerze o typowych parametrach przekłada się to na mniej niż 500 tysięcy kubitów fizycznych i kilka minut pracy.</p>
+
+<p>Tego samego dnia zespół z Caltechu i firmy Oratomic, z udziałem Johna Preskilla, jednego z twórców teorii korekcji błędów, opublikował pracę o komputerach z pojedynczych atomów. Według niej logarytm dyskretny na 256-bitowej krzywej P-256 da się obliczyć w kilka dni na maszynie z około 26 tysiącami kubitów-atomów. Wariant wolniejszy potrzebuje około 10 tysięcy. Grupa Manuela Endresa z Caltechu utrzymała już w laboratorium układ 6100 atomów, choć jeszcze bez wykonywania na nich obliczeń.</p>
+
+<p>Taka wolniejsza maszyna nie zdążyłaby z atakiem w locie, który ma kilka minut. Wystarczyłaby jednak do ataku w spoczynku, czyli na monety z kluczem leżącym w łańcuchu od lat. Dla nich czas nie gra roli.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>W styczniu 2023 roku grupa 24 chińskich badaczy ogłosiła, że RSA-2048 da się złamać komputerem z zaledwie 372 kubitami. Informacja obiegła świat. Scott Aaronson, jeden z najbardziej znanych teoretyków informatyki kwantowej, skwitował pracę recenzją z trzech słów: „Nie. Po prostu nie”. Metoda opierała się na kontrowersyjnym algorytmie Clausa Schnorra, który działa na małych liczbach i nie skaluje się na duże. Kubitów było dość, przepisu nie było.</div>
+
+<h3>Kogo na to stać</h3>
+
+<p>Sprzęt to tylko część problemu. Komputer nadprzewodzący wymaga chłodziarek schodzących do kilku tysięcznych stopnia powyżej zera absolutnego, fabryk układów i setek specjalistów. Stany Zjednoczone od września 2024 roku, razem z partnerami, objęły kontrolą eksportu komputery kwantowe oraz ich kluczowe podzespoły i materiały. To ten sam rodzaj kontroli, jakim obejmuje się technologie wojskowe.</p>
+
+<p>Pieniądze płyną głównie od wielkich firm i państw. Według raportu McKinsey Quantum Technology Monitor 2026 inwestycje w startupy kwantowe sięgnęły w 2025 roku 12,6 miliarda dolarów, 6,3 raza więcej niż rok wcześniej. Chiny nie publikują budżetu na technologie kwantowe, więc ich wydatków nie da się sprawdzić.</p>
+
+<p>Moja intuicja była więc trafna: <strong>grupa terrorystyczna takiej maszyny nie zbuduje</strong>. Realni kandydaci to Google, IBM, Quantinuum, kilka startupów i państwa o dużych programach badawczych. To jednak nie zamyka tematu, z dwóch powodów.</p>
+
+<p>Pierwszy powód: państwa już dziś kradną kryptowaluty. FBI ustaliło, że za kradzieżą około 1,5 miliarda dolarów z giełdy Bybit w lutym 2025 roku stała Korea Północna. Zespół ekspertów ONZ badał wcześniej 58 podejrzanych ataków północnokoreańskich z lat 2017–2023, w których skradziono około 3 miliardów dolarów. Według tych ekspertów pieniądze miały finansować program broni masowego rażenia. Model biznesowy „państwo kradnie krypto” nie jest więc teorią.</p>
+
+<p>Drugi powód: pierwsza maszyna wcale nie musi zostać ogłoszona. W raporcie Global Risk Institute z 2025 roku, opublikowanym w marcu 2026, większość z 22 ekspertów, którzy odpowiedzieli na to pytanie, uznała, że tajne prace państwowych laboratoriów lub firm mogą przesunąć harmonogram o dwa lata lub więcej. Kto pierwszy zbuduje taką maszynę, ten może mieć powód, żeby o tym milczeć.</p>
+
+<h3>Kiedy?</h3>
+
+<p>Tego nie wie nikt. Są jednak sygnały, że okno się zwęża. W tym samym raporcie Global Risk Institute 26 ekspertów oceniło prawdopodobieństwo powstania takiego komputera w ciągu 10 lat na 28 do 49 procent. To najwyższy wynik w siedmioletniej historii badania.</p>
+
+<p>Scott Aaronson przez lata studził entuzjazm wokół komputerów kwantowych. W listopadzie 2025 roku napisał, że realną możliwością jest uruchomienie odpornego na błędy algorytmu Shora przed następnymi wyborami prezydenckimi w USA. Od razu doprecyzował, że wystarczy mu do tego rozłożenie liczby 15 na 3 razy 5, a nie złamanie prawdziwego szyfru. W kwietniu 2026 roku poszedł dalej. Napisał, że specjaliści od sprzętu i korekcji błędów, którym ufa, uważają maszynę zdolną łamać używane dziś szyfry za możliwą „około 2029 roku”. Dodał wprost: „Ten wpis JEST waszym ostrzeżeniem”.</p>
+
+<p>Na drugim biegunie są CoinShares, którzy jeszcze w lutym 2026 roku stawiali na co najmniej dekadę, a także Ethereum Foundation. Ta w listopadzie 2026 roku uznała postępy sztucznej inteligencji za ryzyko pilniejsze niż komputery kwantowe. Rzetelna odpowiedź brzmi więc: nie wiemy, ale „za trzydzieści lat” przestało być bezpiecznym założeniem.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Dlaczego szacunek „10–26 tysięcy kubitów” z Caltechu nie oznacza, że taka maszyna mogłaby przechwytywać zwykłe transakcje w locie?</p>
+  <p class="hint">Chodzi o czas obliczeń.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Komputer z atomów pracuje wolno i potrzebowałby kilku dni na jeden klucz, a atak w locie musi się zmieścić w kilku minutach przed zatwierdzeniem bloku. Taka maszyna nadawałaby się jednak do ataku w spoczynku na monety z dawno ujawnionym kluczem.</p></details>
+</div>
+
+<div class="stop">
+  <div class="sl">Przystanek · ok. 23 minuty za nami</div>
+  <div class="sc">
+    <div><div class="sh">Co już wiemy</div><p>Banki i wojsko też są zagrożone, ale mogą wymienić szyfry odgórnie i mają harmonogram na lata 2030–2035. Krypto ma klucze na widoku, nieodwracalne transakcje i nikogo, kto mógłby wymusić przeprowadzkę. Maszynę zbudują firmy lub państwa, nie terroryści. Wymagania spadły do mniej niż 500 tys. kubitów, a część ekspertów mówi o roku 2029.</p></div>
+    <div><div class="sh">Co przed nami</div><p>Jak bitcoin i Ethereum próbują się bronić i dlaczego najtrudniejsza decyzja dotyczy monet Satoshiego.</p></div>
+  </div>
+  <div class="sb">Dobre miejsce na przerwę. Do końca zostało ok. 6 minut.</div>
+</div>
+
+<h2><span class="num">Rozdział siódmy</span>Wyścig, który nie jest fizyczny</h2>
+
+<p>Dobra wiadomość jest taka, że technicznie wiadomo, co zrobić. Istnieją podpisy odporne na komputery kwantowe. Standardy NIST z 2024 roku opierają się na problemach matematycznych, z którymi komputer kwantowy nie radzi sobie lepiej niż zwykły. Jeden z nich bazuje na strukturach zwanych kratami. Drugi, SLH-DSA, opiera się tylko na funkcjach skrótu, którym komputer kwantowy praktycznie nie zagraża. Wadą nowych podpisów jest rozmiar. Są wielokrotnie większe od obecnych, a każdy bajt w bloku bitcoina kosztuje.</p>
+
+<h3>Bitcoin: krok pierwszy, czyli BIP-360</h3>
+
+<p>11 lutego 2026 roku do oficjalnego repozytorium propozycji ulepszeń bitcoina trafił BIP-360. Autorzy to Hunter Beast, Ethan Heilman i Isabel Foxen Duke. Propozycja wprowadza nowy typ adresu o nazwie Pay-to-Merkle-Root (P2MR). Działa podobnie jak Taproot, ale usuwa ścieżkę wydawania, która zapisuje klucz publiczny w łańcuchu. Dzięki temu klucz nie leży na widoku, gdy monety czekają.</p>
+
+<p>Trzeba jednak uczciwie powiedzieć, czym BIP-360 nie jest. Nie wprowadza jeszcze podpisów postkwantowych, tylko przygotowuje pod nie miejsce. Nie chroni przed atakiem w locie. A wpisanie do repozytorium oznacza tylko, że propozycja spełnia standardy dokumentacji do dyskusji. Nie oznacza zgody społeczności ani terminu wdrożenia.</p>
+
+<h3>Krok drugi, czyli pytanie, którego nikt nie chce zadać</h3>
+
+<p>Zostaje problem monet, których nikt nie przeniesie. Mowa o około 1,7 mln BTC w formacie P2PK, w tym monetach Satoshiego, i o innych uśpionych monetach z ujawnionym kluczem. Co z nimi zrobić?</p>
+
+<div class="twocol">
+  <div class="side a"><div class="st">„Spalić”, czyli zamrozić</div>Po wyznaczonym terminie stare podpisy przestają być ważne, a nieprzeniesione monety zostają zablokowane na zawsze. Zwolennicy mówią, że to ochrona własności przed złodziejem i usunięcie błędu protokołu. Krytycy mówią, że to konfiskata, która łamie jedną z nienaruszalnych zasad bitcoina.</div>
+  <div class="side b"><div class="st">„Pozwolić ukraść”, czyli nic nie robić</div>Monety zostają dostępne dla każdego, kto pierwszy zbuduje odpowiedni komputer. Zwolennicy mówią, że reguły to reguły i nikt nie ma prawa blokować cudzych monet. Krytycy mówią, że to nagroda dla zwycięzcy wyścigu kwantowego i ryzyko długotrwałych wstrząsów rynku.</div>
+</div>
+
+<p>W kwietniu 2026 roku Jameson Lopp i pięciu współautorów opublikowali BIP-361. To propozycja trzyetapowa. Około trzech lat po wdrożeniu nowego typu adresu sieć przestałaby przyjmować przelewy na stare, podatne adresy. Dwa lata później stare podpisy przestałyby działać, a nieprzeniesione monety zostałyby zamrożone. W trzecim, opcjonalnym etapie właściciele mogliby odzyskać monety, dowodząc za pomocą dowodu z wiedzą zerową, że znają swoje hasło odzyskiwania.</p>
+
+<p>Reakcje były gwałtowne. Marty Bent, założyciel medium TFTC, nazwał propozycję „śmieszną”. Inni krytycy zarzucali jej, że kradnie ludziom pieniądze, żeby uchronić je przed kradzieżą. Sam Lopp przyznał, że propozycja mu się nie podoba. Napisał ją, bo alternatywa podoba mu się jeszcze mniej.</p>
+
+<div class="curio"><div class="ct">Ciekawostka</div>Autorzy BIP-361 zwracają uwagę na ekonomiczną asymetrię. Monety zamrożone lub zgubione nieznacznie podnoszą wartość wszystkich pozostałych, bo zmniejszają podaż. Monety odzyskane przez złodzieja z komputerem kwantowym obniżają ją, bo wracają na rynek. Ta sama liczba bitcoinów działa więc na rynek odwrotnie, zależnie od tego, czy znika, czy zmienia właściciela.</div>
+
+<h3>Ethereum: harmonogram zamiast sporu</h3>
+
+<p>Ethereum ma łatwiej, bo jego społeczność od lat przeprowadza regularne aktualizacje. W styczniu 2026 roku Ethereum Foundation powołała osobny zespół do spraw bezpieczeństwa postkwantowego. W marcu uruchomiła stronę pq.ethereum.org, a w harmonogramie aktualizacji wyznaczyła cel: kluczowa infrastruktura postkwantowa około 2029 roku. Fundacja sama podkreśla, że to cele planistyczne, a nie gwarantowane terminy.</p>
+
+<h3>Ile czasu trzeba na przeprowadzkę</h3>
+
+<p>Raport Chaincode Labs proponuje dwa równoległe tory. Pierwszy to plan awaryjny, który da się wdrożyć w około dwa lata, gdyby zagrożenie przyspieszyło. Drugi to pełna przebudowa, której autorzy dają około siedmiu lat. To porównywalne ze skalą wcześniejszych dużych aktualizacji bitcoina, takich jak SegWit i Taproot.</p>
+
+<div class="tl">
+  <div class="ev"><div class="yr">Sierpień 2024</div><div class="txt">NIST zatwierdza pierwsze standardy kryptografii postkwantowej.</div></div>
+  <div class="ev"><div class="yr">Grudzień 2025</div><div class="txt">Banki centralne kończą test nowych podpisów w działającym systemie płatności (Projekt Leap, faza druga).</div></div>
+  <div class="ev"><div class="yr">Luty 2026</div><div class="txt">BIP-360 trafia do repozytorium propozycji bitcoina jako szkic.</div></div>
+  <div class="ev crit"><div class="yr">Marzec 2026</div><div class="txt">Google: mniej niż 500 tys. kubitów fizycznych na złamanie krzywej bitcoina. Caltech i Oratomic: 10–26 tys. kubitów-atomów.</div></div>
+  <div class="ev"><div class="yr">Kwiecień 2026</div><div class="txt">BIP-361 proponuje zamrożenie nieprzeniesionych monet. Ostre spory w społeczności.</div></div>
+  <div class="ev crit"><div class="yr">ok. 2029</div><div class="txt">Rok, w którym według ekspertów cytowanych przez Aaronsona maszyna łamiąca szyfry może być możliwa. Docelowy rok infrastruktury postkwantowej Ethereum i pierwszego odpornego na błędy komputera IBM.</div></div>
+  <div class="ev"><div class="yr">2030–2031</div><div class="txt">NIST uznaje obecne algorytmy za przestarzałe. Pentagon wycofuje systemy bez nowej kryptografii.</div></div>
+  <div class="ev"><div class="yr">2033 i później</div><div class="txt">Siedmioletni pełny plan przeprowadzki bitcoina według Chaincode Labs, gdyby zaczął się w 2026 roku (obliczenie własne).</div></div>
+</div>
+
+<p>Ta oś czasu pokazuje sedno problemu. Pesymistyczne prognozy sprzętu i realistyczne prognozy przeprowadzki zaczynają na siebie zachodzić. Raport Presidio Bitcoin ujmuje to tak: główne ryzyko dla udanego przejścia to koordynacja i tempo, a nie techniczna wykonalność. Bitcoin jest konserwatywny z założenia. Ta ostrożność chroniła go przez 17 lat przed pochopnymi zmianami. Teraz może okazać się wadą.</p>
+
+<div class="check">
+  <div class="cl">Sprawdź się</div>
+  <p class="q">Co robi BIP-360, a czego nie robi?</p>
+  <p class="hint">Pomyśl o kluczu publicznym i o podpisach.</p>
+  <details><summary><span class="show">Pokaż odpowiedź</span><span class="hide">Ukryj odpowiedź</span></summary><p>Wprowadza nowy typ adresu (P2MR), który nie zapisuje klucza publicznego w łańcuchu, więc monety „w spoczynku” są ukryte. Nie wprowadza jeszcze podpisów postkwantowych, nie chroni przed atakiem w locie i nie ma terminu wdrożenia. Wpis do repozytorium to dopiero początek dyskusji.</p></details>
+</div>
+
+<hr class="sep">
+
+<h2><span class="num">Zakończenie</span>Zamek na widoku</h2>
+
+<p>Wróćmy do 31 marca 2026 roku. Google opublikował pracę, ale ukrył przepis na atak i zamiast niego dał dowód z wiedzą zerową. To gest, który mówi więcej niż sama liczba kubitów. Ludzie, którzy budują te maszyny, uznali, że wiedza o ich możliwościach jest już na tyle groźna, że trzeba nią zarządzać jak informacją o luce w zabezpieczeniach.</p>
+
+<p>Moja wyjściowa intuicja okazała się w połowie trafna. Terroryści nie zbudują komputera kwantowego. Pierwsza maszyna powstanie w laboratorium wielkiej firmy albo państwa. Myliłem się jednak co do tego, dlaczego krypto pojawia się w tych ostrzeżeniach. Nie chodzi o to, że ktoś wybierze bitcoina zamiast banków. Ta sama maszyna zagraża jednym i drugim. Tyle że banki i wojsko mają już harmonogram wymiany zamków, a bitcoin wciąż spiera się o to, kto ma prawo go wymienić.</p>
+
+<p>Łatwo nam myśleć o bezpieczeństwie jak o grubości murów. Przykład komputerów kwantowych pokazuje, że liczy się też to, kto ma klucze i czy może je szybko zmienić. <strong>Blockchain przetrwa nadejście komputerów kwantowych. Pytanie brzmi, czy zdąży się przeprowadzić, zanim ktoś zapuka do najstarszych drzwi.</strong></p>
+
+<div class="keep">
+  <div class="bt">Co zostaje</div>
+  <ol>
+    <li>Komputer kwantowy łamie podpisy na krzywych eliptycznych (algorytm Shora). Nie łamie kopania, szyfrowania symetrycznego ani zasad samego łańcucha.</li>
+    <li>Zagrożone są monety z ujawnionym kluczem publicznym: ok. 6,9 mln BTC, w tym ok. 1,7 mln w najstarszym formacie P2PK. Szacunki tego, ile z nich realnie poruszyłoby rynkiem, różnią się bardzo mocno.</li>
+    <li>Banki i wojsko są zagrożone tą samą maszyną, ale mogą wymienić szyfry odgórnie. Krypto ma klucze na widoku, nieodwracalne transakcje i nikogo, kto mógłby wymusić przeprowadzkę.</li>
+    <li>Maszynę zbudują wielkie firmy lub państwa. Wymagania spadły w ciągu roku kilkadziesiąt razy, a część ekspertów wskazuje okolice 2029 roku. Pewnej daty nie zna nikt.</li>
+    <li>Obrona jest znana technicznie (standardy NIST, BIP-360, plan Ethereum). Najtrudniejsza jest zgoda społeczności, szczególnie w sprawie monet, których nikt już nie przeniesie.</li>
+  </ol>
+</div>
+
+<hr class="sep">
+
+<h2><span class="num">Źródła</span>Na czym opiera się ten tekst</h2>
+
+<div class="srch">Badania i raporty</div>
+<ul class="sources">
+  <li>R. Babbush, A. Zalcman, C. Gidney i in. (w tym J. Drake, D. Boneh), „Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations”, Cryptology ePrint Archive 2026/625. <a href="https://eprint.iacr.org/2026/625">eprint.iacr.org</a></li>
+  <li>R. Babbush, H. Neven, „Safeguarding cryptocurrency by disclosing quantum vulnerabilities responsibly”, Google Research, 31.03.2026. <a href="https://www.research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/">research.google</a></li>
+  <li>PostQuantum, „Google Quantum AI Achieves 10x Reduction in Resources to Break Bitcoin's Cryptography”, 31.03.2026 (omówienie pracy: atak w locie, ekspozycja BTC i ETH). <a href="https://postquantum.com/security-pqc/google-quantum-bitcoin-ecdlp/">postquantum.com</a></li>
+  <li>M. Cain, Q. Xu, R. King, L. Picard, H. Levine, M. Endres, J. Preskill, H.-Y. Huang, D. Bluvstein, „Shor's algorithm is possible with as few as 10,000 reconfigurable atomic qubits”, arXiv:2603.28627, 2026. <a href="https://arxiv.org/abs/2603.28627">arxiv.org</a></li>
+  <li>Caltech, „Caltech Team Finds Useful Quantum Computers Could Be Built with as Few as 10,000 Qubits”, 2026. <a href="https://www.pma.caltech.edu/news/caltech-team-finds-useful-quantum-computers-could-be-built-with-as-few-as-10000-qubits">caltech.edu</a></li>
+  <li>C. Gidney, „How to factor 2048 bit RSA integers with less than a million noisy qubits”, arXiv:2505.15917, 2025. <a href="https://arxiv.org/abs/2505.15917">arxiv.org</a></li>
+  <li>C. Gidney, S. Schmieg, „Tracking the Cost of Quantum Factoring”, Google Security Blog, 23.05.2025. <a href="https://blog.google/security/tracking-cost-of-quantum-factori/?m=1">blog.google</a></li>
+  <li>NIST CSRC, „On the Practical cost of Grover for AES Key Recovery” (prezentacja z wcześniejszymi szacunkami dla RSA i ECDSA), 2024. <a href="https://csrc.nist.gov/presentations/2024/practical-cost-of-grover-for-aes-key-recovery">csrc.nist.gov</a></li>
+  <li>A. Milton, C. Shikhelman, „Bitcoin and Quantum Computing: Current Status and Future Directions”, Chaincode Labs, maj 2025. <a href="https://chaincode.com/bitcoin-post-quantum.pdf">chaincode.com</a></li>
+  <li>Presidio Bitcoin, „Bitcoin Quantum Readiness”, v1, kwiecień 2026. <a href="https://presidiobtc.github.io/bitcoin-quantum/presidio-bitcoin-quantum-readiness-v1-apr-2026.pdf">presidiobtc.github.io</a></li>
+  <li>M. Mosca, M. Piani, „Quantum Threat Timeline Report 2025”, Global Risk Institute / evolutionQ. <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">globalriskinstitute.org</a></li>
+  <li>PostQuantum, „Quantum Threat Timeline Report 2025: Record Predictions, But Can the Survey Keep Up?”, 2026. <a href="https://postquantum.com/security-pqc/quantum-threat-timeline-report-2025/">postquantum.com</a></li>
+  <li>F. Valsorda, „Quantum Computers Are Not a Threat to 128-bit Symmetric Keys”. <a href="https://words.filippo.io/128-bits/">words.filippo.io</a></li>
+  <li>Human Rights Foundation, „The Quantum Threat to Bitcoin”, 31.10.2025. <a href="https://hrf.org/latest/the-quantum-threat-to-bitcoin.">hrf.org</a></li>
+</ul>
+
+<div class="srch">Instytucje i regulatorzy</div>
+<ul class="sources">
+  <li>NIST, „NIST Releases First 3 Finalized Post-Quantum Encryption Standards”, 13.08.2024. <a href="https://www.nist.gov/node/1856616">nist.gov</a></li>
+  <li>NIST CSRC, „Post-Quantum Cryptography FIPS Approved”, 2024. <a href="https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved">csrc.nist.gov</a></li>
+  <li>Cloud Security Alliance, „NIST IR 8547 Final: Post-Quantum Deadlines Become Vendor Requirements”, 30.10.2026. <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/">cloudsecurityalliance.org</a></li>
+  <li>PostQuantum, „NIST Finalizes Its Post-Quantum Transition Plan”, 27.10.2026. <a href="https://postquantum.com/security-pqc/nist-ir-8547-final/">postquantum.com</a></li>
+  <li>BIS Innovation Hub, „Project Leap: quantum-proofing the financial system”. <a href="https://www.bis.org/project/leap">bis.org</a></li>
+  <li>BIS, „Project Leap phase 2: quantum-proofing payment systems”, 11.12.2025. <a href="https://www.bis.org/publ/othp107.pdf">bis.org</a></li>
+  <li>DefenseScoop, „Pentagon post-quantum cryptography strategy”, 25.06.2026. <a href="https://defensescoop.com/2026/06/25/pentagon-pqc-strategy-post-quantum-cryptography/">defensescoop.com</a></li>
+  <li>U.S. Bureau of Industry and Security, „Department of Commerce Implements Controls on Quantum Computing and Other Advanced Technologies Alongside International Partners”, 5.09.2024. <a href="https://www.bis.gov/media/documents/quantum-press-release-final.pdf">bis.gov</a></li>
+  <li>FBI IC3, „North Korea Responsible for $1.5 Billion Bybit Hack”, Alert I-022625-PSA, 26.02.2025. <a href="https://www.ic3.gov/PSA/2025/psa250226">ic3.gov</a></li>
+  <li>The Korea Times, „FBI accuses N. Korean-backed hackers of stealing $1.5 bil. in crypto” (dane panelu ekspertów ONZ), 2025. <a href="https://www.koreatimes.co.kr/www/nation/2025/03/103_393106.html">koreatimes.co.kr</a></li>
+  <li>McKinsey &amp; Company, „Quantum Technology Monitor 2026: A commercial tipping point”, 28.04.2026. <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/mckinsey-quantum-technology-monitor-2026-a-commercial-tipping-point">mckinsey.com</a></li>
+  <li>Quantum Zeitgeist, „Government spending on quantum technology” (brak publicznego budżetu Chin). <a href="https://quantumzeitgeist.com/government-spending-on-quantum-technology/">quantumzeitgeist.com</a></li>
+</ul>
+
+<div class="srch">Bitcoin i Ethereum: propozycje i dyskusje</div>
+<ul class="sources">
+  <li>Spark, „BIP-360: Bitcoin's Quantum-Resistant Address Format Explained”, 2026. <a href="https://www.spark.money/research/bitcoin-bip-360-quantum-resistant-address-format">spark.money</a></li>
+  <li>Cointelegraph / TradingView, „Bitcoin's quantum upgrade path: What BIP-360 changes and what it does not”, 2026. <a href="https://www.tradingview.com/news/cointelegraph:01f09357a094b:0-bitcoin-s-quantum-upgrade-path-what-bip-360-changes-and-what-it-does-not/">tradingview.com</a></li>
+  <li>J. Lopp, „Against Allowing Quantum Recovery of Bitcoin”, lista dyskusyjna Bitcoin Development, 16.03.2025. <a href="https://groups.google.com/g/bitcoindev/c/uUK6py0Yjq0/m/UOcjKudiAwAJ">groups.google.com</a></li>
+  <li>J. Lopp, „A Post Quantum Migration Proposal”, lista dyskusyjna Bitcoin Development, 12.07.2025. <a href="https://groups.google.com/g/bitcoindev/c/uEaf4bj07rE/m/RMkPWnrSBwAJ">groups.google.com</a></li>
+  <li>Cointelegraph, „Bitcoiners propose freezing quantum-vulnerable coins in BIP-361”, 15.04.2026. <a href="https://cointelegraph.com/news/bitcoin-devs-and-researchers-propose-freezing-quantum-vulnerable-coins-bip-361">cointelegraph.com</a></li>
+  <li>Decrypt, „New Bitcoin Proposal Would Freeze Coins to Counter Quantum Threat”, 2026. <a href="https://decrypt.co/364450">decrypt.co</a></li>
+  <li>The Block, „CoinShares says only 10,200 BTC face real quantum risk”, 8.02.2026. <a href="https://www.theblock.co/news/ecosystems/2026-02-08-coinshares-says-only-10200-btc-face-real-quantum-risk-pushing-back-on-overblown-estimates-388969">theblock.co</a></li>
+  <li>ethereum.org, „Future-proofing Ethereum” (zespół postkwantowy, cele na ok. 2029 rok). <a href="https://ethereum.org/en/roadmap/future-proofing/">ethereum.org</a></li>
+  <li>CoinDesk, „Ethereum Foundation prepares for quantum threat with new cryptography roadmap”, 25.03.2026. <a href="https://www.coindesk.com/tech/2026/03/25/ethereum-foundation-prepares-for-quantum-threat-with-new-cryptography-roadmap">coindesk.com</a></li>
+  <li>The Block, „Ethereum Foundation doubles protocol security team, calls AI a 'more urgent risk' than quantum”, 24.11.2026. <a href="https://theblock.co/news/ecosystems/2026-11-24-ethereum-foundation-doubles-protocol-security-team-calls-ai-a-more-urgent-risk-than-quantum-445497">theblock.co</a></li>
+</ul>
+
+<div class="srch">Rynek i komentarze ekspertów</div>
+<ul class="sources">
+  <li>Cointelegraph, „BlackRock flags quantum computing as risk for Bitcoin ETFs”, maj 2025. <a href="https://cointelegraph.com/news/blackrock-flags-quantum-computing-as-risk-for-bitcoin-etfs">cointelegraph.com</a></li>
+  <li>The Quantum Insider, „BlackRock Updates Bitcoin ETF With Broadened Warning About Quantum Computing”, 13.05.2025. <a href="https://thequantuminsider.com/2025/05/13/blockrock-updates-bitcoin-etf-with-broadened-warning-about-quantum-computing/">thequantuminsider.com</a></li>
+  <li>The Block, „Jefferies' Wood drops 10% bitcoin allocation over quantum computing fears”, 16.01.2026. <a href="https://www.theblock.co/news/business/2026-01-16-jefferies-wood-drops-bitcoin-allocation-over-quantum-computing-fears-385951">theblock.co</a></li>
+  <li>Yahoo Finance, „Jefferies strategist Christopher Wood drops bitcoin for gold on quantum computing concern”, 2026. <a href="https://finance.yahoo.com/news/jefferies-strategist-christopher-wood-swaps-125359004.html">finance.yahoo.com</a></li>
+  <li>S. Aaronson, „Quantum Investment Bros: Have you no shame?”, Shtetl-Optimized, listopad 2025. <a href="https://scottaaronson.blog/?p=9344">scottaaronson.blog</a></li>
+  <li>PostQuantum, „Scott Aaronson Sounds the Alarm: »This Post Is Your Warning«”, 30.04.2026. <a href="https://postquantum.com/security-pqc/aaronson-quantum-warning-nas/">postquantum.com</a></li>
+  <li>B. Schneier, „Breaking RSA with a Quantum Computer”, styczeń 2023. <a href="https://www.schneier.com/blog/archives/2023/01/breaking-rsa-with-a-quantum-computer.html">schneier.com</a></li>
+  <li>eSecurity Planet, „Researchers' Quantum Threat Debunked, RSA Safe for Now”, 10.01.2023. <a href="https://www.esecurityplanet.com/trends/quantum-threat-debunked-rsa-safe">esecurityplanet.com</a></li>
+</ul>
+
+<footer class="end">
+  <p>Stan wiedzy na 5 grudnia 2026 roku. Szacunki liczby kubitów potrzebnych do złamania szyfrów zmieniały się w ostatnich latach bardzo szybko i mogą się zmienić ponownie. Pochodzą z prac, które zakładają określone parametry sprzętu, a nie z działających maszyn.</p>
+  <p>Liczby dotyczące ataku w locie (ok. 9 minut, ok. 41 procent) pochodzą z omówienia pracy Google na portalu PostQuantum i opisują warunki wyidealizowane. Liczby monet z ujawnionym kluczem różnią się między źródłami, bo każde liczy co innego. Przeliczenie wydajności kwantowej koparki na zwykłe koparki i oś czasu przeprowadzki bitcoina to obliczenia własne na podstawie raportu Chaincode Labs.</p>
+  <p>Cytaty z angielskiego podano w tłumaczeniu własnym.</p>
+</footer>
+</div>
+</body></html>
