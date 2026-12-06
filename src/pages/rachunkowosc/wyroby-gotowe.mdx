@@ -392,8 +392,8 @@ Obroty: Produkcja podstawowa {zl(P4.pp)} zł, Koszty wydziałowe {zl(P4.kw)} zł
 
 </div>
 
-<Ramka kind="pulapka" tytul="błąd w konspekcie">
-W treści konspektu VAT ma wartość „3450”. 23% · 1 500 = 345, a suma faktury 1 845 = 1 500 + 345 zgadza się z 345. Liczymy więc z VAT-em 345 zł.
+<Ramka kind="pulapka" tytul="pomyłka w materiałach z zajęć">
+W materiałach z zajęć VAT ma wartość „3450”. To pomyłka (potwierdzona przez prowadzącą). 23% · 1 500 = 345, a suma faktury 1 845 = 1 500 + 345 zgadza się z 345. Liczymy więc z VAT-em 345 zł.
 </Ramka>
 
 <Krok tytul="Operacje 1–3">
@@ -494,7 +494,7 @@ Reklama służy sprzedaży, więc idzie na Koszty sprzedaży. Treść nie mówi,
 - 6b) **Wn Koszt własny sprzedaży {zl(P5.wno.naSprzedane)}**, **Ma Odchylenia od cen ewidencyjnych WG {zl(P5.wno.naSprzedane)}**.
 
 <Dlaczego typ="umowa">
-Konto odchyleń nie ma żadnych obrotów Ma z wcześniejszych rozliczeń. Przyjmujemy więc, że wyroby wydane wcześniej (obroty Ma {zl(P5.wgMa)}) jeszcze nie dostały swoich odchyleń. Dlatego WNO mnożymy przez cały rozchód {zl(P5.wydane)}. Gdyby treść mówiła, że odchylenia od tych {zl(P5.wgMa)} już rozliczono, liczylibyśmy tylko od {zl(P5.wz)}.
+Konto odchyleń nie ma żadnych obrotów Ma z wcześniejszych rozliczeń. Wyroby wydane wcześniej (obroty Ma {zl(P5.wgMa)}) jeszcze więc nie dostały swoich odchyleń. Dlatego WNO mnożymy przez cały rozchód {zl(P5.wydane)}. Tak liczy prowadząca. Gdyby treść mówiła, że odchylenia od tych {zl(P5.wgMa)} już rozliczono, liczylibyśmy tylko od {zl(P5.wz)}.
 </Dlaczego>
 </Krok>
 
@@ -513,7 +513,7 @@ Konto odchyleń nie ma żadnych obrotów Ma z wcześniejszych rozliczeń. Przyjm
 
 <Ramka kind="granica" tytul="kiedy tego nie robić">
 - Przy rzeczywistym koszcie wytworzenia nie ma RKD, odchyleń ani WNO. Pw idzie od razu z Produkcji podstawowej.
-- Odchylenia rozlicza się na każdy rozchód, który jeszcze ich nie dostał. W Przykładzie 5 to cały obrót Ma Wyrobów gotowych, bo konto odchyleń nie ma rozliczeń rozchodu (umowa z tego przykładu).
+- Odchylenia rozlicza się na każdy rozchód, który jeszcze ich nie dostał. W Przykładzie 5 to cały obrót Ma Wyrobów gotowych, bo konto odchyleń nie ma rozliczeń rozchodu.
 - WNO dzieli przez wyroby po Wn (stan na start + przyjęcia). Rozchodów nie odejmuje się z mianownika.
 </Ramka>
 
@@ -870,13 +870,15 @@ Treść nie podaje zmiany stanu. Liczymy ją metodą wynikową: koszty rodzajowe
 <Krok tytul="Wspólne szczeble">
 - Wynik na działalności operacyjnej = {zl(ZWF.wynSp)} + {zl(ZWF.ppo)} − {zl(ZWF.pko)} = **{zl(ZWF.wynOp)} zł**.
 - Wynik finansowy brutto = {zl(ZWF.wynOp)} − {zl(ZWF.kfin)} = **{zl(ZWF.brutto)} zł**. Przychodów finansowych w treści nie ma.
+- Podatek dochodowy = {ZWF.stawka}% · {zl(ZWF.brutto)} = **{zl(ZWF.podatek)} zł**.
+- Wynik finansowy netto = {zl(ZWF.brutto)} − {zl(ZWF.podatek)} = **{zl(ZWF.netto)} zł**.
 
 <TabelaKarty naglowki={['Pozycja', 'Kalkulacyjny', 'Porównawczy']} wiersze={TAB_WF} mocne={[]} />
 
 **Jak czytać:** każdy wiersz to jeden szczebel albo jedna pozycja. Kolumny różnią się tylko w pierwszych czterech wierszach. Od wyniku na sprzedaży w dół liczby są takie same.
 
 <Dlaczego typ="umowa">
-Treść nie podaje podatku dochodowego. Wynik netto zapisujemy więc jako {zl(ZWF.brutto)} − podatek dochodowy. Gdyby podatek wynosił np. {zl(ZWF.przykladPodatek)} zł, netto = {zl(ZWF.brutto)} − {zl(ZWF.przykladPodatek)} = {zl(ZWF.przykladNetto)} zł. Na kolokwium bierz podatek z treści.
+Treść nie podaje stawki podatku. Na zajęciach przyjmujemy zawsze 19% wyniku brutto (potwierdziła to prowadząca). W prawdziwej firmie podstawa podatku często różni się od wyniku brutto, ale na kolokwium liczymy 19% od brutto.
 </Dlaczego>
 </Krok>
 </Rozwiazanie>

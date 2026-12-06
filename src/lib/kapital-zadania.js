@@ -1,6 +1,6 @@
 // Rachunkowość, moduł 13 „Kapitał własny” — dane z konspektu „Kapitał własny”.
-// Konspekt nie pokazuje kont przy akcjach własnych i emisji: używamy kont technicznych
-// „Rozliczenie sprzedaży akcji własnych” i „Rozliczenie emisji akcji” (opisane w module).
+// Akcje własne: konta jak na slajdzie prowadzącej (plik „Kap wł”, Przykład 1): sprzedaż przez Pozostałe rozrachunki.
+// Emisja: materiały nie podają kont, używamy konta technicznego „Rozliczenie emisji akcji” (opisane w module jako założenie).
 import { ksieguj, zl } from './konta.js';
 
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -14,26 +14,28 @@ A1.sprzedaz = A1.kupione * A1.cenaS;
 A1.nadwyzka = A1.sprzedaz - A1.cenaNab - A1.kosztS;
 A1.udzial = r2((A1.kupione * A1.nominal) / A1.kz * 100);
 sprawdz(A1.zakup === 75000 && A1.cenaNab === 75600 && A1.sprzedaz === 82000 && A1.nadwyzka === 5760 && A1.udzial === 10, 'Przykład 1');
-const ZASADA_RSA = 'To konto techniczne. Po Ma: cena sprzedaży akcji. Po Wn: ich cena nabycia i koszty sprzedaży. Różnica to nadwyżka (idzie na kapitał zapasowy).';
 export const K1 = [
   { id: 'aw', nazwa: 'Akcje własne', typ: 'A', rodzaj: 'konto aktywne (w bilansie: aktywa, pozycja D)' },
-  { id: 'rb', nazwa: 'Rachunek bieżący', typ: 'A', sp: 100000 },
-  { id: 'proz', nazwa: 'Pozostałe rozrachunki', typ: 'P', dwustronne: true, rodzaj: 'konto rozrachunków (tu: ze zbywcą akcji i z pracownikami)', zasada: 'Po Ma: dług spółki wobec zbywcy akcji. Po Wn: należność od pracowników za akcje.' },
-  { id: 'rsa', nazwa: 'Rozliczenie sprzedaży akcji własnych', typ: 'P', dwustronne: true, rodzaj: 'konto techniczne (zeruje się po rozliczeniu)', zasada: ZASADA_RSA },
+  { id: 'rb', nazwa: 'Rachunek bankowy', typ: 'A', sp: 100000 },
+  { id: 'proz', nazwa: 'Pozostałe rozrachunki', typ: 'P', dwustronne: true, rodzaj: 'konto rozrachunków (tu: ze zbywcą akcji i z pracownikami)', zasada: 'Po Ma: dług spółki wobec zbywcy akcji. Po Wn: należność od pracowników za akcje i zapłacone koszty sprzedaży, które rozliczy sprzedaż.' },
   { id: 'kzap', nazwa: 'Kapitał zapasowy', typ: 'P' },
 ];
+// Operacja 5 na slajdzie prowadzącej to jeden zapis złożony: Wn Pozostałe rozrachunki 82 000;
+// Ma Akcje własne 75 600, Ma Pozostałe rozrachunki 640, Ma Kapitał zapasowy 5 760. Tu rozbity na 5a–5c (konta.js zna tylko zapisy proste).
 export const O1 = [
   { nr: 1, kwota: A1.zakup, wn: 'aw', ma: 'proz', opis: `Nabyto ${zl(A1.kupione)} akcji własnych po ${zl(A1.cenaK)} zł.`, co: { wn: 'spółka ma własne akcje', ma: 'spółka jest winna zbywcy' } },
-  { nr: 2, kwota: A1.kosztK, wn: 'aw', ma: 'rb', opis: 'WB: koszty nabycia akcji (prowizja).', co: { wn: 'koszty nabycia powiększają cenę nabycia akcji', ma: 'pieniądze wychodzą z rachunku' } },
+  { nr: 2, kwota: A1.kosztK, wn: 'aw', ma: 'rb', opis: 'WB: koszty nabycia akcji.', co: { wn: 'koszty nabycia powiększają wartość akcji własnych', ma: 'pieniądze wychodzą z rachunku' } },
   { nr: 3, kwota: A1.zakup, wn: 'proz', ma: 'rb', opis: 'WB: zapłata za akcje.', co: { wn: 'dług wobec zbywcy spłacony', ma: 'pieniądze wychodzą z rachunku' } },
-  { nr: 4, kwota: A1.kosztS, wn: 'rsa', ma: 'rb', opis: 'WB: koszty sprzedaży akcji.', co: { wn: 'koszty sprzedaży zmniejszają nadwyżkę', ma: 'pieniądze wychodzą z rachunku' } },
-  { nr: '5a', kwota: A1.sprzedaz, wn: 'proz', ma: 'rsa', opis: `Sprzedaż akcji pracownikom po ${zl(A1.cenaS)} zł (umowa).`, co: { wn: 'pracownicy są winni spółce', ma: 'cena sprzedaży na rozliczenie' } },
-  { nr: '5b', kwota: A1.cenaNab, wn: 'rsa', ma: 'aw', opis: 'Wyksięgowanie sprzedanych akcji w cenie nabycia.', co: { wn: 'cena nabycia naprzeciw ceny sprzedaży', ma: 'akcji własnych już nie ma' } },
-  { nr: '5c', kwota: A1.nadwyzka, wn: 'rsa', ma: 'kzap', opis: 'Nadwyżka ceny sprzedaży nad ceną nabycia, po kosztach sprzedaży.', co: { wn: 'zeruje rozliczenie sprzedaży', ma: 'nadwyżka powiększa kapitał zapasowy' } },
+  { nr: 4, kwota: A1.kosztS, wn: 'proz', ma: 'rb', opis: 'WB: koszty sprzedaży akcji.', co: { wn: 'koszty czekają na rozliczenie przy sprzedaży', ma: 'pieniądze wychodzą z rachunku' } },
+  { nr: '5a', kwota: A1.cenaNab, wn: 'proz', ma: 'aw', opis: `Sprzedaż akcji pracownikom po ${zl(A1.cenaS)} zł: część ceny równa wartości akcji w cenie nabycia.`, co: { wn: 'pracownicy są winni spółce', ma: 'akcji własnych już nie ma' } },
+  { nr: '5b', kwota: A1.nadwyzka, wn: 'proz', ma: 'kzap', opis: 'Sprzedaż akcji: nadwyżka ceny sprzedaży nad ceną nabycia, po kosztach sprzedaży.', co: { wn: 'pracownicy są winni spółce', ma: 'nadwyżka powiększa kapitał zapasowy' } },
+  { nr: '5c', kwota: A1.kosztS, wn: 'proz', ma: 'proz', wewn: true, opis: 'Sprzedaż akcji: część ceny, która pokrywa koszty sprzedaży.',
+    h: `<b>Operacja 5c</b> (${zl(A1.kosztS)}): sprzedaż akcji, część ceny, która pokrywa koszty sprzedaży. Pracownicy są winni spółce także te ${zl(A1.kosztS)}, więc „Pozostałe rozrachunki” dostają ${zl(A1.kosztS)} po <b>Wn</b>. Ta sama kwota po <b>Ma</b> tego samego konta rozlicza koszty sprzedaży zapisane po Wn w operacji 4. Razem 5a + 5b + 5c daje po Wn ${zl(A1.cenaNab)} + ${zl(A1.nadwyzka)} + ${zl(A1.kosztS)} = ${zl(A1.sprzedaz)}, czyli całą cenę sprzedaży.` },
   { nr: 6, kwota: A1.sprzedaz, wn: 'rb', ma: 'proz', opis: 'WB: wpływ pieniędzy od pracowników.', co: { wn: 'pieniądze wpływają na rachunek', ma: 'pracownicy już nic nie są winni' } },
 ];
 export const R1 = ksieguj(K1, O1);
-sprawdz(R1.zam.rsa.saldo === 0 && R1.zam.aw.saldo === 0 && R1.zam.proz.saldo === 0 && R1.zam.kzap.saldo === A1.nadwyzka && R1.zam.rb.saldo === 100000 - A1.kosztK - A1.zakup - A1.kosztS + A1.sprzedaz, 'Przykład 1 — konta');
+sprawdz(R1.zam.aw.saldo === 0 && R1.zam.proz.saldo === 0 && R1.zam.kzap.saldo === A1.nadwyzka && R1.zam.rb.saldo === 100000 - A1.kosztK - A1.zakup - A1.kosztS + A1.sprzedaz, 'Przykład 1 — konta');
+sprawdz(A1.cenaNab + A1.nadwyzka + A1.kosztS === A1.sprzedaz, 'Przykład 1 — zapis złożony 5');
 
 // ——— Przykład z konspektu: emisja, podział zysku, dywidenda, sprzedaż przeszacowanego ŚT ———
 export const E = { akcji: 100000, nominal: 1, emisyjna: 1.2, oplacone: 0.5, koszty: 21000 };
