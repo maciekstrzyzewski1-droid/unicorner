@@ -318,9 +318,11 @@ ZWF.wynOp = ZWF.wynSp + ZWF.ppo - ZWF.pko;
 ZWF.brutto = ZWF.wynOp + ZWF.pfin - ZWF.kfin;
 ZWF.zmiana = ZWF.rodz - ZWF.kws;
 ZWF.wynSpPor = ZWF.prz + ZWF.zmiana - ZWF.rodz;
-ZWF.przykladPodatek = 1520;
-ZWF.przykladNetto = ZWF.brutto - ZWF.przykladPodatek;
-sprawdz(ZWF.kws === 320000 && ZWF.wynSp === 50000 && ZWF.wynOp === 30000 && ZWF.brutto === 8000 && ZWF.zmiana === 16000 && ZWF.wynSpPor === ZWF.wynSp && ZWF.przykladNetto === 6480, 'zadanie WF');
+// podatek dochodowy: na zajęciach zawsze 19% (odpowiedź prowadzącej)
+ZWF.stawka = 19;
+ZWF.podatek = r2(ZWF.brutto * ZWF.stawka / 100);
+ZWF.netto = ZWF.brutto - ZWF.podatek;
+sprawdz(ZWF.kws === 320000 && ZWF.wynSp === 50000 && ZWF.wynOp === 30000 && ZWF.brutto === 8000 && ZWF.zmiana === 16000 && ZWF.wynSpPor === ZWF.wynSp && ZWF.podatek === 1520 && ZWF.netto === 6480, 'zadanie WF');
 
 export const TAB_WF = [
   ['Przychody ze sprzedaży produktów', zl(ZWF.prz), zl(ZWF.prz)],
@@ -332,4 +334,6 @@ export const TAB_WF = [
   ['= wynik na działalności operacyjnej', zl(ZWF.wynOp), zl(ZWF.wynOp)],
   ['− koszty finansowe', zl(ZWF.kfin), zl(ZWF.kfin)],
   ['= wynik finansowy brutto', zl(ZWF.brutto), zl(ZWF.brutto)],
+  [`− podatek dochodowy ${ZWF.stawka}%`, zl(ZWF.podatek), zl(ZWF.podatek)],
+  ['= wynik finansowy netto', zl(ZWF.netto), zl(ZWF.netto)],
 ];

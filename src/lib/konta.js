@@ -236,7 +236,8 @@ export function ksieguj(konta, operacje, { pelny = false } = {}) {
   const wpisy = Object.fromEntries(konta.map((k) => [k.id, ['wn', 'ma'].filter((s) => k.ob?.[s]).map((s) => ({ nr: 'Ob.', strona: s, kwota: k.ob[s] }))]));
   for (const op of operacje) {
     if (!(op.kwota > 0)) throw new Error(`konta.js: operacja ${op.nr} — kwota musi być dodatnia`);
-    if (op.wn === op.ma) throw new Error(`konta.js: operacja ${op.nr} — to samo konto po obu stronach`);
+    // wewn: część zapisu złożonego, która rozlicza dwie strony tego samego konta (np. Pozostałe rozrachunki) — wymaga własnego opisu op.h
+    if (op.wn === op.ma && !(op.wewn && op.h)) throw new Error(`konta.js: operacja ${op.nr} — to samo konto po obu stronach`);
     for (const s of ['wn', 'ma']) {
       if (!m.has(op[s])) throw new Error(`konta.js: operacja ${op.nr} — brak konta „${op[s]}”`);
       wpisy[op[s]].push({ nr: op.nr, strona: s, kwota: op.kwota });

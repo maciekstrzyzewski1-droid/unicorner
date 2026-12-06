@@ -113,7 +113,7 @@ export const O5 = [
 ];
 
 // ——— Przykład 6: trwała utrata wartości przeszacowanego środka, sprzedaż w następnym okresie ———
-// Konspekt podaje VAT 1 980 zł — to 22% od 9 000. Przy stawce 23% VAT wynosi 2 070 zł (tę kwotę używamy).
+// Materiały z zajęć podają VAT 1 980 zł — to 22% od 9 000 (pomyłka potwierdzona przez prowadzącą). Przy stawce 23% VAT wynosi 2 070 zł (tę kwotę używamy).
 export const T6 = { wp: 90000, umorz: 45000, kzaw: 20000, csn: 10000, cena: 9000, vat: 2070, vatKonspekt: 1980 };
 export const T6_NETTO = T6.wp - T6.umorz; // 45 000
 export const T6_ODPIS = T6_NETTO - T6.csn; // 35 000
