@@ -33,6 +33,7 @@ export const ARTICLES = [
   { slug: 'anatomia-zaufania', topic: 'Jak w osiem dni upadła giełda FTX i jej założyciel',   category: 'krypto', series: 'krypto', part: 6, seoTitle: 'Anatomia zaufania — jak upadła giełda FTX' },
   { slug: 'anatomia-konfliktu', topic: 'Memecoin Trumpa i pieniądze, które jego rodzina zarobiła na krypto',  category: 'krypto', series: 'krypto', part: 7, seoTitle: 'Anatomia konfliktu — memecoin Trumpa i pieniądze z krypto' },
   { slug: 'anatomia-wartosci', topic: 'Jak czytać TVL, opłaty i przychody kryptowalut i szukać tokenów z potencjałem',  category: 'krypto', series: 'krypto', part: 8, seoTitle: 'Anatomia wartości — TVL, fees i revenue: jak analizować altcoiny' },
+  { slug: 'anatomia-klucza', topic: 'Komputery kwantowe a bitcoin: co naprawdę grozi kryptowalutom i kto mógłby je złamać',  category: 'krypto', series: 'krypto', part: 9, seoTitle: 'Anatomia klucza — komputery kwantowe a bitcoin: co naprawdę grozi kryptowalutom' },
   { slug: 'anatomia-obietnicy', topic: 'Czy stablecoin Tether (USDT) naprawdę jest wart dolara',  category: 'krypto', seoTitle: 'Anatomia obietnicy — czy Tether (USDT) jest wart dolara?' },
 
   // --- Seria polityczna ---
@@ -64,4 +65,6 @@ export const ARTICLES = [
   { slug: 'anatomia-bariery', topic: 'Concorde: kto nim latał, dlaczego spadł i czemu dziś nikt nie lata szybciej niż dźwięk', category: 'swiat', seoTitle: 'Anatomia bariery — historia Concorde’a, katastrofa z 2000 roku i przyszłość lotów naddźwiękowych' },
   { slug: 'anatomia-glodu', topic: 'Dlaczego świat, który produkuje dość jedzenia, wciąż nie rozwiązał problemu głodu', category: 'swiat', seoTitle: 'Anatomia głodu — dlaczego wciąż jest głód, mimo że jedzenia wystarcza' },
   { slug: 'anatomia-glosu', topic: 'Afery FIFA od Havelange’a do Infantino: łapówki, Katar, FIFAgate i co zostało po nich', category: 'swiat', seoTitle: 'Anatomia głosu — korupcja w FIFA od Havelange’a do Infantino, Katar, FIFAgate i mundial 2026' },
+  { slug: 'anatomia-kopii', topic: 'Teleportacja kwantowa: co naprawdę przeniesiono, jak to działa i czy przeniesie kiedyś człowieka', category: 'swiat', seoTitle: 'Anatomia kopii — jak działa teleportacja kwantowa i czy da się teleportować człowieka' },
+  { slug: 'anatomia-kubitu', topic: 'Jak działa komputer kwantowy, z czego się go buduje i do czego naprawdę się przyda', category: 'swiat', seoTitle: 'Anatomia kubitu — jak działa komputer kwantowy i do czego się przyda' },
 ];
