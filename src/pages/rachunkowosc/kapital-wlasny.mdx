@@ -1,0 +1,513 @@
+---
+layout: ../../layouts/Kurs.astro
+kurs: rachunkowosc
+slug: kapital-wlasny
+wyglad: szeroki
+title: Kapitał własny
+podtytul: kapitał zakładowy, zapasowy, rezerwowy, z aktualizacji wyceny, akcje własne i podział zysku
+description: Kapitał własny od zera – aktywa netto, struktura kapitału w bilansie, kapitał zakładowy w SA i sp. z o.o., emisja akcji z nadwyżką i kosztami emisji, akcje własne, kapitał zapasowy i rezerwowy, podział zysku, dywidenda i podatek, zaliczka na dywidendę.
+lede: "Kapitał własny to ta część majątku, której spółka nikomu nie musi oddać. Tutaj zobaczysz, z czego się składa, skąd rośnie (wkłady wspólników, zysk) i jak księguje się emisję akcji, akcje własne, podział zysku i dywidendę."
+wymaga: Bilans, konto teowe, wynik finansowy, środki trwałe i ich aktualizacja wyceny (moduły „Bilans”, „Konta wynikowe i wynik finansowy”, „Środki trwałe”). Najważniejsze przypominamy na miejscu.
+umiesz:
+  - policzyć kapitał własny jako aktywa minus zobowiązania i wymienić jego pozycje w bilansie
+  - podać minimalny kapitał zakładowy i wartość akcji albo udziału w SA i sp. z o.o.
+  - zaksięgować emisję akcji z nadwyżką emisyjną i kosztami emisji
+  - zaksięgować zakup i sprzedaż akcji własnych
+  - zaksięgować podział zysku, dywidendę z podatkiem i przeniesienie kapitału z aktualizacji wyceny
+  - sprawdzić, czy spółka może wypłacić zaliczkę na dywidendę i w jakiej wysokości
+---
+
+import Ramka from '../../components/kurs/Ramka.astro';
+import Rozwiazanie from '../../components/kurs/Rozwiazanie.astro';
+import Krok from '../../components/kurs/Krok.astro';
+import Dlaczego from '../../components/kurs/Dlaczego.astro';
+import Pytania from '../../components/kurs/Pytania.astro';
+import Polecenia from '../../components/kurs/Polecenia.astro';
+import Klasyfikator from '../../components/kurs/Klasyfikator.astro';
+import Znak from '../../components/kurs/Znak.astro';
+import Konta from '../../components/kurs/konta/Konta.astro';
+import CwiczenieKsiegowanie from '../../components/kurs/konta/CwiczenieKsiegowanie.astro';
+import TabelaKarty from '../../components/kurs/TabelaKarty.astro';
+import { zl } from '../../lib/konta.js';
+import { A1, K1, O1, R1, E, Z, S, SP, K2, O2, R2, KON, KW_TAB, KW_SUMA, KC, OC } from '../../lib/kapital-zadania.js';
+
+## Po co to jest
+
+Trzech znajomych zakłada spółkę. Każdy wpłaca 50 000 zł. Po roku spółka ma 400 000 zł majątku i 100 000 zł kredytu do spłaty. Ile z tego należy do wspólników? 400 000 − 100 000 = 300 000 zł. To **kapitał własny**: 150 000 zł wkładów i 150 000 zł zarobionego zysku.
+
+Kapitał własny to dla wierzycieli bufor. Gdy spółka ma stratę, najpierw traci kapitał właścicieli, a dopiero potem pieniądze banku i dostawców. Dlatego prawo pilnuje, ile kapitału spółka musi mieć i kiedy może go oddać wspólnikom. Na kolokwium są dwa typy zadań: pytania o pozycje kapitału i zadanie z księgowaniem emisji, akcji własnych i podziału zysku. Konspekt o kapitałach ma jeszcze zadanie o wyniku finansowym w wariancie porównawczym i kalkulacyjnym. Jest rozwiązane w module „Wyroby gotowe i wynik”.
+
+## Co będzie na kolokwium
+
+<Polecenia items={[
+  { polecenie: 'Czym jest kapitał własny? Wymień jego pozycje w bilansie', jak: 'Aktywa − zobowiązania. Pozycje: podstawowy, zapasowy, z aktualizacji wyceny, rezerwowe, wynik z lat ubiegłych, wynik netto, odpisy z zysku w ciągu roku.', przepis: 'polecenie-pozycje', cwiczenia: 'cw-pozycje', zrodlo: 'konspekt „Kapitał własny”, s. 1–3' },
+  { polecenie: 'Zaksięguj emisję akcji', jak: 'Wpłaty na Rozliczenie emisji, kapitał zakładowy dopiero przy wpisie do rejestru, nadwyżka na kapitał zapasowy, koszty emisji z nadwyżki, reszta w koszty finansowe.', przepis: 'polecenie-emisja', cwiczenia: 'cw-emisja', zrodlo: 'konspekt, przykład, operacja 1' },
+  { polecenie: 'Zaksięguj zakup i sprzedaż akcji własnych', jak: 'Akcje własne w cenie nabycia (z kosztami). Przy sprzedaży nadwyżka po kosztach sprzedaży idzie na kapitał zapasowy.', przepis: 'polecenie-akcje', cwiczenia: 'cw-akcje', zrodlo: 'konspekt, Przykład 1' },
+  { polecenie: 'Zaksięguj podział zysku, dywidendę i sprzedaż przeszacowanego środka trwałego', jak: 'Zysk z Wyniku finansowego na Rozliczenie wyniku, potem na kapitały i dywidendę. Podatek 19% od dywidendy. Kapitał z aktualizacji sprzedanego środka na kapitał zapasowy.', przepis: 'polecenie-zysk', cwiczenia: 'cw-zysk', zrodlo: 'konspekt, przykład, operacje 2–6' },
+]} />
+
+<a id="polecenie-pozycje" class="k-anchor"></a>
+
+## Kapitał własny i jego pozycje
+
+<div class="k-symbole">
+  <Znak t="\text{KW}" nazwa="Kapitał własny" czytamy="kapitał własny" znaczy="Aktywa minus zobowiązania. Według ustawy o rachunkowości to <b>aktywa netto</b>: majątek po odjęciu długów." pamiec="Co zostaje właścicielom, gdy spółka spłaci wszystkie długi." />
+</div>
+
+$$
+\text{kapitał własny} = \text{aktywa} - \text{zobowiązania}
+$$
+
+Konspekt podaje też definicję z MSSF (międzynarodowych standardów): udział w aktywach, które zostają po odjęciu wszystkich zobowiązań **i rezerw na zobowiązania**. Sens jest ten sam.
+
+Kapitał własny pochodzi z dwóch źródeł:
+- **wkłady** wspólników (akcjonariuszy), pieniężne albo rzeczowe,
+- **zyski zatrzymane**, czyli zarobione i niewypłacone.
+
+<Ramka kind="zapamietaj" tytul="po co firmie kapitał własny (konspekt)">
+- Stabilnie finansuje aktywa trwałe, bo nie trzeba go oddawać.
+- Jest gwarancją dla wierzycieli.
+- Poprawia płynność finansową.
+- Wyznacza, kto jest właścicielem i w jakiej części. Na tej podstawie dzieli się zysk netto.
+</Ramka>
+
+### Nazwy w różnych formach działalności
+
+<TabelaKarty naglowki={['Forma', 'Z wkładów', 'Inne kapitały']} wiersze={[
+  ['spółka akcyjna, sp. z o.o.', 'kapitał zakładowy', 'zapasowy, rezerwowe, z aktualizacji wyceny'],
+  ['spółka jawna, partnerska, komandytowa, komandytowo-akcyjna', 'kapitał zakładowy (tak w konspekcie)', 'jak wyżej'],
+  ['spółdzielnia', 'fundusz udziałowy', 'fundusz zasobowy'],
+  ['przedsiębiorstwo państwowe', 'fundusz założycielski', 'fundusz przedsiębiorstwa'],
+  ['spółka cywilna, osoba fizyczna', 'kapitał właściciela', '—'],
+]} />
+
+**Jak czytać:** wiersz (na telefonie karta) to forma działalności. „Z wkładów” to nazwa kapitału z wkładów, „Inne kapitały” to nazwy pozostałych kapitałów. W bilansie pozycja nazywa się ogólnie „kapitał (fundusz) podstawowy”. Na kolokwium najważniejsze są spółki kapitałowe (pierwszy wiersz).
+
+### Kapitał własny w bilansie
+
+<Ramka kind="zapamietaj" tytul="pozycje kapitału własnego (pasywa)">
+1. Kapitał podstawowy (w spółkach kapitałowych: zakładowy).
+2. Kapitał zapasowy, w tym nadwyżka wartości emisyjnej nad nominalną akcji (udziałów).
+3. Kapitał z aktualizacji wyceny.
+4. Pozostałe kapitały rezerwowe (z umowy lub statutu, na akcje własne).
+5. Zysk (strata) z lat ubiegłych.
+6. Zysk (strata) netto.
+7. Odpisy z zysku netto w ciągu roku obrotowego (wielkość ujemna).
+
+Do tego dwie pozycje po stronie **aktywów**: C. Należne wpłaty na kapitał podstawowy i D. Udziały (akcje) własne.
+</Ramka>
+
+<Ramka kind="pulapka">
+- Akcje własne nie są kapitałem. W bilansie stoją w aktywach (pozycja D).
+- Należne wpłaty to też aktywa: akcjonariusze są winni spółce pieniądze za akcje.
+- Strata netto i odpisy z zysku w ciągu roku wpisuje się z minusem.
+</Ramka>
+
+### Plusy i minusy kapitału własnego
+
+<div class="k-dwa">
+<div>
+
+**Zalety finansowania kapitałem własnym**
+- nie trzeba go zwracać,
+- nie ma obowiązkowych rat ani odsetek,
+- łatwiej potem dostać kredyt,
+- stabilizuje sytuację finansową i zmniejsza ryzyko.
+
+</div>
+<div>
+
+**Wady**
+- drogi w pozyskaniu (emisja kosztuje),
+- jest go mniej niż kapitału obcego,
+- dywidenda to nie koszt, więc nie zmniejsza podatku (odsetki od kredytu zwykle tak).
+
+</div>
+</div>
+
+**Jak czytać:** lista „Zalety” mówi, co przemawia za kapitałem własnym, a lista „Wady”, co przeciw. Kapitał obcy (kredyty, pożyczki) ma odwrotny układ. Zalety: zwykle tańszy, łatwiej go zdobyć i jest go na rynku więcej, a wierzyciele dostają z góry ustaloną kwotę i nie dzielą się wzrostem zysku. Wady: trzeba go oddać w terminie, wymaga zabezpieczeń, umowy ograniczają swobodę, a przy niepowodzeniu wierzyciele są spłacani przed właścicielami.
+
+### Kapitał zakładowy w spółkach kapitałowych
+
+| | Spółka akcyjna | Spółka z o.o. |
+|---|---|---|
+| minimalny kapitał zakładowy | 100 000 zł | 5 000 zł |
+| minimalna wartość nominalna | akcja: 1 grosz | udział: 50 zł |
+| ile wnieść przed rejestracją | co najmniej 1/4 wartości nominalnej (wkłady pieniężne) | całość |
+| kapitał zapasowy | obowiązkowy | bez obowiązkowego odpisu z zysku; nadwyżka z objęcia udziałów powyżej nominału idzie na zapasowy |
+
+**Jak czytać:** kolumna to rodzaj spółki. Pierwsze dwa wiersze: art. 308 i art. 154 Kodeksu spółek handlowych (dalej KSH, tekst z arslege.pl). Trzeci wiersz według konspektu. Czwarty: art. 396 § 1 i art. 154 KSH.
+
+<Ramka kind="zapamietaj" tytul="jak zmienia się kapitał zakładowy">
+- **Podwyższenie**: emisja nowych akcji (udziałów) albo wyższa wartość nominalna dotychczasowych. Źródło: zyski zatrzymane albo nowe wkłady, pieniężne lub niepieniężne.
+- **Obniżenie**: niższa wartość nominalna, połączenie akcji (mniej sztuk) albo umorzenie akcji (udziałów).
+</Ramka>
+
+### Pozostałe kapitały
+
+<Ramka kind="zapamietaj" tytul="kapitał zapasowy">
+**Skąd się bierze:**
+- z podziału zysku netto; w spółce akcyjnej co najmniej 8% zysku rocznie, dopóki kapitał zapasowy nie osiągnie 1/3 kapitału zakładowego (art. 396 § 1 KSH),
+- z nadwyżki ceny emisyjnej nad nominalną, po pokryciu kosztów emisji (art. 396 § 2 KSH),
+- z nadwyżki ceny sprzedaży akcji własnych nad ceną nabycia, po kosztach sprzedaży,
+- z obniżenia kapitału zakładowego i z dopłat akcjonariuszy za szczególne uprawnienia akcji,
+- z kapitału z aktualizacji wyceny sprzedanych albo zlikwidowanych środków trwałych.
+
+**Na co idzie:** pokrycie straty, zwrot dopłat, umorzenie akcji, dywidenda, podwyższenie kapitału zakładowego. O użyciu decyduje walne zgromadzenie. W SA część kapitału zapasowego równa 1/3 kapitału zakładowego może iść tylko na pokrycie straty ze sprawozdania (art. 396 § 5 KSH).
+</Ramka>
+
+<Ramka kind="zapamietaj" tytul="kapitał z aktualizacji wyceny i rezerwowe">
+- **Kapitał z aktualizacji wyceny**: różnica wartości netto środków trwałych po aktualizacji wyceny (gdy pozwala na nią osobny przepis). **Nie można go podzielić** między wspólników. Gdy przeszacowany środek trwały zostaje sprzedany albo zlikwidowany, jego część kapitału przechodzi na kapitał zapasowy (art. 31 ust. 4 ustawy o rachunkowości).
+- **Kapitały rezerwowe**: tworzone z zysku według umowy albo statutu. Na pokrycie straty, umorzenie udziałów bez obniżania kapitału, podwyższenie kapitału, przyszłe dywidendy, a w SA także na zakup akcji własnych.
+</Ramka>
+
+<Ramka kind="zapamietaj" tytul="zysk z lat ubiegłych, zysk netto, odpisy w ciągu roku">
+- **Zysk (strata) z lat ubiegłych**: zyski jeszcze niepodzielone, straty jeszcze niepokryte i skutki poważnych błędów z poprzednich lat.
+- **Zysk (strata) netto**: wynik bieżącego roku: wynik operacyjny + wynik operacji finansowych − podatek dochodowy (art. 42 ustawy o rachunkowości według konspektu).
+- **Odpisy z zysku netto w ciągu roku**: zaliczki na dywidendę wypłacone przed końcem roku. Pomniejszają zysk netto w bilansie.
+</Ramka>
+
+<a id="polecenie-emisja" class="k-anchor"></a>
+
+## Emisja akcji
+
+Spółka akcyjna podwyższa kapitał: sprzedaje nowe akcje. Akcja ma **wartość nominalną** (zapisaną w statucie) i **cenę emisyjną** (za ile się ją sprzedaje). Cena emisyjna nie może być niższa od nominalnej. Zwykle jest wyższa.
+
+<div class="k-symbole">
+  <Znak t="\text{agio}" nazwa="Nadwyżka emisyjna" czytamy="ażio, nadwyżka emisyjna" znaczy="Cena emisyjna minus wartość nominalna, razy liczba akcji. Idzie na kapitał zapasowy, a nie na zakładowy." pamiec="Kapitał zakładowy rośnie tylko o nominał. Reszta to zapasowy." />
+</div>
+
+<Ramka kind="polecenie" tytul="Zaksięguj emisję akcji">
+1. Policz: nominał razem = liczba akcji · wartość nominalna; nadwyżka = liczba akcji · (cena emisyjna − nominalna).
+2. Koszty emisji (WB, czyli wyciąg bankowy): Wn Rozliczenie emisji akcji, Ma Rachunek bieżący.
+3. Wpłaty akcjonariuszy (WB): Wn Rachunek bieżący, Ma Rozliczenie emisji akcji. W zadaniu z konspektu: cała nadwyżka plus opłacona część nominału.
+4. Pod datą wpisu do rejestru: Wn Rozliczenie emisji, Ma Kapitał zakładowy (cały nominał). Niewpłacona część nominału: Wn Należne wpłaty na kapitał podstawowy, Ma Rozliczenie emisji.
+5. Nadwyżka: Wn Rozliczenie emisji, Ma Kapitał zapasowy.
+6. Koszty emisji: do wysokości nadwyżki Wn Kapitał zapasowy, reszta Wn Koszty finansowe; Ma Rozliczenie emisji.
+7. Sprawdzenie: Rozliczenie emisji ma saldo 0.
+</Ramka>
+
+<Ramka kind="botak" tytul="po co konto „Rozliczenie emisji akcji”">
+Pieniądze przychodzą wcześniej, niż sąd wpisze podwyższenie do rejestru. Do wpisu kapitał zakładowy formalnie się nie zmienia. Wpłaty czekają więc na koncie technicznym. Konspekt nie podaje nazw kont, więc używamy tego najczęstszego rozwiązania. Zasada: kapitał zakładowy rośnie dopiero pod datą wpisu do rejestru.
+</Ramka>
+
+<a id="polecenie-zysk" class="k-anchor"></a>
+
+## Zadanie z konspektu: emisja, zysk, dywidenda, środek trwały
+
+Jedno duże zadanie łączy wszystkie operacje na kapitale. Najpierw emisja (operacja 1), potem podział zysku i dywidenda (2–4, 6), a w środku sprzedaż przeszacowanego środka trwałego (5).
+
+<Ramka kind="polecenie" tytul="Zaksięguj podział zysku i dywidendę">
+1. Pod datą zatwierdzenia sprawozdania: Wn Wynik finansowy, Ma Rozliczenie wyniku finansowego (cały zysk netto zeszłego roku).
+2. Uchwała o podziale: Wn Rozliczenie wyniku finansowego, Ma Kapitał zapasowy / Kapitał rezerwowy / Rozrachunki z tytułu dywidend.
+3. Podatek od dywidendy dla osób fizycznych: 19% (art. 30a ust. 1 pkt 4 ustawy o PIT). Spółka go pobiera: Wn Rozrachunki z tytułu dywidend, Ma Rozrachunki publicznoprawne.
+4. Wypłata: Wn Rozrachunki z tytułu dywidend, Ma Rachunek bieżący (dywidenda − podatek). Przelew podatku: Wn Rozrachunki publicznoprawne, Ma Rachunek bieżący.
+5. Co z zysku nie rozdzielono, zostaje na Rozliczeniu wyniku finansowego jako zysk z lat ubiegłych. Konspekt tego nie rozpisuje: to nasza umowa.
+</Ramka>
+
+<Rozwiazanie tytul="Kapitał własny w spółce akcyjnej" zrodlo="konspekt „Kapitał własny”, przykład (s. 7–9)">
+<div slot="tresc">
+
+Stany początkowe: Kapitał zakładowy {zl(SP.kz)} zł, Kapitał zapasowy {zl(SP.zap)} zł, Kapitał rezerwowy {zl(SP.rez)} zł, Kapitał z aktualizacji wyceny {zl(SP.kzaw)} zł, Wynik finansowy (Ma) {zl(SP.wf)} zł, Środki trwałe {zl(SP.st)} zł, Umorzenie środków trwałych {zl(SP.um)} zł, Rachunek bieżący {zl(SP.rb)} zł.
+
+1. Emisja {zl(E.akcji)} akcji, nominał {zl(E.nominal)} zł, cena emisyjna 1,20 zł. Akcje objęte za wkłady pieniężne i opłacone w 50%. a) koszty emisji (WB) {zl(E.koszty)} zł; b) wpływ wpłat (WB): nadwyżka … zł, wpłaty na kapitał … zł; c) podwyższenie kapitału pod datą wpisu do rejestru … zł; d) rozliczenie nadwyżki … zł; e) rozliczenie kosztów emisji … zł.
+2. Przeksięgowano saldo Wyniku finansowego pod datą zatwierdzenia sprawozdania.
+3. Uchwała walnego zgromadzenia: a) kapitał zapasowy {zl(Z.zap)} zł, b) kapitał rezerwowy {zl(Z.rez)} zł, c) dywidenda {zl(Z.dyw)} zł.
+4. Zryczałtowany podatek 19% od dywidendy.
+5. Sprzedano przeszacowany środek trwały: wartość początkowa {zl(S.wp)} zł, umorzony w 70%. Aktualizacja zwiększyła mu wartość początkową o {zl(S.aktWp)} zł, a umorzenie o {zl(S.aktUm)} zł. a) faktura: cena {zl(S.cena)} zł, VAT {zl(S.vat)} zł, razem {zl(S.brutto)} zł; b) wyksięgowano środek trwały; c) wyksięgowano jego kapitał z aktualizacji wyceny.
+6. WB: a) wypłata dywidendy; b) przelew podatku.
+
+</div>
+
+<div slot="plan">
+
+1. Emisja: liczymy nominał i nadwyżkę, potem pięć zapisów przez Rozliczenie emisji.
+2. Zysk: przenosimy go z konta wyniku na rozliczenie i dzielimy według uchwały.
+3. Dywidenda: podatek, potem wypłata netto i przelew podatku.
+4. Środek trwały: jak w module „Środki trwałe”, plus przeniesienie jego kapitału z aktualizacji wyceny.
+5. Na koniec porównujemy kapitał własny przed i po.
+
+</div>
+
+<Krok tytul="Emisja: rachunek">
+- Nominał: {zl(E.akcji)} · {zl(E.nominal)} zł = **{zl(E.nom)} zł**.
+- Nadwyżka: {zl(E.akcji)} · (1,20 − 1,00) = {zl(E.akcji)} · 0,20 = **{zl(E.agio)} zł**.
+- Opłacone 50% nominału: 50% · {zl(E.nom)} = **{zl(E.wplataKap)} zł**. Nadwyżkę wpłaca się w całości.
+- Wpływ razem: {zl(E.agio)} + {zl(E.wplataKap)} = **{zl(E.wplyw)} zł**. Należne wpłaty: {zl(E.nom)} − {zl(E.wplataKap)} = **{zl(E.nalezne)} zł**.
+
+<Dlaczego typ="umowa">
+„Opłacone w 50%” odnosi się do wartości nominalnej. Nadwyżka emisyjna jest wpłacana w całości. Tak też dzieli to treść zadania: osobno „nadwyżka”, osobno „wpłaty na rzecz kapitału podstawowego”.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Emisja: zapisy">
+- 1a) **Wn Rozliczenie emisji akcji {zl(E.koszty)}**, **Ma Rachunek bieżący {zl(E.koszty)}**.
+- 1b) **Wn Rachunek bieżący {zl(E.wplyw)}**, **Ma Rozliczenie emisji akcji {zl(E.wplyw)}**.
+- 1c) **Wn Rozliczenie emisji akcji {zl(E.nom)}**, **Ma Kapitał zakładowy {zl(E.nom)}**. **Wn Należne wpłaty na kapitał podstawowy {zl(E.nalezne)}**, **Ma Rozliczenie emisji akcji {zl(E.nalezne)}**.
+- 1d) **Wn Rozliczenie emisji akcji {zl(E.agio)}**, **Ma Kapitał zapasowy {zl(E.agio)}**.
+- 1e) Koszty emisji {zl(E.koszty)} są większe od nadwyżki {zl(E.agio)}. **Wn Kapitał zapasowy {zl(E.kosztyZap)}**, **Wn Koszty finansowe {zl(E.kosztyFin)}**, **Ma Rozliczenie emisji akcji {zl(E.koszty)}**.
+
+<Dlaczego>
+Koszty emisji zmniejszają kapitał zapasowy tylko do wysokości nadwyżki z tej emisji. Reszta to koszt finansowy (art. 36 ust. 2b ustawy o rachunkowości). Gdyby koszty były mniejsze od nadwyżki, całe szłyby z kapitału zapasowego, a koszt finansowy wyniósłby 0.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Zysk i dywidenda">
+- 2) **Wn Wynik finansowy {zl(Z.wf)}**, **Ma Rozliczenie wyniku finansowego {zl(Z.wf)}**.
+- 3a) **Wn Rozliczenie wyniku finansowego {zl(Z.zap)}**, **Ma Kapitał zapasowy {zl(Z.zap)}**.
+- 3b) **Wn Rozliczenie wyniku finansowego {zl(Z.rez)}**, **Ma Kapitał rezerwowy {zl(Z.rez)}**.
+- 3c) **Wn Rozliczenie wyniku finansowego {zl(Z.dyw)}**, **Ma Rozrachunki z tytułu dywidend {zl(Z.dyw)}**.
+- Zostaje: {zl(Z.wf)} − {zl(Z.zap)} − {zl(Z.rez)} − {zl(Z.dyw)} = **{zl(Z.reszta)} zł** zysku niepodzielonego.
+- 4) Podatek: 19% · {zl(Z.dyw)} = **{zl(Z.pit)} zł**. **Wn Rozrachunki z tytułu dywidend {zl(Z.pit)}**, **Ma Rozrachunki publicznoprawne {zl(Z.pit)}**.
+
+<Dlaczego>
+Zysk zeszłego roku leży na koncie Wynik finansowy do dnia zatwierdzenia sprawozdania. Potem przenosimy go na Rozliczenie wyniku finansowego, żeby konto wyniku było puste na nowy rok. Podział to tylko przesunięcie wewnątrz pasywów: zysk zamienia się w kapitały i w dług wobec akcjonariuszy.
+</Dlaczego>
+
+<Dlaczego>
+Odpis na kapitał zapasowy: 8% · {zl(Z.wf)} = {zl(Z.min8)} zł to minimum z art. 396 § 1 KSH. Uchwała daje {zl(Z.zap)} zł, więc warunek jest spełniony. Obowiązek trwa, bo kapitał zapasowy ({zl(SP.zap)}) jest mniejszy niż 1/3 kapitału zakładowego (1/3 · {zl(KON.kz)} = {zl(KON.kz / 3)} zł po emisji).
+</Dlaczego>
+
+<Dlaczego typ="umowa">
+Zadanie nie mówi, kim są akcjonariusze. Stawka 19% to podatek od dywidend osób fizycznych. Spółka jest płatnikiem: pobiera podatek z dywidendy i sama przelewa go do urzędu.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Sprzedaż przeszacowanego środka trwałego">
+- Umorzenie: 70% · {zl(S.wp)} = {zl(S.um)}. Wartość netto: {zl(S.wp)} − {zl(S.um)} = **{zl(S.netto)} zł**.
+- 5a) **Wn Rozrachunki z odbiorcami {zl(S.brutto)}**, **Ma Pozostałe przychody operacyjne {zl(S.cena)}**, **Ma Rozrachunki z tytułu VAT {zl(S.vat)}**.
+- 5b) **Wn Umorzenie środków trwałych {zl(S.um)}**, **Wn Pozostałe koszty operacyjne {zl(S.netto)}**, **Ma Środki trwałe {zl(S.wp)}**.
+- Kapitał z aktualizacji tego środka: wzrost wartości początkowej {zl(S.aktWp)} − wzrost umorzenia {zl(S.aktUm)} = **{zl(S.kzaw)} zł**.
+- 5c) **Wn Kapitał z aktualizacji wyceny {zl(S.kzaw)}**, **Ma Kapitał zapasowy {zl(S.kzaw)}**.
+
+<Dlaczego>
+Aktualizacja podniosła wartość netto środka o {zl(S.aktWp)} − {zl(S.aktUm)} = {zl(S.kzaw)} zł. Tyle wtedy trafiło na kapitał z aktualizacji wyceny. Środka już nie ma, więc ta część kapitału przechodzi na kapitał zapasowy (art. 31 ust. 4 ustawy o rachunkowości). Na wynik nie wpływa.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Wypłaty i bilans kapitału">
+- 6a) **Wn Rozrachunki z tytułu dywidend {zl(Z.netto)}**, **Ma Rachunek bieżący {zl(Z.netto)}** ({zl(Z.dyw)} − {zl(Z.pit)}).
+- 6b) **Wn Rozrachunki publicznoprawne {zl(Z.pit)}**, **Ma Rachunek bieżący {zl(Z.pit)}**.
+- Rachunek bieżący: {zl(SP.rb)} − {zl(E.koszty)} + {zl(E.wplyw)} − {zl(Z.netto)} − {zl(Z.pit)} = **{zl(KON.rb)} zł**.
+
+<TabelaKarty naglowki={['Pozycja', 'Przed', 'Po']} wiersze={KW_TAB} />
+
+**Jak czytać:** wiersz to jedna pozycja kapitału własnego, kolumny to stan przed operacjami i po nich. Razem: {zl(KW_SUMA.przed)} → **{zl(KW_SUMA.po)} zł**. Kapitał wzrósł o nominał i nadwyżkę ({zl(E.nom)} + {zl(E.agio)}), zmalał o koszty emisji z kapitału zapasowego ({zl(E.kosztyZap)}) i o dywidendę ({zl(Z.dyw)}).
+
+<Dlaczego>
+Przeniesienie kapitału z aktualizacji wyceny na zapasowy i podział zysku na kapitały nie zmieniają sumy. To przesunięcia wewnątrz kapitału własnego. Sumę zmieniają tylko wkłady akcjonariuszy (po kosztach emisji) i to, co spółka im oddaje (dywidenda). Wynik ze sprzedaży środka trwałego ({zl(S.cena)} − {zl(S.netto)} = +{zl(S.wynik)}) i koszt finansowy emisji ({zl(E.kosztyFin)}) trafią do zysku netto dopiero na koniec roku.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K2} operacje={O2}>
+każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. „Sp.” to stan na początek. Numery z kropką to części jednej operacji. Rozliczenie emisji, Rozrachunki z tytułu dywidend i Rozrachunki publicznoprawne kończą z saldem 0. Na Rozliczeniu wyniku zostaje {zl(Z.reszta)} zysku niepodzielonego.
+</Konta>
+
+</Rozwiazanie>
+
+<a id="polecenie-akcje" class="k-anchor"></a>
+
+## Akcje własne
+
+Spółka co do zasady **nie może kupować własnych akcji** (art. 362 § 1 KSH; w sp. z o.o. podobny zakaz dla udziałów). Ustawa zna jednak wyjątki, np.:
+- zapobieżenie poważnej szkodzie, która bezpośrednio grozi spółce,
+- akcje dla pracowników albo osób, które pracowały w spółce lub w spółce powiązanej co najmniej trzy lata,
+- nabycie w celu umorzenia,
+- egzekucja roszczeń spółki, których nie da się zaspokoić inaczej,
+- upoważnienie walnego zgromadzenia (WZ), najwyżej na pięć lat.
+
+<Ramka kind="granica" tytul="limity przy akcjach dla pracowników, przy szkodzie i z upoważnienia WZ">
+Art. 362 § 2 KSH stawia trzy warunki naraz:
+- akcje są w pełni opłacone,
+- wszystkie akcje własne razem to najwyżej 20% kapitału zakładowego (liczy się wartość nominalna),
+- cena nabycia z kosztami nie przekracza kapitału rezerwowego utworzonego na ten cel z kwoty, którą wolno przeznaczyć do podziału.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj zakup i sprzedaż akcji własnych">
+1. Zakup: Wn Akcje własne, Ma Pozostałe rozrachunki (cena). Koszty nabycia też Wn Akcje własne. Cena nabycia = cena + koszty.
+2. Zapłata: Wn Pozostałe rozrachunki, Ma Rachunek bieżący.
+3. Koszty sprzedaży: Wn Rozliczenie sprzedaży akcji własnych, Ma Rachunek bieżący.
+4. Sprzedaż: Wn Pozostałe rozrachunki (cena sprzedaży), Ma Rozliczenie sprzedaży. Wyksięgowanie: Wn Rozliczenie sprzedaży, Ma Akcje własne (cena nabycia).
+5. Nadwyżka = cena sprzedaży − cena nabycia − koszty sprzedaży. Wn Rozliczenie sprzedaży, Ma Kapitał zapasowy.
+6. Wpływ pieniędzy: Wn Rachunek bieżący, Ma Pozostałe rozrachunki.
+</Ramka>
+
+<Rozwiazanie tytul="Akcje własne dla pracowników" zrodlo="konspekt „Kapitał własny”, Przykład 1">
+<div slot="tresc">
+
+Spółka akcyjna ma kapitał zakładowy {zl(A1.kz)} zł ({zl(A1.akcji)} akcji po {zl(A1.nominal)} zł). Kupiła {zl(A1.kupione)} akcji własnych po {zl(A1.cenaK)} zł, żeby odsprzedać je pracownikom. Koszty nabycia: {zl(A1.kosztK)} zł. Pracownicy kupili akcje po {zl(A1.cenaS)} zł. Koszty sprzedaży: {zl(A1.kosztS)} zł.
+
+1. Nabyto akcje własne. 2. WB: koszty nabycia. 3. Przelew za akcje. 4. WB: koszty sprzedaży. 5. Sprzedaż akcji pracownikom. 6. Wpływ pieniędzy od pracowników.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy cenę nabycia: cena zakupu plus koszty.
+2. Księgujemy zakup i zapłatę.
+3. Sprzedaż rozliczamy na koncie technicznym: cena sprzedaży naprzeciw ceny nabycia i kosztów.
+4. Nadwyżka idzie na kapitał zapasowy. Do wyniku nic nie trafia.
+
+</div>
+
+<Krok tytul="Rachunek">
+- Zakup: {zl(A1.kupione)} · {zl(A1.cenaK)} = **{zl(A1.zakup)} zł**. Cena nabycia: {zl(A1.zakup)} + {zl(A1.kosztK)} = **{zl(A1.cenaNab)} zł**.
+- Sprzedaż: {zl(A1.kupione)} · {zl(A1.cenaS)} = **{zl(A1.sprzedaz)} zł**.
+- Nadwyżka: {zl(A1.sprzedaz)} − {zl(A1.cenaNab)} − {zl(A1.kosztS)} = **{zl(A1.nadwyzka)} zł**. Tak samo jak w konspekcie.
+- Limit 20%: nominał kupionych akcji {zl(A1.kupione)} · {zl(A1.nominal)} = {zl(A1.kupione * A1.nominal)} zł, czyli {zl(A1.udzial)}% kapitału zakładowego. Mieści się. Konspekt nie podaje kapitału rezerwowego na ten cel. Zakładamy, że wynosi co najmniej {zl(A1.cenaNab)} zł (trzeci warunek art. 362 § 2 KSH).
+</Krok>
+
+<Krok tytul="Zapisy">
+- 1) **Wn Akcje własne {zl(A1.zakup)}**, **Ma Pozostałe rozrachunki {zl(A1.zakup)}**.
+- 2) **Wn Akcje własne {zl(A1.kosztK)}**, **Ma Rachunek bieżący {zl(A1.kosztK)}**.
+- 3) **Wn Pozostałe rozrachunki {zl(A1.zakup)}**, **Ma Rachunek bieżący {zl(A1.zakup)}**.
+- 4) **Wn Rozliczenie sprzedaży akcji własnych {zl(A1.kosztS)}**, **Ma Rachunek bieżący {zl(A1.kosztS)}**.
+- 5a) **Wn Pozostałe rozrachunki {zl(A1.sprzedaz)}**, **Ma Rozliczenie sprzedaży {zl(A1.sprzedaz)}**.
+- 5b) **Wn Rozliczenie sprzedaży {zl(A1.cenaNab)}**, **Ma Akcje własne {zl(A1.cenaNab)}**.
+- 5c) **Wn Rozliczenie sprzedaży {zl(A1.nadwyzka)}**, **Ma Kapitał zapasowy {zl(A1.nadwyzka)}**.
+- 6) **Wn Rachunek bieżący {zl(A1.sprzedaz)}**, **Ma Pozostałe rozrachunki {zl(A1.sprzedaz)}**.
+
+<Dlaczego>
+Handel własnymi akcjami to sprawa między spółką a jej właścicielami, a nie zwykła działalność. Dlatego zysk na nim nie jest przychodem. Trafia prosto do kapitału zapasowego. Konspekt nie podaje kont dla tego przykładu. Konto „Rozliczenie sprzedaży akcji własnych” to nasze konto techniczne, żeby było widać, skąd się wzięło {zl(A1.nadwyzka)}.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K1} operacje={O1}>
+„Sp.” na rachunku to przyjęty stan na start (treść go nie podaje). Akcje własne, Pozostałe rozrachunki i Rozliczenie sprzedaży kończą z saldem 0. Na kapitale zapasowym zostaje nadwyżka {zl(A1.nadwyzka)}.
+</Konta>
+
+</Rozwiazanie>
+
+## Zaliczka na dywidendę
+
+Dywidendę dzieli się zwykle po zatwierdzeniu sprawozdania, czyli w kolejnym roku. Spółka może jednak wypłacić **zaliczkę** wcześniej. W bilansie pomniejsza ona zysk netto (pozycja „odpisy z zysku netto w ciągu roku”).
+
+<Ramka kind="zapamietaj" tytul="warunki zaliczki w spółce akcyjnej (art. 349 KSH)">
+- Statut upoważnia zarząd, spółka ma środki na wypłatę, a rada nadzorcza się zgadza.
+- Zatwierdzone sprawozdanie za poprzedni rok wykazuje zysk.
+- Zaliczka to najwyżej **połowa** kwoty, którą liczy się tak:
+  - podstawa: zysk od końca poprzedniego roku w sprawozdaniu zbadanym przez biegłego rewidenta,
+  - plus: kapitały rezerwowe z zysku, którymi zarząd może dysponować na zaliczki,
+  - minus: niepokryte straty i akcje własne.
+
+W spółce z o.o. (art. 195 KSH) warunki są podobne. Nie ma wymogu badania przez biegłego, zamiast akcji własnych odejmuje się udziały własne. Gdy rok skończy się stratą albo mniejszym zyskiem, wspólnicy zwracają zaliczki.
+</Ramka>
+
+$$
+\begin{aligned}
+\text{zaliczka max} = \tfrac{1}{2} \cdot \big( & \text{zysk od końca poprz. roku} \\
+& + \text{kapitały rezerwowe z zysku} \\
+& - \text{niepokryte straty} - \text{akcje własne} \big)
+\end{aligned}
+$$
+
+<Ramka kind="botak" tytul="czemu połowa z całości">
+W przepisie słowa „powiększonego” i „pomniejszonego” odnoszą się do zysku, a nie do połowy. Dlatego najpierw liczymy zysk z dodatkami i odjęciami, a dopiero potem bierzemy połowę. Konspekt cytuje starsze brzmienie art. 349 (zysk „do końca ostatniego roku”, inne dodatki i odjęcia). Tu jest brzmienie aktualne z arslege.pl. Jeśli prowadzący liczy inaczej, trzymaj się jego wzoru na kolokwium.
+</Ramka>
+
+Przykład: zysk od końca poprzedniego roku (w zbadanym sprawozdaniu) 100 000 zł, kapitał rezerwowy na zaliczki 10 000 zł, niepokryte straty 5 000 zł. Statut upoważnia zarząd, a sprawozdanie za zeszły rok wykazało zysk. Zaliczka najwyżej: (100 000 + 10 000 − 5 000) : 2 = 105 000 : 2 = **52 500 zł**.
+
+<Ramka kind="pulapka">
+- Najpierw sumujesz, potem dzielisz na pół. Przy dzieleniu samego zysku wychodzi 100 000 : 2 + 10 000 − 5 000 = 55 000 zł, czyli za dużo.
+- Zysk musi być w zatwierdzonym sprawozdaniu za **poprzedni** rok. Spółka po roku ze stratą zaliczki nie wypłaci.
+- Dywidenda i zaliczka to nie koszt. Zmniejszają kapitał własny, a nie wynik.
+</Ramka>
+
+<Ramka kind="gdzie">
+Kapitał własny zamyka bilans: tu trafia zysk netto z modułu „Konta wynikowe i wynik finansowy” i „Wyroby gotowe i wynik”. Kapitał z aktualizacji wyceny powstaje przy przeszacowaniu środków trwałych (moduł „Środki trwałe”).
+</Ramka>
+
+## Ściąga przed kolokwium
+
+<div class="k-sciaga">
+  <div><b>Definicja</b>Kapitał własny = aktywa − zobowiązania = aktywa netto. Źródła: wkłady i zyski zatrzymane.</div>
+  <div><b>Pozycje</b>Podstawowy, zapasowy, z aktualizacji wyceny, rezerwowe, zysk z lat ubiegłych, zysk netto, odpisy z zysku w ciągu roku (−).</div>
+  <div><b>Aktywa, nie kapitał</b>C. Należne wpłaty na kapitał podstawowy. D. Udziały (akcje) własne.</div>
+  <div><b>SA / sp. z o.o.</b>Kapitał min. 100 000 / 5 000 zł. Akcja min. 1 gr, udział min. 50 zł. Zapasowy: obowiązkowy / dobrowolny.</div>
+  <div><b>Kapitał zapasowy SA</b>Min. 8% zysku, aż osiągnie 1/3 kapitału zakładowego. Plus nadwyżka emisyjna po kosztach emisji.</div>
+  <div><b>Emisja</b>Wpłaty na Rozliczenie emisji. Kapitał zakładowy (nominał) pod datą wpisu. Nadwyżka → zapasowy. Koszty emisji: z nadwyżki, reszta → koszty finansowe.</div>
+  <div><b>Akcje własne</b>W cenie nabycia z kosztami. Nadwyżka ze sprzedaży po kosztach sprzedaży → kapitał zapasowy. Przy szkodzie, dla pracowników i z upoważnienia WZ: najwyżej 20% nominału kapitału zakładowego.</div>
+  <div><b>Podział zysku</b>Wn Wynik finansowy, Ma Rozliczenie wyniku finansowego. Potem Ma kapitały i Rozrachunki z tytułu dywidend.</div>
+  <div><b>Dywidenda</b>Podatek 19%: Wn Rozrachunki z tytułu dywidend, Ma Rozrachunki publicznoprawne. Wypłata netto.</div>
+  <div><b>Kapitał z aktualizacji</b>Nie do podziału. Przy sprzedaży przeszacowanego środka → kapitał zapasowy.</div>
+  <div><b>Zaliczka</b>Max: ½ · (zysk + kapitały rezerwowe z zysku − straty − akcje własne). Zysk w poprzednim roku obowiązkowy.</div>
+</div>
+
+## Ćwiczenia przed kolokwium
+
+<a id="cwiczenia" class="k-anchor"></a>
+
+<a id="cw-pozycje" class="k-anchor"></a>
+
+### Pozycje kapitału własnego
+
+<Klasyfikator pytanie="Na który kapitał trafia ta kwota?" kategorie={['Kapitał zakładowy', 'Kapitał zapasowy', 'Kapitał rezerwowy', 'Kapitał z aktualizacji wyceny']} elementy={[
+  { tekst: 'Wartość nominalna nowych akcji po wpisie do rejestru.', kat: 0, dlaczego: 'Kapitał zakładowy rośnie tylko o nominał.' },
+  { tekst: 'Nadwyżka ceny emisyjnej nad nominalną (po kosztach emisji).', kat: 1, dlaczego: 'Art. 396 § 2 KSH: nadwyżka emisyjna idzie na kapitał zapasowy.' },
+  { tekst: 'Obowiązkowe 8% zysku w spółce akcyjnej.', kat: 1, dlaczego: 'Art. 396 § 1 KSH: odpis na kapitał zapasowy.' },
+  { tekst: 'Wzrost wartości netto środka trwałego po przeszacowaniu.', kat: 3, dlaczego: 'Różnica z aktualizacji wyceny środków trwałych.' },
+  { tekst: 'Zysk odłożony z uchwały na zakup akcji własnych dla pracowników.', kat: 2, dlaczego: 'Akcje własne kupuje się z kapitału rezerwowego utworzonego na ten cel.' },
+  { tekst: 'Nadwyżka ze sprzedaży akcji własnych po kosztach sprzedaży.', kat: 1, dlaczego: 'Handel własnymi akcjami nie daje przychodu. Nadwyżka idzie na kapitał zapasowy.' },
+  { tekst: 'Kapitał z przeszacowania środka, który właśnie sprzedano.', kat: 1, dlaczego: 'Z kapitału z aktualizacji przechodzi na zapasowy (art. 31 ust. 4 ustawy o rachunkowości).' },
+]} />
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Aktywa 900 000 zł, zobowiązania (razem z rezerwami na zobowiązania) 400 000 zł. Kapitał własny:', opcje: ['1 300 000 zł', '500 000 zł', '900 000 zł'], dobra: 1, dlaczego: 'Kapitał własny = aktywa − zobowiązania = 900 000 − 400 000 = 500 000. 1 300 000 to suma, a 900 000 to same aktywa.' },
+  { q: 'Akcje własne w bilansie stoją:', opcje: ['w kapitale własnym ze znakiem plus', 'w zobowiązaniach', 'w aktywach (pozycja D)'], dobra: 2, dlaczego: 'Udziały (akcje) własne to pozycja D aktywów. Należne wpłaty to pozycja C.' },
+  { q: 'Minimalny kapitał zakładowy spółki z o.o.:', opcje: ['5 000 zł', '50 zł', '100 000 zł'], dobra: 0, dlaczego: 'Art. 154 KSH. 50 zł to minimalna wartość udziału, 100 000 zł to minimum w spółce akcyjnej.' },
+  { q: 'Kapitał zakładowy SA 600 000 zł, kapitał zapasowy 150 000 zł, zysk 80 000 zł. Minimalny odpis na kapitał zapasowy:', opcje: ['0 zł, bo kapitał zapasowy jest już duży', '6 400 zł', '50 000 zł'], dobra: 1, dlaczego: '1/3 · 600 000 = 200 000. Kapitał zapasowy 150 000 jest mniejszy, więc odpis jest obowiązkowy: 8% · 80 000 = 6 400.' },
+  { q: 'Zaliczka na dywidendę w bilansie:', opcje: ['zmniejsza zysk netto (odpisy z zysku w ciągu roku)', 'jest kosztem finansowym', 'zwiększa kapitał zapasowy'], dobra: 0, dlaczego: 'To podział zysku z góry, a nie koszt. W bilansie stoi jako wielkość ujemna przy zysku netto.' },
+]} />
+
+<a id="cw-emisja" class="k-anchor"></a>
+
+### Emisja akcji
+
+<CwiczenieKsiegowanie konta={KC} operacje={OC}>
+Spółka emituje 50 000 akcji o nominale 1 zł po 1,20 zł, opłaconych w całości. Koszty emisji 4 000 zł. Zaksięguj emisję.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: '20 000 akcji, nominał 5 zł, cena emisyjna 6 zł. Nadwyżka emisyjna:', opcje: ['20 000 zł', '120 000 zł', '100 000 zł'], dobra: 0, dlaczego: '20 000 · (6 − 5) = 20 000. 120 000 to cała wartość emisji, 100 000 to nominał.' },
+  { q: 'Te same dane. O ile rośnie kapitał zakładowy po wpisie do rejestru?', opcje: ['120 000 zł', '100 000 zł', '20 000 zł'], dobra: 1, dlaczego: 'Tylko o nominał: 20 000 · 5 = 100 000. Nadwyżka idzie na kapitał zapasowy.' },
+  { q: 'Nadwyżka emisyjna 20 000 zł, koszty emisji 26 000 zł. Ile trafia do kosztów finansowych?', opcje: ['26 000 zł', '0 zł', '6 000 zł'], dobra: 2, dlaczego: 'Koszty emisji zmniejszają kapitał zapasowy do wysokości nadwyżki (20 000). Reszta, 6 000, to koszty finansowe.' },
+  { q: 'Akcjonariusze wpłacili 1/4 nominału. Pozostałe 3/4 księgujesz po Wn konta:', opcje: ['Kapitał zakładowy', 'Należne wpłaty na kapitał podstawowy', 'Kapitał zapasowy'], dobra: 1, dlaczego: 'To należność od akcjonariuszy: aktywa, pozycja C bilansu. Kapitał zakładowy jest i tak w pełnej wysokości nominału.' },
+]} />
+
+<a id="cw-akcje" class="k-anchor"></a>
+
+### Akcje własne
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Spółka kupiła 500 akcji własnych po 40 zł, koszty nabycia 300 zł. Cena nabycia akcji:', opcje: ['20 000 zł', '20 300 zł', '19 700 zł'], dobra: 1, dlaczego: '500 · 40 = 20 000, plus koszty 300 = 20 300. Koszty nabycia wchodzą do ceny nabycia.' },
+  { q: 'Te akcje sprzedano za 22 000 zł, koszty sprzedaży 200 zł. Nadwyżka na kapitał zapasowy:', opcje: ['1 500 zł', '2 000 zł', '1 700 zł'], dobra: 0, dlaczego: '22 000 − 20 300 − 200 = 1 500. 1 700 pomija koszty sprzedaży, 2 000 pomija też koszty nabycia.' },
+  { q: 'Nadwyżka ze sprzedaży akcji własnych to:', opcje: ['przychód finansowy', 'zwiększenie kapitału zapasowego', 'pozostały przychód operacyjny'], dobra: 1, dlaczego: 'Obrót własnymi akcjami nie daje przychodu. Nadwyżka idzie prosto na kapitał zapasowy.' },
+  { q: 'Kapitał zakładowy 1 000 000 zł. Jaka może być najwyżej łączna wartość nominalna akcji własnych przy zakupie dla pracowników?', opcje: ['100 000 zł', '333 333 zł', '200 000 zł'], dobra: 2, dlaczego: 'Art. 362 § 2 KSH: łącznie najwyżej 20% kapitału zakładowego, czyli 200 000 zł nominału.' },
+]} />
+
+<a id="cw-zysk" class="k-anchor"></a>
+
+### Podział zysku i dywidenda
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Zatwierdzono sprawozdanie z zyskiem 90 000 zł. Pierwszy zapis:', opcje: ['Wn Wynik finansowy 90 000, Ma Rozliczenie wyniku finansowego 90 000', 'Wn Wynik finansowy 90 000, Ma Kapitał zakładowy 90 000', 'Wn Rozliczenie wyniku 90 000, Ma Wynik finansowy 90 000'], dobra: 0, dlaczego: 'Saldo Ma wyniku zeruje zapis po Wn. Zysk czeka na podział na Rozliczeniu wyniku.' },
+  { q: 'Dywidenda 40 000 zł dla osób fizycznych. Ile spółka przeleje akcjonariuszom?', opcje: ['40 000 zł', '32 400 zł', '7 600 zł'], dobra: 1, dlaczego: 'Podatek 19% · 40 000 = 7 600 spółka pobiera i przelewa do urzędu. Akcjonariusze dostają 40 000 − 7 600 = 32 400.' },
+  { q: 'Zysk 65 000 zł: zapasowy 15 000, rezerwowy 10 000, dywidenda 30 000. Ile zostaje jako zysk z lat ubiegłych?', opcje: ['10 000 zł', '0 zł', '35 000 zł'], dobra: 0, dlaczego: '65 000 − 15 000 − 10 000 − 30 000 = 10 000. Zostaje na Rozliczeniu wyniku.' },
+  { q: 'Sprzedano przeszacowany środek trwały. Aktualizacja: wartość początkowa +2 000, umorzenie +800. Zapis kapitału:', opcje: ['Wn Kapitał z aktualizacji 2 000, Ma Pozostałe przychody operacyjne 2 000', 'Wn Kapitał zapasowy 1 200, Ma Kapitał z aktualizacji 1 200', 'Wn Kapitał z aktualizacji 1 200, Ma Kapitał zapasowy 1 200'], dobra: 2, dlaczego: 'Kapitał z aktualizacji to różnica netto: 2 000 − 800 = 1 200. Przechodzi na kapitał zapasowy. Do wyniku nie trafia.' },
+  { q: 'Zysk od końca poprzedniego roku 60 000 zł, kapitał rezerwowy na zaliczki 4 000 zł, akcje własne 2 000 zł. Maksymalna zaliczka na dywidendę w SA:', opcje: ['62 000 zł', '31 000 zł', '32 000 zł'], dobra: 1, dlaczego: '(60 000 + 4 000 − 2 000) : 2 = 62 000 : 2 = 31 000. 62 000 zł to suma bez dzielenia na pół. 32 000 zł wychodzi, gdy na pół dzieli się sam zysk, a rezerwy i akcje własne liczy w całości.' },
+]} />
+
+## Quiz z teorii
+
+<Pytania licznik pytania={[
+  { q: 'Kapitał własny według ustawy o rachunkowości to:', opcje: ['aktywa − zobowiązania', 'aktywa + zobowiązania', 'kapitał zakładowy'], dobra: 0, dlaczego: 'Aktywa netto: majątek po odjęciu długów. Kapitał zakładowy to tylko jedna z pozycji.' },
+  { q: 'Dwa źródła kapitału własnego to:', opcje: ['kredyty i pożyczki', 'wkłady wspólników i zyski zatrzymane', 'rezerwy i rozliczenia międzyokresowe'], dobra: 1, dlaczego: 'Kredyty to kapitał obcy. Rezerwy też nie są kapitałem własnym.' },
+  { q: 'Minimalna wartość nominalna akcji to:', opcje: ['1 zł', '50 zł', '1 grosz'], dobra: 2, dlaczego: 'Art. 308 KSH. 50 zł to minimum dla udziału w sp. z o.o.' },
+  { q: 'Kapitał zapasowy jest obowiązkowy:', opcje: ['w spółce akcyjnej', 'w spółce z o.o.', 'w każdej spółce'], dobra: 0, dlaczego: 'W SA tworzy się go obowiązkowo (art. 396 KSH). W sp. z o.o. KSH nie wymaga odpisu z zysku. Trafia na niego nadwyżka z objęcia udziałów powyżej nominału (art. 154 KSH).' },
+  { q: 'Kapitału z aktualizacji wyceny:', opcje: ['można użyć na dywidendę', 'nie można przeznaczyć do podziału', 'używa się na koszty emisji'], dobra: 1, dlaczego: 'Art. 31 ust. 4 ustawy o rachunkowości: nie może być przeznaczony do podziału.' },
+  { q: 'Kapitał zakładowy po emisji rośnie:', opcje: ['w dniu wpłaty pieniędzy', 'w dniu uchwały', 'pod datą wpisu do rejestru'], dobra: 2, dlaczego: 'Do wpisu wpłaty czekają na Rozliczeniu emisji.' },
+  { q: 'Koszty emisji większe od nadwyżki emisyjnej:', opcje: ['reszta idzie w koszty finansowe', 'całe obciążają kapitał zakładowy', 'nie są księgowane'], dobra: 0, dlaczego: 'Kapitał zapasowy pokrywa je do wysokości nadwyżki, reszta to koszt finansowy.' },
+  { q: 'Spółka akcyjna może kupić własne akcje:', opcje: ['zawsze, gdy ma pieniądze', 'nigdy', 'tylko w przypadkach z art. 362 § 1 KSH'], dobra: 2, dlaczego: 'Jest ogólny zakaz i lista wyjątków (szkoda, pracownicy, umorzenie, egzekucja, upoważnienie WZ…).' },
+  { q: 'Podatek od dywidendy wypłacanej osobie fizycznej:', opcje: ['19%, pobiera go spółka', '9%, płaci akcjonariusz sam', 'nie ma podatku'], dobra: 0, dlaczego: '19% zryczałtowany (art. 30a ust. 1 pkt 4 ustawy o PIT). Spółka jako płatnik pobiera go i przelewa.' },
+  { q: 'Podział zysku na kapitał zapasowy i rezerwowy:', opcje: ['zwiększa kapitał własny', 'nie zmienia sumy kapitału własnego', 'zmniejsza kapitał własny'], dobra: 1, dlaczego: 'To przesunięcie wewnątrz kapitału. Sumę zmniejsza dopiero dywidenda.' },
+]} />

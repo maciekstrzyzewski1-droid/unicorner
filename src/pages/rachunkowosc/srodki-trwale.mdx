@@ -1,0 +1,792 @@
+---
+layout: ../../layouts/Kurs.astro
+kurs: rachunkowosc
+slug: srodki-trwale
+wyglad: szeroki
+title: Środki trwałe
+podtytul: zakup, budowa, amortyzacja, ulepszenie, sprzedaż, likwidacja i aktualizacja wyceny
+description: Środki trwałe od zera – definicja, klasyfikacja KŚT, dokumenty OT i LT, środki trwałe w budowie, wartość początkowa, amortyzacja liniowa, ulepszenie, sprzedaż, likwidacja, aktualizacja wyceny i trwała utrata wartości. Przykłady z wykładu krok po kroku.
+lede: "Maszyna, samochód, budynek: firma kupuje je raz i używa latami. Nie można więc zapisać całej ceny jako kosztu jednego miesiąca. Tutaj nauczysz się, jak środek trwały wchodzi do ksiąg, jak co miesiąc „zużywa się” w amortyzacji i jak z ksiąg wychodzi, gdy firma go sprzedaje albo likwiduje."
+wymaga: Konto teowe, strony Wn i Ma, konta kosztów i przychodów, VAT na fakturze (moduły „Operacje i konta bilansowe”, „Konta wynikowe i wynik finansowy”, „Rozrachunki”). Najważniejsze przypominamy na miejscu.
+umiesz:
+  - rozpoznać środek trwały i przypisać go do grupy KŚT
+  - zaksięgować zakup przez „Środki trwałe w budowie” i przyjęcie do używania (OT)
+  - policzyć amortyzację liniową i zaksięgować ją
+  - rozliczyć ulepszenie i nową amortyzację po ulepszeniu
+  - zaksięgować sprzedaż i likwidację środka trwałego
+  - zaksięgować aktualizację wyceny i odpis z tytułu trwałej utraty wartości
+---
+
+import Ramka from '../../components/kurs/Ramka.astro';
+import Rozwiazanie from '../../components/kurs/Rozwiazanie.astro';
+import Krok from '../../components/kurs/Krok.astro';
+import Dlaczego from '../../components/kurs/Dlaczego.astro';
+import Pytania from '../../components/kurs/Pytania.astro';
+import Polecenia from '../../components/kurs/Polecenia.astro';
+import Klasyfikator from '../../components/kurs/Klasyfikator.astro';
+import Konta from '../../components/kurs/konta/Konta.astro';
+import CwiczenieKsiegowanie from '../../components/kurs/konta/CwiczenieKsiegowanie.astro';
+import TabelaKarty from '../../components/kurs/TabelaKarty.astro';
+import { ksieguj, zl } from '../../lib/konta.js';
+import { SCHEMAT_BUDOWA, SCHEMAT_SPRZEDAZ, K1, O1, K2, O2, U, U_A1, U_UMORZ, U_WP2, U_A2, U_RESZTA, U_ODPISOW, KU, OU, S3, K3, O3, L4, L4_KOSZT, K4, O4, A5, A5_WP, A5_UM, A5_DWP, A5_DUM, A5_KZAW, K5, O5, T6, T6_NETTO, T6_ODPIS, T6_ZKZAW, T6_PKO, K6, O6, K7, O7, KC, OC } from '../../lib/srodki-trwale-zadania.js';
+
+export const R7 = ksieguj(K7, O7);
+
+## Po co to jest
+
+Firma kupuje maszynę za 90 000 zł i będzie jej używać przez pięć lat. Gdyby całe 90 000 zł zapisać jako koszt w miesiącu zakupu, ten miesiąc pokazałby ogromną stratę, a kolejne pięć lat produkcji na tej maszynie wyglądałoby na darmowe. To nie byłby prawdziwy obraz.
+
+Dlatego maszyna wchodzi do ksiąg jako **majątek**, a jej cena przechodzi do kosztów po kawałku, przez lata używania. Ten kawałek to **amortyzacja**.
+
+Na kolokwium dostajesz zwykle saldo kont i kilka operacji: zakup z montażem, przyjęcie do używania, amortyzację, sprzedaż, likwidację, przeszacowanie. Masz je zaksięgować, policzyć brakujące kwoty i podać wartość środków trwałych w bilansie.
+
+## Co będzie na kolokwium
+
+<Polecenia items={[
+  { polecenie: 'Co to jest środek trwały? Do której grupy KŚT należy? Jakim dokumentem go przyjąć?', jak: 'Pięć cech z definicji: rzeczowy, używany dłużej niż rok, kompletny, zdatny do użytku, na potrzeby firmy. KŚT ma 10 grup (0–9). Przyjęcie: OT, likwidacja: LT.', przepis: 'polecenie-pojecia', cwiczenia: 'cw-pojecia', zrodlo: 'konspekt „Rzeczowe aktywa trwałe”, s. 1' },
+  { polecenie: 'Zaksięguj zakup środka trwałego z transportem albo montażem i przyjęcie do używania', jak: 'Wszystkie koszty zbierasz na „Środkach trwałych w budowie”. Przyjęcie do używania (OT) przenosi sumę na „Środki trwałe”.', przepis: 'polecenie-zakup', cwiczenia: 'cw-zakup', zrodlo: 'konspekt, Przykłady 1 i 2' },
+  { polecenie: 'Policz i zaksięguj amortyzację', jak: 'Wartość początkowa · stawka roczna = odpis roczny. Podzielony przez 12 = odpis miesięczny. Zapis: Wn Amortyzacja, Ma Umorzenie środków trwałych.', przepis: 'polecenie-amortyzacja', cwiczenia: 'cw-amortyzacja', zrodlo: 'prezentacja „ulepszenie środków trwałych”' },
+  { polecenie: 'Rozlicz ulepszenie i policz nową amortyzację', jak: 'Ulepszenie idzie przez „Środki trwałe w budowie” i podnosi wartość początkową. Nowy odpis liczysz od nowej wartości początkowej.', przepis: 'polecenie-ulepszenie', cwiczenia: 'cw-amortyzacja', zrodlo: 'prezentacja „ulepszenie środków trwałych”, Przykład 2' },
+  { polecenie: 'Zaksięguj sprzedaż środka trwałego', jak: 'Dwa momenty: faktura (cena to pozostały przychód operacyjny) i rozchód (umorzenie schodzi, wartość netto to pozostały koszt operacyjny).', przepis: 'polecenie-sprzedaz', cwiczenia: 'cw-wyjscie', zrodlo: 'konspekt, Przykład 3' },
+  { polecenie: 'Zaksięguj likwidację środka trwałego', jak: 'Umorzenie schodzi, wartość netto i koszty likwidacji zbierasz na „Środkach trwałych w likwidacji”, odzyski je zmniejszają, saldo na koniec idzie do pozostałych kosztów operacyjnych.', przepis: 'polecenie-likwidacja', cwiczenia: 'cw-wyjscie', zrodlo: 'konspekt, Przykład 4' },
+  { polecenie: 'Zaksięguj aktualizację wyceny (przeszacowanie) i sprzedaż przeszacowanego środka', jak: 'Wartość początkową i umorzenie mnożysz przez wskaźnik. Przyrost wartości netto idzie na kapitał z aktualizacji wyceny. Przy sprzedaży ten kapitał przechodzi na kapitał zapasowy.', przepis: 'polecenie-aktualizacja', cwiczenia: 'cw-wycena', zrodlo: 'konspekt, Przykład 5' },
+  { polecenie: 'Zaksięguj odpis z tytułu trwałej utraty wartości', jak: 'Wartość netto z ksiąg obniżasz do ceny sprzedaży netto. Odpis to pozostały koszt operacyjny, a przy przeszacowanym środku najpierw zmniejsza kapitał z aktualizacji wyceny.', przepis: 'polecenie-utrata', cwiczenia: 'cw-wycena', zrodlo: 'konspekt, Przykład 6' },
+]} />
+
+Słowa takie jak umorzenie, wartość początkowa czy kapitał z aktualizacji wyceny wyjaśniają kolejne sekcje. Ta lista to tylko mapa.
+
+<a id="polecenie-pojecia" class="k-anchor"></a>
+
+## Co to jest środek trwały
+
+<Ramka kind="zapamietaj">
+**Środki trwałe** (art. 3 ust. 1 pkt 15 ustawy o rachunkowości) to rzeczowe aktywa trwałe i zrównane z nimi (np. inwentarz żywy, ulepszenia w cudzych środkach trwałych), które:
+
+- będą używane **dłużej niż rok** (to „przewidywany okres ekonomicznej użyteczności”),
+- są **kompletne** i **zdatne do użytku**,
+- są **przeznaczone na potrzeby firmy**.
+</Ramka>
+
+Rozbierzmy to na części.
+
+- **Rzeczowe** — to rzecz, którą da się dotknąć: maszyna, budynek, komputer. Program komputerowy albo licencja nie są rzeczą. To wartości niematerialne i prawne, inna grupa aktywów.
+- **Dłużej niż rok** — rzecz zużyta w kilka miesięcy to zwykle materiał albo od razu koszt, nie środek trwały.
+- **Kompletne i zdatne do użytku** — maszyna, która stoi w skrzyniach i czeka na montaż, jeszcze nie jest środkiem trwałym. Jest **środkiem trwałym w budowie**.
+- **Na potrzeby firmy** — firma ich używa. Samochody w salonie, które firma chce sprzedać, to towary.
+
+<Ramka kind="pulapka">
+- Ta sama rzecz może być środkiem trwałym w jednej firmie i towarem w drugiej. Decyduje, co firma z nią robi.
+- Przykład: laptop w biurze rachunkowym to środek trwały. Ten sam laptop w sklepie z elektroniką to towar.
+</Ramka>
+
+### Klasyfikacja Środków Trwałych (KŚT)
+
+Każdy środek trwały przypisuje się do jednej z dziesięciu grup Klasyfikacji Środków Trwałych. Od grupy zależy m.in. stawka amortyzacji podatkowej.
+
+| Grupa | Co obejmuje | Przykład |
+|---|---|---|
+| 0 | grunty | działka pod halą |
+| 1 | budynki i lokale | biurowiec, mieszkanie |
+| 2 | obiekty inżynierii lądowej i wodnej | droga dojazdowa, parking, rurociąg |
+| 3 | kotły i maszyny energetyczne | kocioł grzewczy, turbina |
+| 4 | maszyny, urządzenia i aparaty ogólnego zastosowania | komputer, tokarka, obrabiarka |
+| 5 | specjalistyczne maszyny i urządzenia | maszyna do szycia w szwalni, piec piekarniczy |
+| 6 | urządzenia techniczne | dźwig, winda, centrala telefoniczna |
+| 7 | środki transportu | samochód, autobus |
+| 8 | narzędzia, przyrządy, ruchomości i wyposażenie | meble, regały, narzędzia ręczne |
+| 9 | inwentarz żywy | konie, krowy w gospodarstwie |
+
+**Jak czytać:** wiersz to jedna grupa. Nazwy grup pochodzą z konspektu. Przykłady w ostatniej kolumnie to nasze dopowiedzenie, typowe przypadki.
+
+<Ramka kind="pulapka" tytul="grunty się nie amortyzują">
+Grunt się nie zużywa, dlatego gruntów zwykle się nie amortyzuje. Konspekt podaje wyjątek: wartość początkową zmniejszają odpisy umorzeniowe „z wyjątkiem gruntów niesłużących wydobyciu kopalin metodą odkrywkową”. Kopalnia odkrywkowa zużywa grunt, więc taki grunt się amortyzuje.
+</Ramka>
+
+### Dokumenty
+
+| Skrót | Pełna nazwa | Kiedy |
+|---|---|---|
+| **OT** | przyjęcie środka trwałego | środek trwały jest gotowy i firma zaczyna go używać |
+| **PT** | protokół przekazania – przyjęcia | środek trwały przechodzi do innej firmy albo z innej firmy |
+| **MT** | zmiana miejsca użytkowania | środek trwały przenosi się do innego działu |
+| **LT** | likwidacja środka trwałego | środek trwały jest likwidowany |
+| **Pk** | polecenie księgowania | zapis bez dokumentu z zewnątrz, np. amortyzacja |
+| — | protokół fizycznej likwidacji | potwierdza, że środek fizycznie zlikwidowano |
+
+**Jak czytać:** wiersz to jeden dokument obrotu środkami trwałymi. Do tego firma prowadzi księgi pomocnicze: **książkę inwentarzową** (spis wszystkich środków trwałych), **karty szczegółowe** (osobna karta dla każdego środka) i **tabele amortyzacyjne** (plan odpisów).
+
+<a id="polecenie-zakup" class="k-anchor"></a>
+
+## Zakup: przez „Środki trwałe w budowie”
+
+<Ramka kind="zapamietaj">
+- **Środki trwałe w budowie** (art. 3 ust. 1 pkt 16) to środki trwałe w okresie budowy, montażu albo ulepszenia już istniejącego środka. Konto o tej samej nazwie zbiera wszystkie koszty, zanim środek trafi do używania.
+- **Wartość początkowa** to cena nabycia (gdy firma kupuje) albo koszt wytworzenia (gdy buduje sama). W tej kwocie środek trwały wchodzi na konto „Środki trwałe”.
+- **Cena nabycia** to cena zakupu netto plus wszystko, co trzeba zapłacić, żeby środek dało się używać: transport, montaż, przystosowanie.
+</Ramka>
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_BUDOWA} />
+
+**Jak czytać:** wiersz to jedna operacja ze schematu „Ewidencja środków trwałych w budowie” z wykładu. Operacje nr 1–3 to sposoby, w jakie koszty trafiają na konto budowy: faktury z zewnątrz, materiały z własnego magazynu, praca własnych pracowników. Operacja nr 4 to wyjście z budowy, gdy środek jest gotowy. Operacje nr 5 i 6 to rzadsze przypadki.
+
+<Ramka kind="botak" tytul="dlaczego przez budowę">
+Wartość początkowa zbiera się z kilku faktur, które przychodzą w różnych dniach: maszyna, transport, montaż. Konto „Środki trwałe w budowie” jest poczekalnią. Gdy wszystkie koszty są zebrane i środek działa, dokument OT przenosi całą sumę na „Środki trwałe”. Tak jest na schemacie z wykładu, nawet przy zakupie z samym transportem.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj zakup i przyjęcie do używania">
+1. **Każda faktura** (środek, transport, montaż): netto **Wn Środki trwałe w budowie**, VAT **Wn Rozrachunki z tytułu VAT**, brutto **Ma Rozrachunki z dostawcami**.
+2. **Policz wartość początkową:** suma kwot netto na „Środkach trwałych w budowie”.
+3. **OT:** **Wn Środki trwałe, Ma Środki trwałe w budowie** w kwocie z punktu 2.
+4. Kontrola: konto „Środki trwałe w budowie” dla tego środka ma saldo zero.
+</Ramka>
+
+<Rozwiazanie tytul="Maszyna wymagająca montażu" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 1">
+<div slot="tresc">
+
+1. Zakupiono maszynę wymagającą montażu: netto 4 200 zł, VAT 23% 966 zł, razem 5 166 zł.
+2. Otrzymano fakturę za montaż: netto 1 500 zł, VAT 23% 345 zł, razem 1 845 zł.
+3. Przyjęto maszynę do używania: OT.
+
+</div>
+
+<div slot="plan">
+
+1. Faktura za maszynę idzie na budowę, bo maszyny nie da się jeszcze używać.
+2. Faktura za montaż też idzie na budowę, bo montaż jest częścią ceny nabycia.
+3. OT przenosi sumę netto na środki trwałe.
+
+</div>
+
+<Krok tytul="Operacje 1 i 2: dwie faktury">
+- 1) **Wn Środki trwałe w budowie 4 200**, **Wn Rozrachunki z tytułu VAT 966**, **Ma Rozrachunki z dostawcami 5 166**.
+- 2) **Wn Środki trwałe w budowie 1 500**, **Wn Rozrachunki z tytułu VAT 345**, **Ma Rozrachunki z dostawcami 1 845**.
+
+<Dlaczego>
+Maszyna wymaga montażu, więc nie jest jeszcze zdatna do użytku. To środek trwały w budowie. Montaż to koszt, bez którego maszyna nie zadziała, więc wchodzi do jej ceny nabycia. VAT firma odliczy, więc nie wchodzi do wartości maszyny.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 3: OT">
+Wartość początkowa: 4 200 + 1 500 = **5 700**. **Wn Środki trwałe 5 700, Ma Środki trwałe w budowie 5 700**.
+
+<Dlaczego>
+Montaż się skończył i maszyna pracuje. Spełnia już wszystkie cechy środka trwałego. Budowa się kończy (Ma), a środek trwały pojawia się w majątku (Wn).
+</Dlaczego>
+</Krok>
+
+<Konta konta={K1} operacje={O1}>
+każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. Numer przy kwocie to numer operacji, a liczba po kropce to część faktury: .1 netto, .2 VAT. Konto „Środki trwałe w budowie” zbiera dwie faktury i oddaje sumę przy OT.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Środek trwały „B” z transportem" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 2">
+<div slot="tresc">
+
+1. Zakupiono środek trwały „B”, termin zapłaty 14 dni: netto 5 300 zł, VAT 23% 1 219 zł, razem 6 519 zł.
+2. Otrzymano fakturę za transport środka „B”: netto 600 zł, VAT 23% 138 zł, razem 738 zł.
+3. Przyjęto środek „B” do używania: OT.
+
+</div>
+
+<div slot="plan">
+
+Ten sam przepis co wyżej. Transport gra tu rolę montażu: bez niego środka nie byłoby w firmie.
+
+</div>
+
+<Krok tytul="Faktury i OT">
+- 1) **Wn Środki trwałe w budowie 5 300**, **Wn Rozrachunki z tytułu VAT 1 219**, **Ma Rozrachunki z dostawcami 6 519**.
+- 2) **Wn Środki trwałe w budowie 600**, **Wn Rozrachunki z tytułu VAT 138**, **Ma Rozrachunki z dostawcami 738**.
+- 3) 5 300 + 600 = **5 900**. **Wn Środki trwałe 5 900, Ma Środki trwałe w budowie 5 900**.
+
+<Dlaczego>
+Koszt transportu do miejsca używania należy do ceny nabycia. Termin zapłaty 14 dni nic nie zmienia w zapisach. Mówi tylko, że dług wobec dostawcy zostanie na koncie przez dwa tygodnie.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K2} operacje={O2}>
+każde „T” to jedno konto. Dostawcy mają saldo 6 519 + 738 = 7 257: tyle firma musi zapłacić.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Transport i montaż **nie** są kosztami okresu. Wchodzą do wartości początkowej.
+- VAT **nie** wchodzi do wartości początkowej, gdy firma go odlicza.
+- Przy OT przenosisz kwotę **netto**, a nie brutto z faktur.
+</Ramka>
+
+<a id="polecenie-amortyzacja" class="k-anchor"></a>
+
+## Amortyzacja i umorzenie
+
+<Ramka kind="zapamietaj">
+- **Amortyzacja** — część wartości początkowej, która co okres przechodzi do kosztów, bo środek trwały się zużywa. Konto **Amortyzacja** to konto kosztów w układzie rodzajowym, czyli w podziale kosztów według rodzaju: materiały, usługi, wynagrodzenia, amortyzacja.
+- **Umorzenie** — suma wszystkich dotychczasowych odpisów amortyzacyjnych. Konto **Umorzenie środków trwałych** to konto korygujące: rośnie po **Ma**, saldo stoi po Ma.
+- **Wartość netto** (na dzień bilansowy, art. 28 ust. 1 pkt 1) = wartość początkowa − umorzenie − odpisy z tytułu trwałej utraty wartości.
+- Odpis amortyzacyjny = **odpis umorzeniowy**. Ta sama kwota, dwie nazwy: koszt (amortyzacja) i zmniejszenie wartości (umorzenie).
+</Ramka>
+
+<Ramka kind="intuicja">
+Na koncie „Środki trwałe” maszyna stoi w wartości początkowej: 90 000. Zmienia ją dopiero ulepszenie albo przeszacowanie. Zużycie widać na osobnym koncie „Umorzenie”. Dzięki temu księgi pokazują i to, ile maszyna kosztowała, i to, ile już się zużyła. Bilans pokazuje tylko różnicę, czyli wartość netto.
+</Ramka>
+
+**Metoda liniowa** to ta sama kwota odpisu co miesiąc. Stawka roczna to procent wartości początkowej na rok. Stawka 20% znaczy: maszyna zamortyzuje się w 5 lat (100% : 20% = 5).
+
+<Ramka kind="polecenie" tytul="Policz i zaksięguj amortyzację liniową">
+1. **Odpis roczny** = wartość początkowa · stawka roczna.
+2. **Odpis miesięczny** = odpis roczny : 12.
+3. **Zapis co miesiąc:** **Wn Amortyzacja, Ma Umorzenie środków trwałych**.
+4. **Umorzenie po n miesiącach** = odpis miesięczny · n.
+5. **Wartość netto** = wartość początkowa − umorzenie.
+</Ramka>
+
+<Ramka kind="botak" tytul="od kiedy">
+Na wykładzie odpisy zaczynają się od miesiąca **następnego** po przyjęciu do używania. Maszyna przyjęta w kwietniu: pierwszy odpis za maj. Kończą się, gdy umorzenie zrówna się z wartością początkową albo gdy firma sprzeda lub zlikwiduje środek.
+</Ramka>
+
+Przykład z wykładu: maszyna za {zl(U.wp)} zł, stawka {U.stawka}%.
+
+- Odpis roczny: {zl(U.wp)} · {U.stawka}% = {zl(U_A1.rocznie)} zł.
+- Odpis miesięczny: {zl(U_A1.rocznie)} : 12 = **{zl(U_A1.miesiecznie)} zł**.
+- Po 12 miesiącach umorzenie: 12 · {zl(U_A1.miesiecznie)} = {zl(U_UMORZ)} zł. Wartość netto: {zl(U.wp)} − {zl(U_UMORZ)} = {zl(U.wp - U_UMORZ)} zł.
+
+<a id="polecenie-ulepszenie" class="k-anchor"></a>
+
+## Ulepszenie
+
+<Ramka kind="zapamietaj" tytul="co jest ulepszeniem (art. 31 ust. 1)">
+Ulepszenie podnosi wartość początkową. Jest nim przebudowa, rozbudowa, modernizacja albo rekonstrukcja, po której środek jest **bardziej użyteczny** niż w dniu przyjęcia do używania.
+
+- **Przebudowa** — zmiana istniejącego stanu na inny, np. inny układ pomieszczeń.
+- **Rozbudowa** — powiększenie, np. dobudowa piętra, dłuższa linia produkcyjna.
+- **Modernizacja** — unowocześnienie, które poprawia działanie, np. nowy sterownik maszyny.
+- **Rekonstrukcja** — odbudowa zużytego środka, często z nowymi cechami.
+</Ramka>
+
+<Ramka kind="pulapka" tytul="remont to nie ulepszenie">
+- Remont przywraca stan z dnia przyjęcia do używania: wymiana zużytej opony, malowanie, naprawa windy. To **koszt okresu** (np. usługi obce, gdy remontuje zewnętrzna firma).
+- Ulepszenie daje **więcej**, niż było na początku. To **wartość początkowa**.
+- Pytanie kontrolne: czy po pracach środek umie więcej niż w dniu przyjęcia? Tak: ulepszenie. Nie: remont.
+</Ramka>
+
+<Ramka kind="granica" tytul="a jeśli ulepszenie jest drobne">
+- Ustawa o rachunkowości nie podaje kwoty, od której ulepszenie podnosi wartość początkową.
+- Przepisy podatkowe uznają za ulepszenie wydatki ponad 10 000 zł w roku podatkowym.
+- Wiele firm przyjmuje ten próg w swojej polityce rachunkowości. Niższe wydatki idą wtedy od razu w koszty.
+- W zadaniach z wykładu ulepszenie zawsze podnosi wartość początkową.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Rozlicz ulepszenie">
+1. **Faktura za ulepszenie:** netto **Wn Środki trwałe w budowie**, VAT **Wn Rozrachunki z tytułu VAT**, brutto **Ma Rozrachunki z dostawcami**.
+2. **OT po zakończeniu:** **Wn Środki trwałe, Ma Środki trwałe w budowie**.
+3. **Nowa wartość początkowa** = stara + ulepszenie.
+4. **Nowy odpis miesięczny** = nowa wartość początkowa · stawka : 12. Liczy się od następnego miesiąca.
+5. **Ile odpisów zostało** = (nowa wartość początkowa − dotychczasowe umorzenie) : nowy odpis miesięczny.
+</Ramka>
+
+<Rozwiazanie tytul="Ulepszenie maszyny po roku używania" zrodlo="prezentacja „ulepszenie środków trwałych”, Przykład 2">
+<div slot="tresc">
+
+W kwietniu roku 20XX firma kupiła środek trwały o wartości początkowej {zl(U.wp)} zł. Odpisy liczy co miesiąc od maja 20XX metodą liniową, stawką {U.stawka}%.
+
+- Ile wynosi umorzenie od maja 20XX do kwietnia 20XX+1?
+
+W kwietniu 20XX+1 przyszła faktura za ulepszenie: netto {zl(U.ulepszenie)} zł, VAT 23% {zl(U.vat)} zł, razem {zl(U.ulepszenie + U.vat)} zł. Ulepszenie przeksięgowano dokumentem OT.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy odpis miesięczny i umorzenie po 12 miesiącach.
+2. Księgujemy fakturę za ulepszenie przez budowę i OT.
+3. Liczymy nową wartość początkową i nowy odpis.
+4. Liczymy, ile odpisów zostało do pełnego umorzenia.
+
+</div>
+
+<Krok tytul="Umorzenie po roku">
+- Odpis roczny: {zl(U.wp)} · 20% = {zl(U_A1.rocznie)}. Miesięczny: {zl(U_A1.rocznie)} : 12 = {zl(U_A1.miesiecznie)}.
+- Od maja 20XX do kwietnia 20XX+1 to 12 miesięcy. Umorzenie: 12 · {zl(U_A1.miesiecznie)} = **{zl(U_UMORZ)}**.
+
+<Dlaczego>
+Policz miesiące na palcach: maj, czerwiec, lipiec, sierpień, wrzesień, październik, listopad, grudzień, styczeń, luty, marzec, kwiecień. Dwanaście.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Faktura za ulepszenie i OT">
+- 1) **Wn Środki trwałe w budowie {zl(U.ulepszenie)}**, **Wn Rozrachunki z tytułu VAT {zl(U.vat)}**, **Ma Rozrachunki z dostawcami {zl(U.ulepszenie + U.vat)}**.
+- 2) **Wn Środki trwałe {zl(U.ulepszenie)}, Ma Środki trwałe w budowie {zl(U.ulepszenie)}**.
+
+<Dlaczego>
+Środek trwały w budowie to także „ulepszenie już istniejącego środka trwałego” (definicja z art. 3 ust. 1 pkt 16). Dlatego koszty ulepszenia przechodzą przez to samo konto co zakup. Po OT wartość początkowa rośnie: {zl(U.wp)} + {zl(U.ulepszenie)} = **{zl(U_WP2)}**.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Nowy odpis i liczba odpisów">
+- Nowy odpis roczny: {zl(U_WP2)} · 20% = {zl(U_A2.rocznie)}. Miesięczny: {zl(U_A2.rocznie)} : 12 = **{zl(U_A2.miesiecznie)}**, od maja 20XX+1.
+- Do umorzenia zostało: {zl(U_WP2)} − {zl(U_UMORZ)} = {zl(U_RESZTA)}.
+- Liczba odpisów: {zl(U_RESZTA)} : {zl(U_A2.miesiecznie)} = **{U_ODPISOW}**.
+- Kontrola: 12 · {zl(U_A1.miesiecznie)} + {U_ODPISOW} · {zl(U_A2.miesiecznie)} = {zl(U_UMORZ)} + {zl(U_ODPISOW * U_A2.miesiecznie)} = {zl(U_WP2)}.
+
+<Dlaczego>
+Stawka się nie zmienia. Zmienia się kwota, od której ją liczymy. Już naliczone umorzenie zostaje, a odpisy po ulepszeniu dokańczają resztę. Suma wszystkich odpisów musi dać wartość początkową po ulepszeniu.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KU} operacje={OU}>
+każde „T” to jedno konto. Środki trwałe zaczynają od {zl(U.wp)}, umorzenie od {zl(U_UMORZ)} (rok odpisów). Po OT wartość początkowa wynosi {zl(U_WP2)}. Umorzenia ulepszenie nie zmienia.
+</Konta>
+
+</Rozwiazanie>
+
+<a id="polecenie-sprzedaz" class="k-anchor"></a>
+
+## Sprzedaż środka trwałego
+
+Sprzedaż środka trwałego to nie zwykły handel firmy. Dlatego jej skutki idą do **pozostałych** przychodów i kosztów operacyjnych, a nie do przychodów ze sprzedaży.
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_SPRZEDAZ} />
+
+**Jak czytać:** schemat „Sprzedaż środka trwałego” z wykładu ma dwa momenty. (1) **moment prawno-finansowy**: wystawiasz fakturę, nabywca jest winien pieniądze. (2) **moment rzeczowy**: środek trwały wychodzi z firmy i schodzi z ksiąg. W obu momentach są dwa zapisy.
+
+<Ramka kind="polecenie" tytul="Zaksięguj sprzedaż środka trwałego">
+1. **Faktura:** **Wn Rozrachunki z odbiorcami** (brutto), **Ma Pozostałe przychody operacyjne** (netto), **Ma Rozrachunki z tytułu VAT** (VAT).
+2. **Rozchód — umorzenie:** **Wn Umorzenie środków trwałych, Ma Środki trwałe**, kwota dotychczasowego umorzenia.
+3. **Rozchód — wartość netto:** **Wn Pozostałe koszty operacyjne, Ma Środki trwałe**, kwota: wartość początkowa − umorzenie.
+4. Koszty sprzedaży (demontaż, transport): **Wn Pozostałe koszty operacyjne**.
+5. **Wynik na sprzedaży** = cena netto − (wartość nieumorzona + koszty sprzedaży).
+</Ramka>
+
+<Rozwiazanie tytul="Sprzedaż środka trwałego z demontażem" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 3">
+<div slot="tresc">
+
+Salda: Środki trwałe 120 000 zł, Umorzenie środków trwałych 30 000 zł.
+
+1. Wystawiono fakturę za sprzedany środek trwały: netto {zl(S3.netto)} zł, VAT 23% {zl(S3.vat)} zł, razem {zl(S3.netto + S3.vat)} zł.
+2. Rozchód sprzedanego środka: wartość początkowa {zl(S3.wp)} zł, dotychczasowe umorzenie {zl(S3.umorz)} zł.
+3. Otrzymano fakturę za demontaż sprzedanego środka: netto {zl(S3.demontaz)} zł, VAT 23% {S3.vatDem} zł, razem {zl(S3.demontaz + S3.vatDem)} zł.
+
+</div>
+
+<div slot="plan">
+
+1. Faktura: przychód netto i VAT należny.
+2. Rozchód w dwóch zapisach: umorzenie i reszta wartości.
+3. Demontaż to koszt sprzedaży.
+4. Liczymy wynik na sprzedaży.
+
+</div>
+
+<Krok tytul="Operacja 1: faktura">
+**Wn Rozrachunki z odbiorcami {zl(S3.netto + S3.vat)}**, **Ma Pozostałe przychody operacyjne {zl(S3.netto)}**, **Ma Rozrachunki z tytułu VAT {zl(S3.vat)}**.
+
+<Dlaczego>
+Nabywca jest winien kwotę brutto. Przychodem jest tylko netto. Firma nie handluje maszynami na co dzień, więc to pozostały przychód operacyjny.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: rozchód">
+- 2a) **Wn Umorzenie środków trwałych {zl(S3.umorz)}, Ma Środki trwałe {zl(S3.umorz)}**.
+- 2b) {zl(S3.wp)} − {zl(S3.umorz)} = {zl(S3.wp - S3.umorz)}. **Wn Pozostałe koszty operacyjne {zl(S3.wp - S3.umorz)}, Ma Środki trwałe {zl(S3.wp - S3.umorz)}**.
+
+<Dlaczego>
+Środek trwały znika, więc z konta „Środki trwałe” musi zejść cała wartość początkowa: {zl(S3.umorz)} + {zl(S3.wp - S3.umorz)} = {zl(S3.wp)}. Umorzenie tego środka też musi zniknąć, więc część kwoty idzie po Wn umorzenia. Reszta, czyli jeszcze nieumorzona wartość, to koszt sprzedaży: firma oddaje coś, co miało tę wartość w księgach.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 3: demontaż i wynik">
+- 3) **Wn Pozostałe koszty operacyjne {zl(S3.demontaz)}**, **Wn Rozrachunki z tytułu VAT {S3.vatDem}**, **Ma Rozrachunki z dostawcami {zl(S3.demontaz + S3.vatDem)}**.
+- Wynik: {zl(S3.netto)} − ({zl(S3.wp - S3.umorz)} + {zl(S3.demontaz)}) = {zl(S3.netto)} − {zl(S3.wp - S3.umorz + S3.demontaz)} = **{zl(S3.netto - S3.wp + S3.umorz - S3.demontaz)} zł**.
+
+<Dlaczego>
+Demontaż był potrzebny, żeby sprzedać maszynę, więc to koszt tej sprzedaży. Firma wyszła na zero: dostała tyle, ile maszyna była warta w księgach plus koszt demontażu.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K3} operacje={O3}>
+każde „T” to jedno konto. Po sprzedaży środki trwałe mają {zl(120000 - S3.wp)}, a umorzenie {zl(30000 - S3.umorz)}. Pozostałe przychody i koszty operacyjne są równe.
+</Konta>
+
+</Rozwiazanie>
+
+<a id="polecenie-likwidacja" class="k-anchor"></a>
+
+## Likwidacja
+
+Likwidacja to fizyczne pozbycie się środka trwałego: rozbiórka, złomowanie. Firma nic za niego nie dostaje, a często jeszcze płaci za demontaż. Czasem coś zostaje: części, złom. To **odzyski**.
+
+<Ramka kind="polecenie" tytul="Zaksięguj likwidację">
+1. **LT, umorzenie:** **Wn Umorzenie środków trwałych, Ma Środki trwałe**.
+2. **LT, wartość netto:** **Wn Środki trwałe w likwidacji, Ma Środki trwałe**.
+3. **Koszty likwidacji** (demontaż, wywóz): **Wn Środki trwałe w likwidacji** (netto), **Wn Rozrachunki z tytułu VAT**, **Ma Rozrachunki z dostawcami**.
+4. **Odzyski** przyjęte do magazynu (Pw, czyli przyjęcie wewnętrzne): **Wn Materiały, Ma Środki trwałe w likwidacji**.
+5. **Zakończenie likwidacji:** saldo po Wn (koszty większe niż odzyski): **Wn Pozostałe koszty operacyjne, Ma Środki trwałe w likwidacji**. Saldo po Ma (odzyski większe): **Wn Środki trwałe w likwidacji, Ma Pozostałe przychody operacyjne**.
+</Ramka>
+
+<Rozwiazanie tytul="Likwidacja maszyny z odzyskiem" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 4">
+<div slot="tresc">
+
+Salda: Środki trwałe 100 000 zł, Umorzenie środków trwałych 36 000 zł.
+
+1. LT: postawiono w stan likwidacji środek trwały. Wartość początkowa {zl(L4.wp)} zł, dotychczasowe umorzenie {zl(L4.umorz)} zł. Środki trwałe w likwidacji: … zł (kwotę policzymy w operacji 1).
+2. Faktura za demontaż maszyny: netto {zl(L4.demontaz)} zł, VAT 23% {L4.vat} zł, razem {zl(L4.demontaz + L4.vat)} zł.
+3. Pw: przyjęto do magazynu odzyski z likwidacji: {L4.odzysk} zł.
+4. LT: zakończono likwidację.
+
+</div>
+
+<div slot="plan">
+
+1. Środek trwały schodzi z ksiąg. Umorzenie znika, a wartość netto przechodzi na konto likwidacji.
+2. Konto likwidacji zbiera koszty i odejmuje odzyski.
+3. Na koniec jego saldo idzie do pozostałych kosztów operacyjnych.
+
+Konspekt podpowiada konto „Środki trwałe w likwidacji” w punkcie 1. Pozwala ono zebrać wszystkie skutki likwidacji w jednym miejscu, zanim trafią do wyniku.
+
+</div>
+
+<Krok tytul="Operacja 1: LT">
+- 1a) **Wn Umorzenie środków trwałych {zl(L4.umorz)}, Ma Środki trwałe {zl(L4.umorz)}**.
+- 1b) {zl(L4.wp)} − {zl(L4.umorz)} = **{zl(L4.wp - L4.umorz)}**. **Wn Środki trwałe w likwidacji {zl(L4.wp - L4.umorz)}, Ma Środki trwałe {zl(L4.wp - L4.umorz)}**.
+
+<Dlaczego>
+Tak jak przy sprzedaży, z konta „Środki trwałe” schodzi cała wartość początkowa w dwóch częściach. Różnica jest jedna: wartość netto nie idzie od razu do kosztów, tylko czeka na koncie likwidacji, aż poznamy wszystkie koszty i odzyski.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacje 2 i 3: demontaż i odzyski">
+- 2) **Wn Środki trwałe w likwidacji {zl(L4.demontaz)}**, **Wn Rozrachunki z tytułu VAT {L4.vat}**, **Ma Rozrachunki z dostawcami {zl(L4.demontaz + L4.vat)}**.
+- 3) **Wn Materiały {L4.odzysk}, Ma Środki trwałe w likwidacji {L4.odzysk}**.
+
+<Dlaczego>
+Demontaż powiększa koszt likwidacji (Wn). Odzyski to coś, co firma dostaje z powrotem. W magazynie przybywa części (Wn Materiały), a koszt likwidacji się zmniejsza (Ma).
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 4: zakończenie">
+Saldo konta likwidacji: {zl(L4.wp - L4.umorz)} + {zl(L4.demontaz)} − {L4.odzysk} = **{zl(L4_KOSZT)}**. **Wn Pozostałe koszty operacyjne {zl(L4_KOSZT)}, Ma Środki trwałe w likwidacji {zl(L4_KOSZT)}**.
+
+<Dlaczego>
+Likwidacja się skończyła. Jej łączny koszt obciąża wynik jako pozostały koszt operacyjny, a konto likwidacji się zeruje.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K4} operacje={O4}>
+każde „T” to jedno konto. „Środki trwałe w likwidacji” zbiera wartość netto i demontaż, odejmuje odzysk i oddaje saldo do kosztów.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="inaczej" tytul="bez konta likwidacji">
+Część podręczników księguje likwidację bez konta przejściowego. Wartość netto i demontaż od razu **Wn Pozostałe koszty operacyjne**, a odzyski **Ma Pozostałe przychody operacyjne**. Wynik jest ten sam: 2 000 + 1 000 − 200 = 2 800 zł straty. W tym wariancie widać jednak osobno koszty i przychody z likwidacji.
+</Ramka>
+
+<a id="polecenie-aktualizacja" class="k-anchor"></a>
+
+## Aktualizacja wyceny (przeszacowanie)
+
+Maszyna kupiona wiele lat temu jest w księgach po ówczesnej cenie. Czasem państwo wydaje przepis (rozporządzenie), który każe albo pozwala **przeszacować** środki trwałe. Firma nie robi tego sama z siebie. Przeszacowanie to pomnożenie wartości początkowej i umorzenia przez **wskaźnik** z tego przepisu, np. 2,4.
+
+<Ramka kind="zapamietaj" tytul="art. 31 ustawy">
+- Wartość początkową i dotychczasowe umorzenie można zaktualizować na podstawie odrębnych przepisów.
+- Różnicę wartości netto, która powstaje przy aktualizacji, odnosi się na **kapitał z aktualizacji wyceny**. Nie wolno jej podzielić, np. wypłacić jako dywidendy.
+- Gdy zaktualizowany środek trwały zostaje sprzedany albo zlikwidowany, jego część kapitału z aktualizacji wyceny przechodzi na **kapitał zapasowy** (część kapitału własnego, zwykle z zysków zostawionych w firmie).
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj przeszacowanie">
+1. Nowa wartość początkowa = stara · wskaźnik. Przyrost: **Wn Środki trwałe, Ma Kapitał z aktualizacji wyceny**.
+2. Nowe umorzenie = stare · wskaźnik. Przyrost: **Wn Kapitał z aktualizacji wyceny, Ma Umorzenie środków trwałych**.
+3. Kapitał z aktualizacji wyceny wzrósł o przyrost wartości netto: (nowa netto − stara netto).
+4. **Sprzedaż albo likwidacja przeszacowanego środka:** jak zwykle, w kwotach po przeszacowaniu, a potem **Wn Kapitał z aktualizacji wyceny, Ma Kapitał zapasowy**.
+</Ramka>
+
+<Rozwiazanie tytul="Przeszacowanie wskaźnikiem 2,4 i sprzedaż" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 5">
+<div slot="tresc">
+
+Salda: Środki trwałe {zl(A5.wp)} zł, Umorzenie środków trwałych {zl(A5.umorz)} zł.
+
+1. Przeszacowano środek trwały wskaźnikiem {String(A5.wsk).replace('.', ',')}.
+2. Sprzedano zaktualizowany środek trwały:
+   - a) faktura: netto {zl(A5.netto)} zł, VAT 23% {zl(A5.vat)} zł, razem {zl(A5.netto + A5.vat)} zł,
+   - b) rozchód: wartość początkowa {zl(A5_WP)} zł, dotychczasowe umorzenie {zl(A5_UM)} zł.
+3. Przeksięgowano różnicę z aktualizacji wyceny zbytego środka: {zl(A5_KZAW)} zł.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy nowe kwoty i przyrosty.
+2. Księgujemy przyrosty: wartość początkowa w górę, umorzenie w górę, różnica na kapitał.
+3. Sprzedaż jak zawsze, w nowych kwotach.
+4. Kapitał z aktualizacji tego środka przenosimy na kapitał zapasowy.
+
+</div>
+
+<Krok tytul="Operacja 1: przeszacowanie">
+- Wartość początkowa: {zl(A5.wp)} · 2,4 = {zl(A5_WP)}. Przyrost: {zl(A5_DWP)}. **1a) Wn Środki trwałe {zl(A5_DWP)}, Ma Kapitał z aktualizacji wyceny {zl(A5_DWP)}**.
+- Umorzenie: {zl(A5.umorz)} · 2,4 = {zl(A5_UM)}. Przyrost: {zl(A5_DUM)}. **1b) Wn Kapitał z aktualizacji wyceny {zl(A5_DUM)}, Ma Umorzenie środków trwałych {zl(A5_DUM)}**.
+- Wartość netto przed: {zl(A5.wp)} − {zl(A5.umorz)} = {zl(A5.wp - A5.umorz)}. Po: {zl(A5_WP)} − {zl(A5_UM)} = {zl(A5_WP - A5_UM)}. Kapitał z aktualizacji wyceny: {zl(A5_DWP)} − {zl(A5_DUM)} = **{zl(A5_KZAW)}**.
+
+<Dlaczego>
+Przeszacowanie to nie zarobek z działalności, tylko zmiana cen. Dlatego przyrost nie idzie do wyniku, tylko prosto na kapitał własny. Na kapitał trafia przyrost wartości **netto**, bo umorzenie też urosło.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: sprzedaż">
+- 2a) **Wn Rozrachunki z odbiorcami {zl(A5.netto + A5.vat)}**, **Ma Pozostałe przychody operacyjne {zl(A5.netto)}**, **Ma Rozrachunki z tytułu VAT {zl(A5.vat)}**.
+- 2b) **Wn Umorzenie środków trwałych {zl(A5_UM)}**, **Wn Pozostałe koszty operacyjne {zl(A5_WP - A5_UM)}**, **Ma Środki trwałe {zl(A5_WP)}**.
+- Wynik na sprzedaży: {zl(A5.netto)} − {zl(A5_WP - A5_UM)} = {zl(A5.netto - (A5_WP - A5_UM))} zł.
+</Krok>
+
+<Krok tytul="Operacja 3: kapitał z aktualizacji na kapitał zapasowy">
+**Wn Kapitał z aktualizacji wyceny {zl(A5_KZAW)}, Ma Kapitał zapasowy {zl(A5_KZAW)}**.
+
+<Dlaczego>
+Środka już nie ma, więc kapitał z jego przeszacowania nie ma do czego się odnosić. Ustawa każe przenieść go na kapitał zapasowy (art. 31 ust. 3). Do wyniku nie trafia.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K5} operacje={O5}>
+każde „T” to jedno konto. Na końcu środki trwałe, umorzenie i kapitał z aktualizacji wyceny mają saldo zero: jedyny środek został sprzedany. Kapitał zapasowy wzrósł o {zl(A5_KZAW)}.
+</Konta>
+
+</Rozwiazanie>
+
+<a id="polecenie-utrata" class="k-anchor"></a>
+
+## Trwała utrata wartości
+
+<Ramka kind="zapamietaj" tytul="art. 28 ust. 7 i art. 32 ust. 4">
+- **Trwała utrata wartości** zachodzi, gdy jest duże prawdopodobieństwo, że środek nie przyniesie w przyszłości przewidywanych korzyści w znaczącej części albo w całości.
+- Wtedy robi się **odpis aktualizujący**, który obniża wartość z ksiąg do **ceny sprzedaży netto**, czyli do możliwej ceny sprzedaży bez VAT, pomniejszonej o koszty sprzedaży.
+- Typowe przyczyny: zmiana technologii, przeznaczenie do likwidacji, wycofanie z używania.
+- Odpis obciąża **pozostałe koszty operacyjne** (wyjątek: środek wcześniej przeszacowany, niżej).
+</Ramka>
+
+Odpisy zbiera konto korygujące **Odpisy z tytułu trwałej utraty wartości środków trwałych**. Działa jak umorzenie: rośnie po Ma i pomniejsza wartość netto w bilansie. Schemat z wykładu (dla środków **nieaktualizowanych**): odpis **Wn Pozostałe koszty operacyjne, Ma Odpisy z tytułu trwałej utraty wartości**, korekta odpisu odwrotnie, do pozostałych przychodów operacyjnych.
+
+<Ramka kind="botak" tytul="środek wcześniej przeszacowany">
+Gdy środek był przeszacowany w górę, na kapitale z aktualizacji wyceny leży jego wcześniejszy wzrost. Odpis z tytułu trwałej utraty wartości najpierw zmniejsza ten kapitał, do jego wysokości. Dopiero reszta idzie do pozostałych kosztów operacyjnych. Zasada: najpierw cofamy wzrost, który nie przeszedł przez wynik, potem obciążamy wynik.
+</Ramka>
+
+<Rozwiazanie tytul="Odpis dla przeszacowanego środka i sprzedaż" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 6">
+<div slot="tresc">
+
+Na początku okresu spółka ma:
+
+- środek trwały o wartości początkowej po przeszacowaniu {zl(T6.wp)} zł,
+- umorzenie po przeszacowaniu {zl(T6.umorz)} zł,
+- kapitał z aktualizacji wyceny tego środka {zl(T6.kzaw)} zł.
+
+Zmiana technologii: spółka przestaje używać środka. Jego cena sprzedaży netto wynosi {zl(T6.csn)} zł. Wprowadzono odpis aktualizujący. W następnym okresie sprzedano środek za {zl(T6.cena)} zł plus VAT 23%.
+
+W konspekcie VAT to {zl(T6.vatKonspekt)} zł, czyli 22% od {zl(T6.cena)}. Przy stawce 23% VAT wynosi {zl(T6.cena)} · 23% = **{zl(T6.vat)} zł**. Używamy tej kwoty.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy wartość netto z ksiąg i odpis do ceny sprzedaży netto.
+2. Dzielimy odpis: część z kapitału z aktualizacji wyceny, reszta do kosztów.
+3. Sprzedaż: faktura i rozchód. Przy rozchodzie znika też odpis.
+
+</div>
+
+<Krok tytul="Operacja 1: odpis">
+- Wartość netto: {zl(T6.wp)} − {zl(T6.umorz)} = {zl(T6_NETTO)}. Odpis: {zl(T6_NETTO)} − {zl(T6.csn)} = **{zl(T6_ODPIS)}**.
+- 1a) Z kapitału z aktualizacji wyceny: **Wn Kapitał z aktualizacji wyceny {zl(T6_ZKZAW)}, Ma Odpisy z tytułu trwałej utraty wartości środków trwałych {zl(T6_ZKZAW)}**.
+- 1b) Reszta: {zl(T6_ODPIS)} − {zl(T6_ZKZAW)} = {zl(T6_PKO)}. **Wn Pozostałe koszty operacyjne {zl(T6_PKO)}, Ma Odpisy z tytułu trwałej utraty wartości środków trwałych {zl(T6_PKO)}**.
+
+<Dlaczego>
+Wartość z ksiąg ma spaść do {zl(T6.csn)}. Kapitał z aktualizacji wyceny tego środka ({zl(T6.kzaw)}) wystarcza tylko na część odpisu, więc znika w całości. Reszta to strata okresu.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 2: sprzedaż w następnym okresie">
+- 2a) **Wn Rozrachunki z odbiorcami {zl(T6.cena + T6.vat)}**, **Ma Pozostałe przychody operacyjne {zl(T6.cena)}**, **Ma Rozrachunki z tytułu VAT {zl(T6.vat)}**.
+- 2b) Rozchód: **Wn Umorzenie {zl(T6.umorz)}**, **Wn Odpisy z tytułu trwałej utraty wartości środków trwałych {zl(T6_ODPIS)}**, **Wn Pozostałe koszty operacyjne {zl(T6.csn)}**, **Ma Środki trwałe {zl(T6.wp)}**.
+- Wynik na sprzedaży: {zl(T6.cena)} − {zl(T6.csn)} = **{zl(T6.cena - T6.csn)} zł**.
+
+<Dlaczego>
+Przy rozchodzie znikają oba konta korygujące tego środka: umorzenie i odpis. Kosztem jest to, co zostało: wartość netto po odpisie, czyli {zl(T6.csn)}. Kapitału z aktualizacji wyceny nie ma już czego przenosić na kapitał zapasowy, bo zużył go odpis.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K6} operacje={O6}>
+każde „T” to jedno konto. Na końcu wszystkie konta tego środka mają saldo zero.
+</Konta>
+
+</Rozwiazanie>
+
+## Zadanie zbiorcze
+
+<Rozwiazanie tytul="Zakup, budowa, sprzedaż, likwidacja, wycena i amortyzacja" zrodlo="konspekt „Rzeczowe aktywa trwałe”, Przykład 7">
+<div slot="tresc">
+
+Salda: Środki trwałe 30 000 zł, Umorzenie środków trwałych 10 000 zł, Środki trwałe w budowie 4 000 zł.
+
+1. Zakupiono środek trwały, termin płatności 21 dni:
+   - a) netto 5 000 zł, VAT 23% 1 150 zł, razem 6 150 zł,
+   - b) przyjęto środek do używania.
+2. Przyjęto z procesu budowy środek trwały: 4 000 zł.
+3. Sprzedano środek trwały:
+   - a) faktura: netto 4 000 zł, VAT 23% 920 zł, razem 4 920 zł,
+   - b) rozchód: wartość początkowa 3 500 zł, umorzenie 1 000 zł.
+4. Zlikwidowano środek trwały: wartość początkowa 4 000 zł, umorzenie 3 500 zł.
+5. Zaksięgowano wycenę środków trwałych: wzrost wartości początkowej 10 000 zł, wzrost umorzenia 2 500 zł.
+6. Zaksięgowano amortyzację za bieżący miesiąc: 1 000 zł.
+
+</div>
+
+<div slot="plan">
+
+Każda operacja to jeden przepis z tego modułu. Robimy je po kolei, a na końcu liczymy wartość netto środków trwałych do bilansu. Likwidację księgujemy tu wprost do pozostałych kosztów operacyjnych, bo treść nie podaje kosztów ani odzysków.
+
+</div>
+
+<Krok tytul="Operacje 1 i 2: wejście do używania">
+- 1a) **Wn Środki trwałe w budowie 5 000**, **Wn Rozrachunki z tytułu VAT 1 150**, **Ma Rozrachunki z dostawcami 6 150**.
+- 1b) **Wn Środki trwałe 5 000, Ma Środki trwałe w budowie 5 000**.
+- 2) **Wn Środki trwałe 4 000, Ma Środki trwałe w budowie 4 000**.
+
+<Dlaczego>
+Saldo budowy 4 000 to środek, który firma budowała wcześniej. Operacja 2 go kończy. Po obu OT konto budowy ma zero.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacje 3 i 4: wyjście">
+- 3a) **Wn Rozrachunki z odbiorcami 4 920**, **Ma Pozostałe przychody operacyjne 4 000**, **Ma Rozrachunki z tytułu VAT 920**.
+- 3b) **Wn Umorzenie 1 000**, **Wn Pozostałe koszty operacyjne 2 500**, **Ma Środki trwałe 3 500**.
+- 4) **Wn Umorzenie 3 500**, **Wn Pozostałe koszty operacyjne 500**, **Ma Środki trwałe 4 000**.
+</Krok>
+
+<Krok tytul="Operacje 5 i 6: wycena i amortyzacja">
+- 5a) **Wn Środki trwałe 10 000, Ma Kapitał z aktualizacji wyceny 10 000**.
+- 5b) **Wn Kapitał z aktualizacji wyceny 2 500, Ma Umorzenie 2 500**.
+- 6) **Wn Amortyzacja 1 000, Ma Umorzenie 1 000**.
+</Krok>
+
+<Krok tytul="Wartość do bilansu">
+- Środki trwałe: 30 000 + 5 000 + 4 000 − 3 500 − 4 000 + 10 000 = **{zl(R7.zam.st.saldo)}**.
+- Umorzenie: 10 000 − 1 000 − 3 500 + 2 500 + 1 000 = **{zl(R7.zam.um.saldo)}**.
+- Wartość netto w bilansie: {zl(R7.zam.st.saldo)} − {zl(R7.zam.um.saldo)} = **{zl(R7.zam.st.saldo - R7.zam.um.saldo)} zł**.
+
+<Dlaczego>
+W bilansie środki trwałe stoją w wartości netto: początkowa minus umorzenie. Konto umorzenia nie pojawia się w bilansie osobno.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K7} operacje={O7}>
+każde „T” to jedno konto. Konto VAT kończy z saldem po Wn: z zakupu było 1 150 naliczonego, ze sprzedaży 920 należnego.
+</Konta>
+
+</Rozwiazanie>
+
+## Ściąga przed kolokwium
+
+<div class="k-sciaga">
+  <div><b>Środek trwały</b>Rzeczowy, używany dłużej niż rok, kompletny, zdatny do użytku, na potrzeby firmy.</div>
+  <div><b>KŚT</b>0 grunty, 1 budynki, 2 obiekty inżynierii, 3 kotły, 4 maszyny ogólne, 5 specjalistyczne, 6 urządzenia techniczne, 7 transport, 8 narzędzia i wyposażenie, 9 inwentarz żywy.</div>
+  <div><b>Dokumenty</b>OT przyjęcie, PT przekazanie, MT zmiana miejsca, LT likwidacja.</div>
+  <div><b>Zakup</b>Faktury (środek, transport, montaż): Wn Środki trwałe w budowie (netto). OT: Wn Środki trwałe, Ma Środki trwałe w budowie.</div>
+  <div><b>Amortyzacja liniowa</b>Wartość początkowa · stawka : 12. Wn Amortyzacja, Ma Umorzenie. Od następnego miesiąca.</div>
+  <div><b>Wartość netto</b>Początkowa − umorzenie − odpisy z tytułu trwałej utraty wartości.</div>
+  <div><b>Ulepszenie</b>Przebudowa, rozbudowa, modernizacja, rekonstrukcja. Przez Środki trwałe w budowie, podnosi wartość początkową. Remont to koszt.</div>
+  <div><b>Sprzedaż</b>Faktura: Wn Rozrachunki z odbiorcami, Ma Pozostałe przychody operacyjne (cena netto) i VAT. Rozchód: Wn Umorzenie i Wn Pozostałe koszty operacyjne (wartość nieumorzona), Ma Środki trwałe.</div>
+  <div><b>Likwidacja</b>Wn Umorzenie i Wn Środki trwałe w likwidacji, Ma Środki trwałe. Koszty likwidacji Wn, odzyski Ma. Saldo Wn → pozostałe koszty operacyjne, saldo Ma → pozostałe przychody operacyjne.</div>
+  <div><b>Przeszacowanie</b>Przyrost wartości początkowej: Ma Kapitał z aktualizacji wyceny. Przyrost umorzenia: Wn ten kapitał. Przy zbyciu: kapitał → kapitał zapasowy.</div>
+  <div><b>Trwała utrata wartości</b>Do ceny sprzedaży netto. Wn Pozostałe koszty operacyjne, Ma Odpisy z tytułu trwałej utraty wartości. Przeszacowany: najpierw z kapitału z aktualizacji wyceny.</div>
+</div>
+
+<Ramka kind="gdzie">
+Amortyzacja to jedna z pozycji kosztów w układzie rodzajowym i wróci w module „Koszty”. Kapitał z aktualizacji wyceny i kapitał zapasowy wrócą w module „Kapitał własny”. Pozostałe przychody i koszty operacyjne trafiają do wyniku finansowego.
+</Ramka>
+
+## Ćwiczenia przed kolokwium
+
+<a id="cwiczenia" class="k-anchor"></a>
+
+<a id="cw-pojecia" class="k-anchor"></a>
+
+### Co jest środkiem trwałym
+
+<Klasyfikator pytanie="Czy to środek trwały tej firmy?" kategorie={['Środek trwały', 'Środek trwały w budowie', 'Coś innego']} elementy={[
+  { tekst: 'Samochód dostawczy, którym hurtownia wozi towar do klientów.', kat: 0, dlaczego: 'Rzecz kompletna, zdatna do użytku, używana przez lata na potrzeby firmy. Grupa 7 KŚT.' },
+  { tekst: 'Linia produkcyjna, którą od dwóch miesięcy montują serwisanci.', kat: 1, dlaczego: 'Nie jest jeszcze kompletna ani zdatna do użytku. Do OT stoi na „Środkach trwałych w budowie”.' },
+  { tekst: 'Samochody w salonie dealera, wystawione na sprzedaż.', kat: 2, dlaczego: 'Dealer kupił je, żeby sprzedać. To towary, a nie rzeczy na potrzeby firmy.' },
+  { tekst: 'Licencja na program księgowy na 3 lata.', kat: 2, dlaczego: 'To nie rzecz, tylko prawo. Należy do wartości niematerialnych i prawnych.' },
+  { tekst: 'Regały w magazynie firmy.', kat: 0, dlaczego: 'Wyposażenie używane latami. Grupa 8 KŚT.' },
+  { tekst: 'Modernizacja maszyny w toku, jeszcze nieodebrana.', kat: 1, dlaczego: 'Ulepszenie istniejącego środka w trakcie: to też środek trwały w budowie.' },
+]} />
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Jakim dokumentem przyjmuje się środek trwały do używania?', opcje: ['LT', 'OT', 'MT'], dobra: 1, dlaczego: 'OT to przyjęcie środka trwałego. LT to likwidacja. MT to zmiana miejsca używania.' },
+  { q: 'Do której grupy KŚT należy samochód osobowy?', opcje: ['Grupa 7', 'Grupa 4', 'Grupa 8'], dobra: 0, dlaczego: 'Grupa 7 to środki transportu. Grupa 4 to maszyny ogólnego zastosowania, a grupa 8 narzędzia i wyposażenie.' },
+  { q: 'Którego środka trwałego zwykle się NIE amortyzuje?', opcje: ['Budynku biurowego', 'Gruntu pod halą', 'Komputera'], dobra: 1, dlaczego: 'Grunt się nie zużywa. Wyjątek to grunty pod kopalnią odkrywkową.' },
+  { q: 'W jakiej wartości środek trwały stoi w bilansie?', opcje: ['W wartości początkowej', 'W wartości netto: początkowa minus umorzenie i odpisy', 'W cenie rynkowej'], dobra: 1, dlaczego: 'Na dzień bilansowy: wartość netto (art. 28 ust. 1 pkt 1). Wartość początkowa stoi na koncie, ale bilans odejmuje od niej umorzenie.' },
+]} />
+
+<a id="cw-zakup" class="k-anchor"></a>
+
+### Zakup, amortyzacja i sprzedaż na kontach
+
+<CwiczenieKsiegowanie tytul="Zaksięguj zakup z montażem, amortyzację i sprzedaż" konta={KC} operacje={OC} typy={false}>
+Firma kupuje maszynę wymagającą montażu, przyjmuje ją do używania, nalicza miesięczną amortyzację i sprzedaje stary samochód. W dwóch operacjach VAT pomijamy, żeby było krócej.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 3 zadania" tytul="" pytania={[
+  { q: 'Faktura za transport kupionej maszyny: netto 800, VAT 184. Maszyna jeszcze nie przyjęta (brak OT). Gdzie idzie 800?', opcje: ['Wn Usługi obce', 'Wn Środki trwałe w budowie', 'Wn Środki trwałe'], dobra: 1, dlaczego: 'Transport wchodzi do ceny nabycia. Do OT wszystko zbiera konto budowy. Usługi obce to koszt okresu, a transport nim nie jest. Na „Środki trwałe” kwota przejdzie dopiero przy OT.' },
+  { q: 'Maszyna: netto 20 000, VAT 4 600, montaż netto 2 000, VAT 460. Ile wynosi wartość początkowa?', opcje: ['22 000 zł', '27 060 zł', '20 000 zł'], dobra: 0, dlaczego: '20 000 + 2 000 = 22 000. VAT firma odliczy, więc nie wchodzi. 20 000 pomija montaż.' },
+  { q: 'Wymiana zużytych opon w firmowej ciężarówce na takie same nowe. Jak to zaksięgować?', opcje: ['Wn Środki trwałe w budowie, potem OT', 'Wn Usługi obce (remont)', 'Wn Kapitał z aktualizacji wyceny'], dobra: 1, dlaczego: 'Ciężarówka nie umie po wymianie więcej niż w dniu zakupu. To remont, czyli koszt okresu. Ulepszenie musi podnieść użyteczność.' },
+]} />
+
+<a id="cw-amortyzacja" class="k-anchor"></a>
+
+### Amortyzacja i ulepszenie
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Komputer za 6 000 zł, stawka 30%. Ile wynosi odpis miesięczny?', opcje: ['1 800 zł', '150 zł', '500 zł'], dobra: 1, dlaczego: '6 000 · 30% = 1 800 rocznie. 1 800 : 12 = 150. 1 800 to odpis roczny. 500 to 6 000 : 12, bez stawki.' },
+  { q: 'Maszyna przyjęta w marcu, odpis miesięczny 400 zł. Ile wynosi umorzenie na 31 grudnia tego roku?', opcje: ['4 000 zł', '3 600 zł', '4 800 zł'], dobra: 1, dlaczego: 'Odpisy od kwietnia do grudnia: 9 miesięcy. 9 · 400 = 3 600. Odpowiedź 4 000 liczy 10 miesięcy, od marca. 4 800 liczy cały rok.' },
+  { q: 'Jaki zapis robi się co miesiąc przy amortyzacji?', opcje: ['Wn Umorzenie środków trwałych, Ma Amortyzacja', 'Wn Amortyzacja, Ma Środki trwałe', 'Wn Amortyzacja, Ma Umorzenie środków trwałych'], dobra: 2, dlaczego: 'Koszt rośnie po Wn, umorzenie po Ma. Konto „Środki trwałe” zostaje w wartości początkowej. Pierwsza odpowiedź ma odwrócone strony.' },
+  { q: 'Wartość początkowa 50 000, stawka 10%. Po roku ulepszenie za 10 000. Ile wynosi nowy odpis miesięczny?', opcje: ['500 zł', '416,67 zł', '83,33 zł'], dobra: 0, dlaczego: 'Nowa wartość początkowa: 50 000 + 10 000 = 60 000. 60 000 · 10% = 6 000 rocznie. 6 000 : 12 = 500. 416,67 to stary odpis. 83,33 liczy tylko ulepszenie.' },
+  { q: 'Ten sam środek: po roku umorzenie 5 000. Ile odpisów po 500 zł zostało po ulepszeniu?', opcje: ['120', '110', '100'], dobra: 1, dlaczego: 'Do umorzenia zostało 60 000 − 5 000 = 55 000. 55 000 : 500 = 110. 120 pomija umorzenie z pierwszego roku.' },
+]} />
+
+<a id="cw-wyjscie" class="k-anchor"></a>
+
+### Sprzedaż i likwidacja
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Sprzedajesz maszynę: wartość początkowa 40 000, umorzenie 25 000. Jaka kwota trafia do pozostałych kosztów operacyjnych przy rozchodzie?', opcje: ['40 000 zł', '25 000 zł', '15 000 zł'], dobra: 2, dlaczego: 'Kosztem jest wartość netto: 40 000 − 25 000 = 15 000. 25 000 schodzi z umorzenia. 40 000 to cała wartość początkowa, która schodzi z konta „Środki trwałe” w dwóch częściach.' },
+  { q: 'Gdzie trafia cena netto ze sprzedanego środka trwałego?', opcje: ['Przychody ze sprzedaży produktów', 'Pozostałe przychody operacyjne', 'Przychody finansowe'], dobra: 1, dlaczego: 'Sprzedaż środka trwałego to nie zwykła działalność: pozostały przychód operacyjny.' },
+  { q: 'Ta sama maszyna sprzedana za 18 000 netto. Ile wynosi wynik na sprzedaży?', opcje: ['3 000 zł zysku', '7 000 zł straty', '18 000 zł zysku'], dobra: 0, dlaczego: '18 000 − 15 000 = 3 000 zysku. Strata 7 000 porównuje cenę z umorzeniem. 18 000 pomija koszt oddanej maszyny.' },
+  { q: 'Likwidacja: wartość netto 1 200, demontaż 500, odzyski 300. Ile wynosi koszt likwidacji?', opcje: ['2 000 zł', '1 400 zł', '1 700 zł'], dobra: 1, dlaczego: '1 200 + 500 − 300 = 1 400. Odzyski zmniejszają koszt. 2 000 dodaje odzyski zamiast je odjąć. 1 700 pomija odzyski.' },
+]} />
+
+<a id="cw-wycena" class="k-anchor"></a>
+
+### Aktualizacja wyceny i trwała utrata wartości
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Wartość początkowa 20 000, umorzenie 8 000. Przeszacowanie wskaźnikiem 1,5. O ile rośnie kapitał z aktualizacji wyceny?', opcje: ['10 000 zł', '6 000 zł', '4 000 zł'], dobra: 1, dlaczego: 'Wartość netto przed: 12 000. Po: 30 000 − 12 000 = 18 000. Przyrost: 6 000. 10 000 to przyrost samej wartości początkowej, bez umorzenia. 4 000 to przyrost umorzenia.' },
+  { q: 'Gdzie trafia kapitał z aktualizacji wyceny sprzedanego środka trwałego?', opcje: ['Na kapitał zapasowy', 'Do pozostałych przychodów operacyjnych', 'Zostaje na koncie na zawsze'], dobra: 0, dlaczego: 'Art. 31 ust. 3: przy zbyciu albo likwidacji różnica z aktualizacji przechodzi na kapitał zapasowy. Do wyniku nie trafia.' },
+  { q: 'Wartość netto środka 30 000, cena sprzedaży netto 12 000, środek nieprzeszacowany. Jaki zapis?', opcje: ['Wn Pozostałe koszty operacyjne 18 000, Ma Odpisy z tytułu trwałej utraty wartości 18 000', 'Wn Amortyzacja 18 000, Ma Umorzenie 18 000', 'Wn Pozostałe koszty operacyjne 12 000, Ma Środki trwałe 12 000'], dobra: 0, dlaczego: 'Odpis: 30 000 − 12 000 = 18 000 do pozostałych kosztów operacyjnych. To nie zużycie w czasie, więc nie amortyzacja. Środek zostaje w ewidencji, więc konto „Środki trwałe” się nie zmienia.' },
+  { q: 'Ten sam środek, ale wcześniej przeszacowany: kapitał z aktualizacji wyceny 5 000. Ile odpisu idzie do pozostałych kosztów operacyjnych?', opcje: ['18 000 zł', '5 000 zł', '13 000 zł'], dobra: 2, dlaczego: 'Najpierw 5 000 z kapitału z aktualizacji wyceny, reszta 18 000 − 5 000 = 13 000 do kosztów.' },
+]} />
+
+## Quiz z teorii
+
+<Pytania licznik tytul="Sprawdź, czy rozumiesz środki trwałe" pytania={[
+  { q: 'Która cecha NIE należy do definicji środka trwałego?', opcje: ['Przewidywany okres używania dłuższy niż rok', 'Wartość powyżej 10 000 zł', 'Kompletny i zdatny do użytku'], dobra: 1, dlaczego: 'Ustawa o rachunkowości nie podaje progu kwotowego w definicji. Próg ma znaczenie w przepisach podatkowych i w polityce firmy.' },
+  { q: 'Konto „Środki trwałe w budowie” zbiera:', opcje: ['koszty środka, zanim zostanie przyjęty do używania', 'amortyzację środków trwałych', 'wartość netto sprzedanych środków'], dobra: 0, dlaczego: 'To poczekalnia: faktury za zakup, transport, montaż, materiały i pracę przy budowie. OT przenosi sumę na „Środki trwałe”.' },
+  { q: 'Konto „Umorzenie środków trwałych” to:', opcje: ['konto kosztów', 'konto korygujące wartość środków trwałych', 'konto kapitału'], dobra: 1, dlaczego: 'Zbiera odpisy i pomniejsza wartość początkową. Kosztem jest konto „Amortyzacja”.' },
+  { q: 'Co podnosi wartość początkową środka trwałego?', opcje: ['Remont', 'Ulepszenie', 'Amortyzacja'], dobra: 1, dlaczego: 'Ulepszenie (art. 31 ust. 1) podnosi wartość początkową. Remont to koszt okresu, a amortyzacja zmniejsza wartość netto.' },
+  { q: 'Wartość nieumorzona sprzedanego środka trwałego trafia do:', opcje: ['pozostałych kosztów operacyjnych', 'kosztów finansowych', 'wartości sprzedanych towarów'], dobra: 0, dlaczego: 'Sprzedaż środka trwałego rozlicza się przez pozostałe przychody i koszty operacyjne.' },
+  { q: 'Przyrost wartości netto przy aktualizacji wyceny środka trwałego trafia na:', opcje: ['pozostałe przychody operacyjne', 'kapitał z aktualizacji wyceny', 'kapitał zapasowy od razu'], dobra: 1, dlaczego: 'Art. 31 ust. 2: na kapitał z aktualizacji wyceny. Na kapitał zapasowy przechodzi dopiero przy zbyciu albo likwidacji.' },
+  { q: 'Do jakiej kwoty obniża się wartość środka przy trwałej utracie wartości?', opcje: ['Do zera', 'Do ceny sprzedaży netto', 'Do wartości początkowej'], dobra: 1, dlaczego: 'Art. 28 ust. 7: odpis doprowadza wartość z ksiąg do ceny sprzedaży netto.' },
+  { q: 'Odpis amortyzacyjny liniowy jest:', opcje: ['co miesiąc taki sam', 'co roku coraz mniejszy', 'równy cenie rynkowej'], dobra: 0, dlaczego: 'Metoda liniowa: ta sama stawka od tej samej wartości początkowej, więc ta sama kwota. Zmienia się, gdy zmieni się wartość początkowa, np. po ulepszeniu albo przeszacowaniu.' },
+  { q: 'Jakim dokumentem dokumentuje się likwidację środka trwałego?', opcje: ['OT', 'PT', 'LT'], dobra: 2, dlaczego: 'LT to likwidacja. OT przyjęcie, PT przekazanie innej firmie.' },
+  { q: 'Odzyski z likwidacji przyjęte do magazynu:', opcje: ['zwiększają koszt likwidacji', 'zmniejszają koszt likwidacji', 'nie mają wpływu na wynik'], dobra: 1, dlaczego: 'Firma odzyskuje coś wartościowego, więc strata na likwidacji jest mniejsza.' },
+]} />

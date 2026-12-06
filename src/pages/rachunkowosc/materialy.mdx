@@ -1,0 +1,886 @@
+---
+layout: ../../layouts/Kurs.astro
+kurs: rachunkowosc
+slug: materialy
+wyglad: szeroki
+title: Materiały
+podtytul: dokumenty, wycena rozchodu, ceny rzeczywiste i stałe ceny ewidencyjne
+description: Materiały od zera – rodzaje, dokumenty Pz, Rw, Wz, wycena rozchodu FIFO, LIFO i ceną przeciętną, konto Rozliczenie zakupu materiałów, materiały w drodze, dostawy niefakturowane, stałe ceny ewidencyjne, odchylenia i wskaźnik WNO. Przykłady z wykładu krok po kroku.
+lede: "Firma kupuje stal, farbę, paliwo, opakowania. Faktura przychodzi jednego dnia, towar drugiego, a z magazynu materiał wychodzi trzeciego, często w innej cenie niż ostatnia dostawa. Tutaj nauczysz się, jak to wszystko zapisać, żeby w magazynie i w kosztach stała prawdziwa kwota."
+wymaga: Konto teowe, strony Wn i Ma, konta kosztów, VAT na fakturze (moduły „Operacje i konta bilansowe”, „Konta wynikowe i wynik finansowy”, „Rozrachunki”). Najważniejsze przypominamy na miejscu.
+umiesz:
+  - rozpoznać dokumenty obrotu materiałami (Pz, Rw, Wz, Zw, Mm…)
+  - wycenić rozchód i zapas metodą FIFO, LIFO i ceną przeciętną
+  - zaksięgować zakup materiałów przez „Rozliczenie zakupu materiałów” i odczytać materiały w drodze oraz dostawy niefakturowane
+  - zaksięgować zakup w stałych cenach ewidencyjnych z odchyleniami
+  - policzyć wskaźnik narzutu odchyleń i rzeczywistą wartość zużycia oraz zapasu
+---
+
+import Ramka from '../../components/kurs/Ramka.astro';
+import Rozwiazanie from '../../components/kurs/Rozwiazanie.astro';
+import Krok from '../../components/kurs/Krok.astro';
+import Dlaczego from '../../components/kurs/Dlaczego.astro';
+import Pytania from '../../components/kurs/Pytania.astro';
+import Polecenia from '../../components/kurs/Polecenia.astro';
+import Klasyfikator from '../../components/kurs/Klasyfikator.astro';
+import Konta from '../../components/kurs/konta/Konta.astro';
+import CwiczenieKsiegowanie from '../../components/kurs/konta/CwiczenieKsiegowanie.astro';
+import TabelaKarty from '../../components/kurs/TabelaKarty.astro';
+import Magazyn from '../../components/kurs/materialy/Magazyn.astro';
+import { zl } from '../../lib/konta.js';
+import { SCHEMAT_RZECZ, SCHEMAT_EWID, K1, O1, R1, K2, O2, R2, P2_DOST, P2_REKL, K3, O3, R3, P4, P45, CWW, P5_DOST, K5, O5, R5, X6D, X6C, Z411, X48, P48, KC1, OC1, RC1, KC2, OC2 } from '../../lib/materialy-zadania.js';
+
+export const p = (x) => String(x).replace('.', ',');
+export const P5_TAB = P5_DOST.map((d) => [d.kto, zl(d.zakup), d.transport ? zl(d.transport) : '0', zl(d.nabycie), d.ewid === null ? 'brak Pz' : zl(d.ewid), d.odch === null ? 'jeszcze nie ma' : d.odch > 0 ? `${zl(d.odch)} Dt` : `${zl(-d.odch)} Ct`]);
+
+## Po co to jest
+
+Stolarnia kupuje deski. W poniedziałek przychodzi faktura, w środę ciężarówka z deskami, a w piątek stolarz bierze z magazynu 50 desek do produkcji. Do tego deski z marca kosztowały 20 zł za sztukę, a z kwietnia już 22 zł. Po ile wydać te 50 desek? I co zapisać w poniedziałek, gdy jest faktura, ale desek jeszcze nie ma?
+
+Na te pytania odpowiada ten moduł. Materiał w magazynie to majątek firmy (aktywa). Materiał wydany do produkcji staje się **kosztem**. Od tego, jak wycenisz wydanie, zależy koszt, a więc i zysk.
+
+Na kolokwium dostajesz zwykle kartę magazynową do wyceny albo listę operacji: faktury, przyjęcia (Pz), wydania (Rw). Masz je zaksięgować, ustalić saldo konta „Rozliczenie zakupu materiałów”, a przy cenach ewidencyjnych policzyć odchylenia.
+
+## Co będzie na kolokwium
+
+<Polecenia items={[
+  { polecenie: 'Wymień rodzaje materiałów i dokumenty obrotu. Który dokument jest przychodowy, a który rozchodowy?', jak: 'Sześć rodzajów materiałów. Dowody przychodowe: Pz, Zw, Po, P, protokół reklamacyjny. Rozchodowe: Rw, Wz, karta limitowa, dowód przychodowo-rozchodowy, Mm.', przepis: 'polecenie-dokumenty', cwiczenia: 'cw-dokumenty', zrodlo: 'konspekt „Materiały”, s. 1' },
+  { polecenie: 'Wyceń rozchód materiałów i zapas końcowy metodą FIFO, LIFO i ceny przeciętnej', jak: 'FIFO: wydajesz z najstarszej partii. LIFO: z najnowszej. Cena przeciętna: wartość zapasu : liczba sztuk. Zapas = to, co zostało na półce.', przepis: 'polecenie-fifo', cwiczenia: 'cw-fifo', zrodlo: 'konspekt, Przykłady 4 i 4.5' },
+  { polecenie: 'Zaksięguj zakup materiałów w cenach rzeczywistych. Ustal saldo konta „Rozliczenie zakupu materiałów”', jak: 'Faktura: Wn Rozliczenie zakupu. Pz: Ma Rozliczenie zakupu. Faktura bez materiału to materiały w drodze (Wn), materiał bez faktury to dostawa niefakturowana (Ma).', przepis: 'polecenie-rzeczywiste', cwiczenia: 'cw-rzeczywiste', zrodlo: 'konspekt, Przykłady 1–3' },
+  { polecenie: 'Zaksięguj zakup w stałych cenach ewidencyjnych i przeksięguj odchylenia', jak: 'Pz po cenie ewidencyjnej. Odchylenie = cena nabycia − cena ewidencyjna. Dodatnie (Dt): Wn Odchylenia. Ujemne (Ct): Ma Odchylenia.', przepis: 'polecenie-ewidencyjne', cwiczenia: 'cw-ewidencyjne', zrodlo: 'konspekt, Przykład 5' },
+  { polecenie: 'Rozlicz odchylenia na zużyte materiały. Ustal rzeczywistą wartość zużycia, zapasu i pozycji „Zapasy” w bilansie', jak: 'WNO = odchylenia : materiały (stany na start plus przychody). Odchylenia na zużycie = WNO · zużycie w cenie ewidencyjnej. W bilansie: materiały po cenie rzeczywistej plus materiały w drodze.', przepis: 'polecenie-wno', cwiczenia: 'cw-wno', zrodlo: 'konspekt, Przykłady 6 i 4.8, Zadanie 4.11' },
+]} />
+
+Słowa takie jak „cena ewidencyjna” czy „odchylenie” wyjaśniają kolejne sekcje. Ta lista to tylko mapa.
+
+<a id="polecenie-dokumenty" class="k-anchor"></a>
+
+## Co to są materiały i jakie są dokumenty
+
+<Ramka kind="zapamietaj" tytul="materiały">
+**Materiały** to zapasy, które firma kupuje, żeby je zużyć: w produkcji, przy obsłudze maszyn, w biurze. Na wykładzie dzielimy je na sześć rodzajów:
+
+- **materiały podstawowe** — wchodzą w skład wyrobu, np. deski w stole;
+- **materiały pomocnicze** — pomagają w produkcji, ale nie są głównym składnikiem, np. klej, smar;
+- **paliwo** — np. olej napędowy, węgiel do kotłowni;
+- **części zapasowe maszyn i urządzeń** — np. pasek klinowy do tokarki;
+- **opakowania** — np. kartony, palety;
+- **odpadki** — resztki z produkcji, które da się jeszcze użyć albo sprzedać, np. ścinki desek.
+</Ramka>
+
+Materiał wchodzi do magazynu i z niego wychodzi. Każdy ruch potwierdza dokument. Bez dokumentu magazynier niczego nie wyda, a księgowa niczego nie zapisze.
+
+| Skrót | Nazwa | Co się dzieje |
+|---|---|---|
+| **Pz** | przyjęcie z zewnątrz | materiał od dostawcy wchodzi do magazynu |
+| **Zw** | zwrot materiałów | niezużyty materiał wraca z produkcji do magazynu |
+| **Po** | przyjęcie odpadu technologicznego | odpadki z produkcji wchodzą do magazynu |
+| **P** | magazyn przyjmie | ogólny dowód przyjęcia, np. materiału z własnej produkcji |
+| — | protokół reklamacyjny | opisuje wadliwą dostawę (zła jakość, braki) |
+| **Rw** | pobranie materiałów | materiał wychodzi z magazynu do zużycia |
+| **Wz** | wydanie na zewnątrz | materiał wychodzi poza firmę, np. sprzedany |
+| — | karta limitowa | wiele pobrań w miesiącu do ustalonego limitu |
+| — | dowód przychodowo-rozchodowy | materiał przyjęty i od razu wydany, np. prosto na budowę |
+| **Mm** | przesunięcie międzymagazynowe | materiał przechodzi z jednego magazynu do drugiego |
+
+**Jak czytać:** pierwsze pięć wierszy to dowody **przychodowe**: materiału w magazynie przybywa. Pozostałe to dowody **rozchodowe**: materiał wychodzi. Mm jest na wykładzie wśród rozchodowych, bo dla magazynu, z którego materiał wychodzi, to rozchód. Dla magazynu docelowego to przychód.
+
+<Ramka kind="pulapka">
+- **Wz** to wydanie **na zewnątrz** firmy. Wydanie do własnej produkcji to **Rw**.
+- **Zw** to zwrot do **własnego** magazynu z produkcji.
+- **Protokół reklamacyjny** spisuje się przy przyjęciu wadliwej dostawy i dołącza do Pz. Opisuje, czym dostawa różni się od faktury. Samo oddanie materiału dostawcy to już wydanie z magazynu.
+- Litera „z” na końcu Pz i Wz znaczy „z zewnątrz” i „na zewnątrz”.
+</Ramka>
+
+### Cena zakupu, cena nabycia, cena ewidencyjna
+
+<Ramka kind="zapamietaj" tytul="trzy ceny, które trzeba odróżnić">
+- **Cena zakupu** — kwota za sam materiał z faktury, bez VAT, po rabatach.
+- **Cena nabycia** — cena zakupu **plus koszty zakupu**: transport, załadunek, ubezpieczenie w drodze. Przy imporcie do ceny zakupu dolicza się też cło.
+- **Stała cena ewidencyjna** — cena, którą firma sama ustala z góry (np. planowana cena nabycia) i po której wpisuje materiał do magazynu przez cały rok.
+</Ramka>
+
+Przykład: deski za 1 300 zł plus transport 100 zł. Cena zakupu to 1 300 zł. Cena nabycia to 1 300 + 100 = 1 400 zł. VAT nie wchodzi do żadnej z nich, bo firma go odlicza.
+
+Na wykładzie firmy wybierają dwie rzeczy:
+
+| Pytanie | Możliwości |
+|---|---|
+| po jakiej cenie materiał wchodzi i wychodzi z magazynu? | **ceny rzeczywiste** (z faktury) albo **stała cena ewidencyjna** |
+| co z kosztami zakupu (transport)? | wchodzą do wartości materiału (**cena nabycia**) albo idą od razu do kosztów (**cena zakupu**) |
+
+**Jak czytać:** każda firma wybiera jedną odpowiedź z każdego wiersza i stosuje ją cały rok. Najczęstsze zestawy z zadań: „ceny rzeczywiste na poziomie cen nabycia” i „stałe ceny ewidencyjne na poziomie planowanych cen nabycia”.
+
+<Ramka kind="zapamietaj" tytul="wycena na dzień bilansowy">
+Na koniec roku materiały pokazuje się w bilansie po **cenie nabycia** (materiał z własnej produkcji: po **koszcie wytworzenia**), ale **nie wyższej niż cena sprzedaży netto** z dnia bilansowego. Cena sprzedaży netto to cena, za którą dałoby się materiał sprzedać, bez VAT, po odjęciu kosztów sprzedaży.
+
+Przykład: materiał kosztował 5 000 zł. Na 31 grudnia da się go sprzedać najwyżej za 4 200 zł. W bilansie stoi 4 200 zł. Różnicę 800 zł firma księguje jako odpis aktualizujący: Wn Pozostałe koszty operacyjne, Ma Odpisy aktualizujące wartość materiałów.
+</Ramka>
+
+<a id="polecenie-fifo" class="k-anchor"></a>
+
+## Wycena rozchodu: FIFO, LIFO, cena przeciętna
+
+W magazynie leżą deski z dwóch dostaw: tańsze z marca i droższe z kwietnia. Wyglądają tak samo. Gdy stolarz bierze 110 desek, księgowa musi zdecydować, po jakiej cenie je wydać. Tę decyzję firma podejmuje raz, w polityce rachunkowości, i trzyma się jej. Na wykładzie są trzy metody.
+
+<Ramka kind="zapamietaj" tytul="trzy metody wyceny rozchodu">
+- **FIFO** (ang. *first in, first out*, „pierwsze przyszło, pierwsze wyszło”) — wydajesz z **najstarszej** partii. Gdy się skończy, bierzesz z następnej.
+- **LIFO** (ang. *last in, first out*, „ostatnie przyszło, pierwsze wyszło”) — wydajesz z **najnowszej** partii.
+- **Cena przeciętna** — wszystkie sztuki w magazynie mają jedną cenę: wartość zapasu podzielona przez liczbę sztuk. Po każdej dostawie liczysz ją od nowa.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Wyceń rozchód i zapas końcowy">
+1. Wypisz partie w kolejności dostaw: ile sztuk i po ile. Stan na start (Sp.) to najstarsza partia.
+2. Przy każdym wydaniu (Rw) weź sztuki z właściwej partii: FIFO z najstarszej, LIFO z najnowszej. Gdy partii brakuje, dobierz z następnej.
+3. Pomnóż każdy kawałek: sztuki · cena. Zsumuj. To wartość rozchodu.
+4. Przy cenie przeciętnej po każdej dostawie policz: (wartość tego, co leży + wartość dostawy) : (sztuki, które leżą + sztuki z dostawy).
+5. Zapas końcowy to to, co zostało na półce: sztuki · cena każdej partii.
+6. Sprawdzenie: rozchód + zapas = wartość na start + wartość dostaw.
+</Ramka>
+
+<Rozwiazanie tytul="Karta magazynowa: jeden rozchód" zrodlo="konspekt „Materiały”, Przykład 4">
+<div slot="tresc">
+
+Karta magazynowa: stan na start 100 szt. po 20 zł (2 000 zł), przychód 150 szt. po 22 zł (3 300 zł), rozchód 110 szt. Wyceń rozchód i zapas końcowy metodą FIFO, LIFO i ceny przeciętnej.
+
+</div>
+
+<div slot="plan">
+
+1. FIFO: 110 sztuk bierzemy najpierw ze starszej partii (po 20 zł).
+2. LIFO: 110 sztuk bierzemy najpierw z nowszej partii (po 22 zł).
+3. Cena przeciętna: łączymy obie partie w jedną i liczymy jedną cenę.
+4. W każdej metodzie sprawdzamy, czy rozchód + zapas = 2 000 + 3 300 = 5 300 zł.
+
+</div>
+
+<Krok tytul="FIFO">
+<Magazyn wynik={P4.fifo} metoda="fifo" tytul="Przykład 4" />
+
+<Dlaczego>
+Starsza partia ma tylko 100 sztuk, a wydajemy 110. Bierzemy więc całą starszą partię i jeszcze 10 sztuk z nowszej. Na półce zostaje 140 sztuk z nowszej partii.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="LIFO">
+<Magazyn wynik={P4.lifo} metoda="lifo" tytul="Przykład 4" />
+
+<Dlaczego>
+Nowsza partia ma 150 sztuk, więc 110 sztuk mieści się w niej całe. Na półce zostaje cała starsza partia i 40 sztuk z nowszej.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Cena przeciętna">
+<Magazyn wynik={P4.srednia} metoda="srednia" tytul="Przykład 4" />
+
+<Dlaczego>
+Tu nie ma dat, a rozchód jest jeden, po obu dostawach. Rozchód jest po obu dostawach, więc wystarczy jedna cena po ostatniej dostawie: 5 300 : 250 = 21,20 zł. Cena przeciętna leży między 20 a 22 zł, bo miesza obie partie.
+</Dlaczego>
+</Krok>
+
+</Rozwiazanie>
+
+<Ramka kind="intuicja" tytul="która metoda daje jaki koszt">
+Ceny rosną: stare deski są tańsze, nowe droższe.
+
+- **FIFO** wydaje tanie, stare deski. Koszt zużycia jest **najniższy** ({zl(P4.fifo.rozchod)} zł), a w magazynie zostają drogie ({zl(P4.fifo.zapas)} zł).
+- **LIFO** wydaje drogie, nowe deski. Koszt jest **najwyższy** ({zl(P4.lifo.rozchod)} zł), a w magazynie zostają tanie ({zl(P4.lifo.zapas)} zł).
+- **Cena przeciętna** wypada pośrodku ({zl(P4.srednia.rozchod)} zł).
+
+Gdy ceny spadają, jest odwrotnie.
+</Ramka>
+
+<Rozwiazanie tytul="Dostawy i wydania w różnych dniach" zrodlo="konspekt „Materiały”, Przykład 4.5">
+<div slot="tresc">
+
+Ceny rzeczywiste. Operacje w grudniu:
+
+1. 1.12 Pz 1: 10 szt. po 10 zł (100 zł).
+2. 2.12 Pz 2: 10 szt. po 12 zł (120 zł).
+3. 3.12 Rw 1: do zużycia 15 szt.
+4. 4.12 Pz 3: 10 szt. po 14 zł (140 zł).
+5. 5.12 Rw 2: do zużycia 5 szt.
+
+Ustal wartość rozchodów metodą FIFO, LIFO i cen przeciętnych.
+
+</div>
+
+<div slot="plan">
+
+1. Idziemy po kolei, dzień po dniu. Ważne: Rw 1 jest **przed** dostawą Pz 3, więc sztuk po 14 zł jeszcze wtedy nie ma.
+2. Przy każdym wydaniu bierzemy z partii, które leżą w tym dniu.
+3. Cenę przeciętną liczymy od nowa po każdej dostawie.
+
+</div>
+
+<Krok tytul="FIFO">
+<Magazyn wynik={P45.fifo} metoda="fifo" tytul="Przykład 4.5" />
+</Krok>
+
+<Krok tytul="LIFO">
+<Magazyn wynik={P45.lifo} metoda="lifo" tytul="Przykład 4.5" />
+
+<Dlaczego>
+3 grudnia najnowsza partia to ta po 12 zł, bo dostawy po 14 zł jeszcze nie ma. Dopiero Rw 2 z 5 grudnia bierze sztuki po 14 zł.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Cena przeciętna">
+<Magazyn wynik={P45.srednia} metoda="srednia" tytul="Przykład 4.5" />
+
+<Dlaczego>
+Po każdej dostawie cena przeciętna się zmienia, bo do magazynu wchodzą sztuki w innej cenie. Wydanie zawsze idzie po cenie, która obowiązuje w dniu wydania.
+</Dlaczego>
+</Krok>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- W LIFO „najnowsza” znaczy najnowsza **w dniu wydania**, a nie w całym miesiącu.
+- Cenę przeciętną liczysz z **wartości** podzielonej przez sztuki. Średnia z samych cen, (10 + 12) : 2, jest dobra tylko wtedy, gdy obie partie mają tyle samo sztuk.
+- Zapas końcowy zawsze sprawdź: rozchód + zapas = start + dostawy. W Przykładzie 4.5: 100 + 120 + 140 = 360 zł.
+</Ramka>
+
+<a id="polecenie-rzeczywiste" class="k-anchor"></a>
+
+## Ceny rzeczywiste: konto „Rozliczenie zakupu materiałów”
+
+Faktura i materiał rzadko przychodzą tego samego dnia. Gdyby księgowa zapisywała materiał na koncie „Materiały” już przy fakturze, w księgach leżałby materiał, którego magazynier nie widzi. Dlatego jest konto pośrednie: **Rozliczenie zakupu materiałów**. Spotykają się na nim faktura i przyjęcie do magazynu.
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_RZECZ} />
+
+**Jak czytać:** wiersz to jeden zapis ze schematu „Ewidencja materiałów w cenach rzeczywistych” z wykładu. Faktura daje dwa zapisy z tym samym numerem: wartość materiałów i VAT. Konto „Rozliczenie zakupu materiałów” stoi raz po Wn (faktura), raz po Ma (Pz). Gdy obie kwoty są równe, konto się zeruje.
+
+<Ramka kind="zapamietaj" tytul="co znaczy saldo „Rozliczenia zakupu”">
+Konto czyta się **dostawa po dostawie**:
+
+- **Saldo Wn — materiały w drodze.** Faktura przyszła, materiału jeszcze nie ma. Firma jest już winna dostawcy, a materiał do niej jedzie. W bilansie to część zapasów (aktywa).
+- **Saldo Ma — dostawy niefakturowane.** Materiał leży w magazynie, faktury jeszcze nie ma. Firma jest winna za materiał, tylko nie wie jeszcze dokładnie ile. W bilansie to zobowiązanie (pasywa).
+
+Gdy w jednym miesiącu są oba przypadki, konto ma **rozwinięte saldo**: osobno Wn i osobno Ma. Nie odejmuj ich od siebie w bilansie.
+</Ramka>
+
+<Rozwiazanie tytul="Faktura bez materiału i materiał bez faktury" zrodlo="konspekt „Materiały”, Przykład 1">
+<div slot="tresc">
+
+Ceny rzeczywiste (cena zakupu). Materiały na start: 40 000 zł. Ustal saldo konta „Rozliczenie zakupu materiałów”.
+
+1. Faktura od dostawcy „A” za materiały: 2 000 zł + VAT 460 zł.
+2. Pz: przyjęto do magazynu materiały od „A” za 2 000 zł.
+3. Faktura od dostawcy „B”: 3 500 zł + VAT 805 zł. Materiałów do końca okresu nie otrzymano.
+4. Pz: przyjęto materiały od dostawcy „C” za 1 000 zł. Faktury do końca okresu nie otrzymano.
+5. Rw: pobrano materiały z magazynu za 1 500 zł.
+
+</div>
+
+<div slot="plan">
+
+1. Każda faktura: wartość materiałów na Wn „Rozliczenia zakupu”, VAT osobno.
+2. Każde Pz: Wn Materiały, Ma „Rozliczenie zakupu”.
+3. Rw: materiał wychodzi do kosztów.
+4. Na koniec czytamy saldo „Rozliczenia zakupu” dostawa po dostawie: „A” się zamknęła, „B” ma tylko fakturę, „C” ma tylko Pz.
+
+</div>
+
+<Krok tytul="Dostawa „A”: faktura i Pz">
+- 1) **Wn Rozliczenie zakupu materiałów 2 000**, **Wn Rozrachunki z tytułu VAT 460**, **Ma Rozrachunki z dostawcami 2 460**.
+- 2) **Wn Materiały 2 000**, **Ma Rozliczenie zakupu materiałów 2 000**.
+
+<Dlaczego>
+Faktura mówi, ile firma zapłaci. Pz mówi, że materiał leży w magazynie. Na „Rozliczeniu zakupu” obie kwoty to 2 000, więc dostawa „A” jest rozliczona.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Dostawa „B”: sama faktura">
+- 3) **Wn Rozliczenie zakupu materiałów 3 500**, **Wn Rozrachunki z tytułu VAT 805**, **Ma Rozrachunki z dostawcami 4 305**.
+
+<Dlaczego>
+Materiału nie ma, więc na koncie „Materiały” nic się nie dzieje. Na „Rozliczeniu zakupu” zostaje 3 500 po Wn. To **materiały w drodze**.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Dostawa „C”: samo Pz">
+- 4) **Wn Materiały 1 000**, **Ma Rozliczenie zakupu materiałów 1 000**.
+
+<Dlaczego>
+Materiał leży w magazynie, więc „Materiały” rosną. Faktury nie ma, więc na „Rozliczeniu zakupu” zostaje 1 000 po Ma. To **dostawa niefakturowana**. VAT-u jeszcze nie ma, bo pojawi się dopiero z fakturą.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Rw i saldo">
+- 5) **Wn Zużycie materiałów i energii 1 500**, **Ma Materiały 1 500**.
+- Materiały: 40 000 + 2 000 + 1 000 − 1 500 = **{zl(R1.zam.mat.saldo)}**.
+- Rozliczenie zakupu: Wn 2 000 + 3 500 = 5 500, Ma 2 000 + 1 000 = 3 000. Jednym saldem: Wn {zl(R1.zam.rzm.saldo)}. Rozwinięte: **materiały w drodze 3 500 (Wn)** i **dostawy niefakturowane 1 000 (Ma)**.
+
+<Dlaczego>
+Saldo Wn 2 500 to tylko różnica. Nie mówi, co się naprawdę dzieje. Dlatego konspekt każe ustalić „salda” w liczbie mnogiej: osobno dla dostaw, które czekają na materiał, i osobno dla tych, które czekają na fakturę.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K1} operacje={O1}>
+każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. Numer przy kwocie to numer operacji, a liczba po kropce to część faktury: .1 wartość materiałów, .2 VAT. Na „Rozliczeniu zakupu” kwoty 2 000 po obu stronach się znoszą. Zostają 3 500 po Wn (dostawa „B”) i 1 000 po Ma (dostawa „C”).
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Konta syntetyczne i analityczne, reklamacja" zrodlo="konspekt „Materiały”, Przykład 2">
+<div slot="tresc">
+
+Ceny rzeczywiste na poziomie ceny nabycia, metoda FIFO (tu bez znaczenia, bo żaden materiał nie wychodzi do zużycia). Salda: Rozrachunki z dostawcami (dostawca „A”) 1 000 zł, Rachunek bieżący 30 000 zł.
+
+1. Faktura od „B”: materiały 2 000 zł, VAT 460 zł, razem 2 460 zł.
+2. Faktura od „C”: materiały 1 000 zł, VAT 230 zł, razem 1 230 zł.
+3. Pz: przyjęto materiały od „B”.
+4. Wyciąg bankowy (WB): przelew 1 000 zł dla „A”.
+5. Faktura od „D”: materiały 500 zł, VAT 115 zł, razem 615 zł.
+6. Razem z fakturą przywieziono materiały od „D”. Pz.
+7. Połowa dostawy „D” ma złą jakość. „D” uznał reklamację i sam odebrał wadliwy materiał.
+
+</div>
+
+<div slot="plan">
+
+1. Operacje 1–6 to ten sam przepis co wyżej: faktura na Wn „Rozliczenia zakupu”, Pz na Ma.
+2. Operację 7 rozbijamy na dwie części. Materiał wychodzi z magazynu. Dostawca wystawia fakturę korygującą, czyli zmniejsza dług firmy.
+3. „Konta analityczne” to osobne konto dla każdego dostawcy. Na koniec sprawdzamy, ile firma jest winna każdemu z nich.
+
+</div>
+
+<Krok tytul="Operacje 1–6">
+Dalej skracamy nazwy kont: „Rozliczenie zakupu” = Rozliczenie zakupu materiałów, „VAT” = Rozrachunki z tytułu VAT, „Dostawcy” = Rozrachunki z dostawcami.
+
+- 1) **Wn Rozliczenie zakupu 2 000**, **Wn VAT 460**, **Ma Dostawcy („B”) 2 460**.
+- 2) **Wn Rozliczenie zakupu 1 000**, **Wn VAT 230**, **Ma Dostawcy („C”) 1 230**.
+- 3) **Wn Materiały 2 000**, **Ma Rozliczenie zakupu 2 000**.
+- 4) **Wn Dostawcy („A”) 1 000**, **Ma Rachunek bieżący 1 000**.
+- 5) **Wn Rozliczenie zakupu 500**, **Wn VAT 115**, **Ma Dostawcy („D”) 615**.
+- 6) **Wn Materiały 500**, **Ma Rozliczenie zakupu 500**.
+
+<Dlaczego>
+Przelew dla „A” nie dotyczy materiałów z tego miesiąca. Spłaca stary dług, który był w saldzie początkowym. Dlatego nie dotyka „Rozliczenia zakupu”.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 7: reklamacja połowy dostawy „D”">
+Połowa dostawy: 500 : 2 = **{zl(P2_REKL.netto)}** zł. VAT od niej: 115 : 2 = **{zl(P2_REKL.vat)}** zł.
+
+- 7.1) Materiał wraca do dostawcy: **Wn Rozliczenie zakupu {zl(P2_REKL.netto)}**, **Ma Materiały {zl(P2_REKL.netto)}**.
+- 7.2) Faktura korygująca, wartość: **Wn Dostawcy („D”) {zl(P2_REKL.netto)}**, **Ma Rozliczenie zakupu {zl(P2_REKL.netto)}**.
+- 7.3) Faktura korygująca, VAT: **Wn Dostawcy („D”) {zl(P2_REKL.vat)}**, **Ma Rozrachunki z tytułu VAT {zl(P2_REKL.vat)}**.
+
+<Dlaczego>
+Każdy zapis 7.1–7.3 to lustro wcześniejszego zapisu. 7.1 cofa część Pz. 7.2 i 7.3 cofają część faktury. Po reklamacji dostawa „D” znowu jest rozliczona: na „Rozliczeniu zakupu” po obu stronach jest po 750 (500 + 250).
+</Dlaczego>
+<Dlaczego typ="umowa">
+Konspekt nie pokazuje zapisów reklamacji. Tak księguje się ją zwykle: zwrot materiału na podstawie protokołu reklamacyjnego, a zmniejszenie długu i VAT-u dopiero na podstawie faktury korygującej od dostawcy.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Salda i konta analityczne dostawców">
+- Materiały: 2 000 + 500 − 250 = **{zl(R2.zam.mat.saldo)}**.
+- Rozliczenie zakupu: saldo Wn **{zl(R2.zam.rzm.saldo)}** = materiały w drodze od „C”.
+- Rozrachunki z dostawcami: saldo Ma **{zl(R2.zam.dost.saldo)}**. Rozbicie na dostawców:
+
+<TabelaKarty naglowki={['Dostawca', 'Wn (spłaty, korekty)', 'Ma (Sp. i faktury)', 'Saldo Ma (dług)']} wiersze={P2_DOST} />
+
+**Jak czytać:** wiersz to konto analityczne jednego dostawcy. Saldo to różnica Ma − Wn: tyle firma jest jeszcze winna temu dostawcy. Suma sald to saldo konta syntetycznego: 0 + 2 460 + 1 230 + 307,50 = {zl(R2.zam.dost.saldo)}.
+
+<Dlaczego>
+Konto **syntetyczne** to jedno konto „Rozrachunki z dostawcami” dla wszystkich. Konta **analityczne** rozbijają je na dostawców. Suma analityk zawsze równa się kontu syntetycznemu.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K2} operacje={O2}>
+każde „T” to jedno konto. Liczba po kropce to część operacji: przy fakturach .1 wartość, .2 VAT; przy reklamacji 7.1 zwrot materiału, 7.2 i 7.3 faktura korygująca.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Saldo początkowe po obu stronach" zrodlo="konspekt „Materiały”, Przykład 3">
+<div slot="tresc">
+
+Ceny rzeczywiste na poziomie cen nabycia. Nierozliczone na start: materiały w drodze 500 zł, dostawy niefakturowane 800 zł, rozrachunki z dostawcami 610 zł.
+
+1. Pz: przyjęto materiały zafakturowane w poprzednim okresie: 500 zł.
+2. Faktura od „B”: materiały w cenie zakupu 1 300 zł, transport 100 zł, VAT 322 zł, razem 1 722 zł.
+3. Pz: przyjęto materiały od „B”: 1 400 zł.
+4. Faktura od „A” za materiały przyjęte w poprzednim okresie: 800 zł, VAT 184 zł, razem 984 zł.
+5. Pz: otrzymano materiały od „C”: 300 zł.
+6. Faktura od „D”: materiały 900 zł, VAT 207 zł, razem 1 107 zł.
+
+</div>
+
+<div slot="plan">
+
+1. Otwieramy „Rozliczenie zakupu” z dwoma saldami: 500 po Wn (w drodze) i 800 po Ma (niefakturowane).
+2. Księgujemy po kolei. Operacja 1 zamyka materiały w drodze z zeszłego okresu, operacja 4 zamyka dostawę niefakturowaną.
+3. Transport z faktury „B” wchodzi do wartości materiału, bo firma liczy ceny nabycia.
+
+</div>
+
+<Krok tytul="Operacje 1–3">
+- 1) **Wn Materiały 500**, **Ma Rozliczenie zakupu 500**.
+- 2) Cena nabycia: 1 300 + 100 = 1 400. **Wn Rozliczenie zakupu 1 400**, **Wn VAT 322**, **Ma Dostawcy 1 722**.
+- 3) **Wn Materiały 1 400**, **Ma Rozliczenie zakupu 1 400**.
+
+<Dlaczego>
+Materiał w drodze (500 po Wn na start) wreszcie dotarł. Pz po Ma zamyka tę dostawę. Dostawa „B” zamyka się sama w sobie: faktura 1 400, Pz 1 400.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacje 4–6">
+- 4) **Wn Rozliczenie zakupu 800**, **Wn VAT 184**, **Ma Dostawcy 984**.
+- 5) **Wn Materiały 300**, **Ma Rozliczenie zakupu 300**.
+- 6) **Wn Rozliczenie zakupu 900**, **Wn VAT 207**, **Ma Dostawcy 1 107**.
+
+<Dlaczego>
+Faktura „A” zamyka dostawę niefakturowaną z zeszłego okresu (800 po Ma na start). „C” to nowa dostawa bez faktury. „D” to nowa faktura bez materiału.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Salda">
+- Rozliczenie zakupu: Wn 500 + 1 400 + 800 + 900 = 3 600, Ma 800 + 500 + 1 400 + 300 = 3 000. Jednym saldem: Wn {zl(R3.zam.rzm.saldo)}.
+- Rozwinięte: **materiały w drodze 900 (faktura „D”)** i **dostawy niefakturowane 300 (Pz „C”)**.
+- Materiały: 500 + 1 400 + 300 = **{zl(R3.zam.mat.saldo)}**. Dostawcy: 610 + 1 722 + 984 + 1 107 = **{zl(R3.zam.dost.saldo)}**.
+</Krok>
+
+<Konta konta={K3} operacje={O3}>
+każde „T” to jedno konto. „Rozliczenie zakupu” ma dwa salda początkowe: Sp. 500 po Wn (materiały w drodze) i Sp. 800 po Ma (dostawy niefakturowane). Tak wygląda rozwinięte saldo na koncie.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="kiedy" tytul="jak szybko odczytać saldo „Rozliczenia zakupu”">
+Wypisz dostawy w tabelce: dostawca, faktura (tak/nie), Pz (tak/nie).
+
+- faktura i Pz — dostawa rozliczona, nic nie zostaje;
+- sama faktura — materiały w drodze (Wn);
+- samo Pz — dostawa niefakturowana (Ma).
+
+Tak liczysz rozwinięte saldo bez przeliczania całego konta.
+</Ramka>
+
+<a id="polecenie-ewidencyjne" class="k-anchor"></a>
+
+## Stałe ceny ewidencyjne i odchylenia
+
+Firma, która co tydzień kupuje stal po innej cenie, musiałaby przy każdym wydaniu sprawdzać, z której dostawy pochodzi materiał. To dużo pracy. Zamiast tego może ustalić na cały rok jedną **cenę ewidencyjną**, np. 84 zł za sztukę, i po niej wpisywać każde przyjęcie i każde wydanie.
+
+Prawdziwa cena z faktury i tak będzie inna. Różnicę zbiera osobne konto: **Odchylenia od cen ewidencyjnych materiałów**.
+
+<Ramka kind="zapamietaj" tytul="odchylenie">
+**Odchylenie** = wartość w cenie nabycia (z faktury) − wartość w cenie ewidencyjnej (z Pz).
+
+- Wynik **dodatni**: materiał kosztował **więcej**, niż zapisano w magazynie. To odchylenie **debetowe (Dt)**. Zapis: **Wn Odchylenia**, Ma Rozliczenie zakupu.
+- Wynik **ujemny**: materiał kosztował **mniej**. To odchylenie **kredytowe (Ct)**. Zapis: Wn Rozliczenie zakupu, **Ma Odchylenia**.
+
+Debet to inna nazwa strony Wn, kredyt — strony Ma. Nazwa odchylenia mówi, po której stronie konta „Odchylenia” je zapisujesz.
+</Ramka>
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_EWID} />
+
+**Jak czytać:** wiersz to zapis ze schematów „Ewidencja materiałów w stałych cenach ewidencyjnych” z wykładu. Wiersze z numerem 3 to dwa warianty tej samej operacji: wybierasz jeden, zależnie od znaku odchylenia. Tak samo wiersze 5: o nich jest następna sekcja.
+
+<Ramka kind="intuicja" tytul="dlaczego odchylenie zamyka „Rozliczenie zakupu”">
+Na slajdzie z wykładu: faktura 2 000 zł, Pz w cenie ewidencyjnej 2 300 zł. Na „Rozliczeniu zakupu” jest 2 000 po Wn i 2 300 po Ma. Konto się nie zeruje, choć faktura i materiał już są. Brakuje 300 po Wn. To właśnie odchylenie: 2 000 − 2 300 = −300, czyli kredytowe. Zapis Wn Rozliczenie zakupu 300, Ma Odchylenia 300 zeruje rozliczenie dostawy.
+</Ramka>
+
+<Rozwiazanie tytul="Cztery dostawy w cenach ewidencyjnych" zrodlo="konspekt „Materiały”, Przykład 5">
+<div slot="tresc">
+
+Stałe ceny ewidencyjne na poziomie planowanych cen nabycia.
+
+1. Faktura „A”: materiały 80 000 zł, transport 6 000 zł, VAT 19 780 zł, razem 105 780 zł.
+2. Faktura „B”: materiały 15 000 zł, transport 5 000 zł, VAT 4 600 zł, razem 24 600 zł.
+3. Pz: materiały od „A” w cenie ewidencyjnej 84 000 zł.
+4. Pk (polecenie księgowania, dowód wewnętrzny): przeksięgowano odchylenia od dostawy „A”.
+5. Faktura „G”: materiały 25 000 zł, VAT 5 750 zł, razem 30 750 zł.
+6. Pz: materiały od „B” w cenie ewidencyjnej 17 500 zł.
+7. Pk: przeksięgowano odchylenia od dostawy „B”: … zł.
+8. Pz: materiały od „F” w cenie ewidencyjnej 32 000 zł.
+9. Faktura „F”: materiały 30 000 zł, VAT 6 900 zł, razem 36 900 zł.
+10. Pk: przeksięgowano odchylenia od dostawy „F”: … zł.
+
+</div>
+
+<div slot="plan">
+
+1. Dla każdej dostawy liczymy cenę nabycia: zakup + transport.
+2. Odchylenie liczymy dopiero wtedy, gdy są i faktura, i Pz. Wcześniej nie znamy obu kwot.
+3. Znak odchylenia mówi, po której stronie konta „Odchylenia” je zapisać.
+4. Dostawa „G” ma samą fakturę. Odchylenia jeszcze nie ma.
+
+</div>
+
+<Krok tytul="Odchylenia dostawa po dostawie">
+<TabelaKarty naglowki={['Dostawca', 'Zakup', 'Transport', 'Cena nabycia', 'Cena ewid. (Pz)', 'Odchylenie']} wiersze={P5_TAB} />
+
+**Jak czytać:** wiersz to jedna dostawa. Cena nabycia = zakup + transport. Odchylenie = cena nabycia − cena ewidencyjna. Np. „A”: 80 000 + 6 000 = 86 000, a 86 000 − 84 000 = 2 000, czyli Dt. „F”: 30 000 − 32 000 = −2 000, czyli Ct.
+
+<Dlaczego>
+Transport wchodzi do ceny nabycia, bo firma ustaliła ceny ewidencyjne na poziomie **cen nabycia**. Porównujemy więc to samo z tym samym: pełny koszt dostawy z ceną planowaną.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Zapisy">
+- 1) **Wn Rozliczenie zakupu 86 000**, **Wn VAT 19 780**, **Ma Dostawcy 105 780**.
+- 2) **Wn Rozliczenie zakupu 20 000**, **Wn VAT 4 600**, **Ma Dostawcy 24 600**.
+- 3) **Wn Materiały 84 000**, **Ma Rozliczenie zakupu 84 000**.
+- 4) Dt: **Wn Odchylenia 2 000**, **Ma Rozliczenie zakupu 2 000**.
+- 5) **Wn Rozliczenie zakupu 25 000**, **Wn VAT 5 750**, **Ma Dostawcy 30 750**.
+- 6) **Wn Materiały 17 500**, **Ma Rozliczenie zakupu 17 500**.
+- 7) Dt: **Wn Odchylenia 2 500**, **Ma Rozliczenie zakupu 2 500**.
+- 8) **Wn Materiały 32 000**, **Ma Rozliczenie zakupu 32 000**.
+- 9) **Wn Rozliczenie zakupu 30 000**, **Wn VAT 6 900**, **Ma Dostawcy 36 900**.
+- 10) Ct: **Wn Rozliczenie zakupu 2 000**, **Ma Odchylenia 2 000**.
+
+<Dlaczego>
+Po każdym odchyleniu dostawa na „Rozliczeniu zakupu” się zeruje. „A”: Wn 86 000, Ma 84 000 + 2 000. „B”: Wn 20 000, Ma 17 500 + 2 500. „F”: Wn 30 000 + 2 000, Ma 32 000.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Salda">
+- Rozliczenie zakupu: saldo Wn **{zl(R5.zam.rzm.saldo)}** = materiały w drodze od „G”.
+- Materiały (w cenie ewidencyjnej): 84 000 + 17 500 + 32 000 = **{zl(R5.zam.mat.saldo)}**.
+- Odchylenia: Wn 2 000 + 2 500 = 4 500, Ma 2 000. Saldo **Wn {zl(R5.zam.odch.saldo)}** (Dt): materiały kosztowały razem o tyle więcej, niż stoi w magazynie.
+</Krok>
+
+<Konta konta={K5} operacje={O5}>
+każde „T” to jedno konto. Konto „Odchylenia” zbiera różnice z trzech dostaw: dwie po Wn (Dt), jedna po Ma (Ct). Na „Rozliczeniu zakupu” zostaje tylko faktura „G”, bo jej materiał jeszcze nie dotarł.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Odchylenia **nie** liczysz od dostawy, która ma tylko fakturę albo tylko Pz.
+- Odchylenie to wartość w cenie nabycia **minus** wartość w cenie ewidencyjnej, a nie odwrotnie. Odwrócenie zmienia Dt na Ct.
+- VAT nie ma nic wspólnego z odchyleniem. Porównujesz kwoty netto.
+</Ramka>
+
+<a id="polecenie-wno" class="k-anchor"></a>
+
+## Rozliczenie odchyleń: wskaźnik WNO
+
+Materiał wydany do produkcji wychodzi z magazynu w cenie ewidencyjnej. A naprawdę kosztował więcej albo mniej. Część odchyleń musi więc pójść razem z nim do kosztów. Jaka część? Taka, jaką część materiałów zużyto. Tę proporcję liczy **wskaźnik narzutu odchyleń (WNO)**.
+
+<Ramka kind="zapamietaj" tytul="wskaźnik narzutu odchyleń">
+$$
+\text{WNO} = \frac{O}{M} \cdot 100\%
+$$
+
+- $O$ — odchylenia: saldo początkowe odchyleń plus odchylenia z dostaw w tym okresie. Dt liczysz z plusem, Ct z minusem.
+- $M$ — materiały w cenie ewidencyjnej: saldo początkowe plus przychody (Pz) w tym okresie.
+
+Odchylenia na zużycie = WNO · zużycie w cenie ewidencyjnej. Wynik dodatni (Dt): **Wn Zużycie materiałów i energii, Ma Odchylenia**. Ujemny (Ct): **Wn Odchylenia, Ma Zużycie materiałów i energii**.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Rozlicz odchylenia na zużycie i podaj wartości rzeczywiste">
+1. Policz $O$: Sp. odchyleń (Dt +, Ct −) plus odchylenia z dostaw tego okresu.
+2. Policz $M$: Sp. materiałów plus przyjęcia (Pz) w cenie ewidencyjnej. Rozchodów **nie** odejmuj.
+3. WNO = $O$ : $M$ · 100%.
+4. Odchylenia na zużycie = WNO · zużycie w cenie ewidencyjnej. Zaksięguj je po stronie wynikającej ze znaku.
+5. Zużycie w cenie rzeczywistej = zużycie w cenie ewidencyjnej + odchylenia na zużycie (Dt) albo − (Ct).
+6. Zapas w cenie rzeczywistej = saldo Materiałów ± saldo Odchyleń (Dt dodajesz, Ct odejmujesz). Działa to dopiero wtedy, gdy odchylenia rozliczono na **każdy** rozchód: zużycie, sprzedaż, niedobory.
+7. Pozycja „Zapasy” w bilansie: zapas w cenie rzeczywistej plus materiały w drodze.
+</Ramka>
+
+<Rozwiazanie tytul="Odchylenia debetowe i kredytowe" zrodlo="konspekt „Materiały”, Przykład 6 (Dt i Ct)">
+<div slot="tresc">
+
+Stałe ceny ewidencyjne na poziomie planowanych cen nabycia. Salda: Materiały 7 800 zł, Odchylenia od cen ewidencyjnych **Dt 1 200 zł** (wariant 1) albo **Ct 1 200 zł** (wariant 2).
+
+1. Pz: materiały od „A” w cenie ewidencyjnej 2 200 zł.
+2. Faktura „A”: wariant 1 — 2 000 zł + VAT 460 zł; wariant 2 — 2 400 zł + VAT 552 zł.
+3. Pk: przeksięgowano odchylenia od dostawy „A”.
+4. Rw: wydano do zużycia materiały za 6 000 zł.
+5. Rozliczono odchylenia przypadające na zużyte materiały.
+
+</div>
+
+<div slot="plan">
+
+1. Odchylenie od dostawy „A”: cena z faktury − 2 200.
+2. WNO z sald i dostawy.
+3. Odchylenia na zużycie: WNO · 6 000.
+4. Sprawdzenie: odchylenia, które zostają na koncie, to WNO · materiały, które zostały w magazynie.
+
+</div>
+
+<Krok tytul="Wariant 1: odchylenia Dt">
+- 3) 2 000 − 2 200 = −200, czyli **Ct**: **Wn Rozliczenie zakupu 200**, **Ma Odchylenia 200**.
+- $O$ = 1 200 − 200 = {zl(X6D.W.licznik)}. $M$ = 7 800 + 2 200 = {zl(X6D.W.mianownik)}.
+- WNO = {zl(X6D.W.licznik)} : {zl(X6D.W.mianownik)} · 100% = **{p(X6D.W.w)}%** (Dt).
+- 5) {p(X6D.W.w)}% · 6 000 = **{zl(X6D.W.naZuz)}**: **Wn Zużycie materiałów i energii {zl(X6D.W.naZuz)}**, **Ma Odchylenia {zl(X6D.W.naZuz)}**.
+- Zużycie w cenie rzeczywistej: 6 000 + {zl(X6D.W.naZuz)} = **{zl(X6D.W.rzecz)}**.
+- Zapas: Materiały {zl(X6D.matSk)} + Odchylenia Dt {zl(X6D.odSk)} = **{zl(X6D.zapasRzecz)}** w cenie rzeczywistej.
+
+<Dlaczego>
+Saldo początkowe Dt mówi: materiały w magazynie kosztowały naprawdę więcej, niż pokazuje cena ewidencyjna. Dostawa „A” była tańsza i trochę to zmniejszyła. Na koniec odchylenia wciąż są Dt, więc zużycie w cenie ewidencyjnej było za niskie. Dlatego koszt rośnie.
+</Dlaczego>
+</Krok>
+
+<Konta konta={X6D.K} operacje={X6D.O}>
+wariant 1. Konto „Odchylenia” ma saldo początkowe po Wn (Dt). Po operacji 5 zostaje na nim {zl(X6D.odSk)}: to {p(X6D.W.w)}% z {zl(X6D.matSk)}, czyli z materiałów, które zostały w magazynie.
+</Konta>
+
+<Krok tytul="Wariant 2: odchylenia Ct">
+- 3) 2 400 − 2 200 = +200, czyli **Dt**: **Wn Odchylenia 200**, **Ma Rozliczenie zakupu 200**.
+- $O$ = −1 200 + 200 = {zl(X6C.W.licznik)}. $M$ = 7 800 + 2 200 = {zl(X6C.W.mianownik)}.
+- WNO = {zl(X6C.W.licznik)} : {zl(X6C.W.mianownik)} · 100% = **{zl(X6C.W.w)}%** (Ct).
+- 5) {p(Math.abs(X6C.W.w))}% · 6 000 = **{zl(X6C.W.naZuz)}**: **Wn Odchylenia {zl(X6C.W.naZuz)}**, **Ma Zużycie materiałów i energii {zl(X6C.W.naZuz)}**.
+- Zużycie w cenie rzeczywistej: 6 000 − {zl(X6C.W.naZuz)} = **{zl(X6C.W.rzecz)}**.
+- Zapas: Materiały {zl(X6C.matSk)} − Odchylenia Ct {zl(-X6C.odSk)} = **{zl(X6C.zapasRzecz)}** w cenie rzeczywistej.
+
+<Dlaczego>
+Saldo Ct mówi: materiały kosztowały naprawdę mniej, niż pokazuje cena ewidencyjna. Zużycie w cenie ewidencyjnej było więc za wysokie. Zapis po Ma „Zużycia” zmniejsza koszt.
+</Dlaczego>
+</Krok>
+
+<Konta konta={X6C.K} operacje={X6C.O}>
+wariant 2. Konto „Odchylenia” ma saldo początkowe po Ma (Ct). Zapis 5 stoi po Wn tego konta, bo zmniejsza saldo Ct, a po Ma „Zużycia materiałów”, bo zmniejsza koszt.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- W mianowniku WNO są materiały **przed** rozchodem: Sp. + przychody. Odjęcie rozchodu to częsty błąd.
+- WNO z minusem nie znaczy błędu. Znaczy, że odchylenia są kredytowe.
+- Odchylenia Ct na zużycie **zmniejszają** koszt. Zapis idzie po Ma „Zużycia materiałów”, a nie po Wn.
+</Ramka>
+
+<Rozwiazanie tytul="Wartości rzeczywiste z sald" zrodlo="konspekt „Materiały”, Zadanie 4.11">
+<div slot="tresc">
+
+Firma stosuje ceny ewidencyjne na poziomie planowanych cen nabycia.
+
+1. Materiały: stan na start 5 000 zł, przychody (Pz) w cenie ewidencyjnej 10 000 zł, rozchody: do zużycia 4 000 zł, do sprzedaży 2 000 zł.
+2. Odchylenia: stan na start Wn 800 zł, odchylenia od zakupionych materiałów Ma 500 zł.
+3. Na koniec okresu: materiały w drodze 1 000 zł, dostawy niefakturowane 3 000 zł.
+
+Ustal według rzeczywistych cen nabycia wartość: A) zużytych materiałów, B) sprzedanych materiałów, C) zapasu w magazynie, D) pozycji „Zapasy” w bilansie.
+
+</div>
+
+<div slot="plan">
+
+1. WNO z sald: $O$ = 800 − 500, $M$ = 5 000 + 10 000.
+2. Każdy rozchód i zapas: wartość ewidencyjna + WNO · wartość ewidencyjna.
+3. Do bilansu dodajemy materiały w drodze. Dostawy niefakturowane już są w saldzie Materiałów (przyszło Pz), więc nie dodajemy ich drugi raz. Ich saldo Ma na Rozliczeniu zakupu to zobowiązanie.
+
+</div>
+
+<Krok tytul="WNO">
+$O$ = 800 − 500 = {zl(Z411.W.licznik)} (Dt). $M$ = 5 000 + 10 000 = {zl(Z411.W.mianownik)}. WNO = {zl(Z411.W.licznik)} : {zl(Z411.W.mianownik)} · 100% = **{p(Z411.W.w)}%**.
+</Krok>
+
+<Krok tytul="A, B, C, D">
+- A) zużycie: 4 000 + {p(Z411.W.w)}% · 4 000 = 4 000 + {zl(Z411.A - 4000)} = **{zl(Z411.A)}**.
+- B) sprzedane: 2 000 + {p(Z411.W.w)}% · 2 000 = 2 000 + {zl(Z411.naSprz)} = **{zl(Z411.B)}**.
+- C) zapas: w cenie ewidencyjnej 5 000 + 10 000 − 4 000 − 2 000 = {zl(Z411.zapasEw)}. Plus {p(Z411.W.w)}%: {zl(Z411.zapasEw)} + {zl(Z411.naZapas)} = **{zl(Z411.C)}**.
+- D) Zapasy w bilansie: {zl(Z411.C)} + materiały w drodze 1 000 = **{zl(Z411.D)}**.
+
+<Dlaczego>
+Sprawdzenie: odchylenia rozeszły się w całości. {zl(Z411.A - 4000)} + {zl(Z411.naSprz)} + {zl(Z411.naZapas)} = {zl(Z411.W.licznik)}, czyli tyle, ile było na koncie. Materiały w drodze należą do firmy, bo jest już faktura. Dlatego wchodzą do zapasów.
+</Dlaczego>
+</Krok>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Zadanie z wykładu w całości" zrodlo="konspekt „Materiały”, Przykład 4.8">
+<div slot="tresc">
+
+Ewidencja materiałów według stałych cen ewidencyjnych na poziomie planowanych cen nabycia. Koszty firma ewidencjonuje w układzie rodzajowym i funkcjonalnym (kalkulacyjnym). Salda: Materiały 201 000 zł, Odchylenia **Ct 26 000 zł**, Rozrachunki z dostawcami 135 000 zł, Rozliczenie zakupu materiałów **Ct 51 000 zł**.
+
+1. Faktura „A” za materiały przyjęte w poprzednim okresie: materiały 40 000 zł, transport 9 500 zł, VAT 11 385 zł, razem 60 885 zł.
+2. Pk: rozliczenie dostawy „A”, odchylenia: … zł.
+3. Pz: materiały od „B” w cenie ewidencyjnej 39 000 zł.
+4. Faktura „C”: materiały 25 000 zł, VAT 5 750 zł, razem 30 750 zł.
+5. Pz: materiały od „D” w cenie ewidencyjnej 10 000 zł.
+6. Rw: do zużycia na potrzeby produkcji 58 000 zł, administracji 2 000 zł.
+7. Rozliczono odchylenia przypadające na zużyte materiały.
+
+</div>
+
+<div slot="plan">
+
+1. Saldo Ct 51 000 na „Rozliczeniu zakupu” to dostawa niefakturowana. Na slajdzie z rozwiązaniem cała ta kwota to dostawa „A”, przyjęta w cenie ewidencyjnej.
+2. Odchylenie „A” = cena nabycia z faktury − 51 000.
+3. WNO i odchylenia na zużycie, jak w przepisie.
+4. Na koniec: rzeczywista wartość materiałów i pozycja „Zapasy” w bilansie.
+
+</div>
+
+<Krok tytul="Operacje 1–2: dostawa „A”">
+- 1) Cena nabycia: 40 000 + 9 500 = {zl(X48.nabA)}. **Wn Rozliczenie zakupu {zl(X48.nabA)}**, **Wn VAT 11 385**, **Ma Dostawcy 60 885**.
+- 2) {zl(X48.nabA)} − 51 000 = {zl(X48.oA)}, czyli **Ct**: **Wn Rozliczenie zakupu {zl(-X48.oA)}**, **Ma Odchylenia {zl(-X48.oA)}**.
+
+<Dlaczego>
+Materiał „A” był w magazynie już w zeszłym okresie, po cenie ewidencyjnej 51 000. Faktura pokazuje, że kosztował mniej: 49 500. Odchylenie jest więc kredytowe.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacje 3–6">
+- 3) **Wn Materiały 39 000**, **Ma Rozliczenie zakupu 39 000** (bez faktury).
+- 4) **Wn Rozliczenie zakupu 25 000**, **Wn VAT 5 750**, **Ma Dostawcy 30 750** (bez materiału).
+- 5) **Wn Materiały 10 000**, **Ma Rozliczenie zakupu 10 000** (bez faktury).
+- 6) **Wn Zużycie materiałów i energii {zl(X48.rw)}**, **Ma Materiały {zl(X48.rw)}**.
+
+<Dlaczego>
+„B” i „D” to dostawy niefakturowane, więc odchyleń jeszcze nie znamy. „C” to materiały w drodze. Rw w układzie rodzajowym idzie na jedno konto „Zużycie materiałów i energii”, bez względu na to, czy materiał poszedł do produkcji, czy do biura.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 7: WNO i odchylenia na zużycie">
+- $O$ = −26 000 − 1 500 = {zl(X48.W.licznik)} (Ct).
+- $M$ = 201 000 + 39 000 + 10 000 = {zl(X48.W.mianownik)}.
+- WNO = {zl(X48.W.licznik)} : {zl(X48.W.mianownik)} · 100% = **{zl(X48.W.w)}%**.
+- 7) {zl(Math.abs(X48.W.w))}% · {zl(X48.rw)} = **{zl(X48.W.naZuz)}**: **Wn Odchylenia {zl(X48.W.naZuz)}**, **Ma Zużycie materiałów i energii {zl(X48.W.naZuz)}**.
+
+<Dlaczego>
+Na slajdzie z rozwiązaniem ten sam rachunek idzie osobno dla produkcji i administracji: 11% · 58 000 = {zl(X48.prod)} i 11% · 2 000 = {zl(X48.zarz)}. Razem {zl(X48.W.naZuz)}. Ten podział jest potrzebny w układzie funkcjonalnym (zespół 5). Treść zadania każe prowadzić oba układy, więc dochodzą jeszcze dwa zapisy:
+
+- 6b) **Wn Produkcja podstawowa 58 000**, **Wn Koszty zarządu 2 000**, **Ma Rozliczenie kosztów rodzajowych 60 000**.
+- 7b) **Wn Rozliczenie kosztów rodzajowych {zl(X48.W.naZuz)}**, **Ma Produkcja podstawowa {zl(X48.prod)}**, **Ma Koszty zarządu {zl(X48.zarz)}**.
+
+Skąd te konta i dlaczego RKR stoi tu po Wn, wyjaśnia moduł „Koszty”.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Wyniki">
+- a) Rzeczywisty koszt zużycia: {zl(X48.rw)} − {zl(X48.W.naZuz)} = **{zl(X48.W.rzecz)}**.
+- b) Materiały w magazynie w cenie ewidencyjnej: 201 000 + 39 000 + 10 000 − 60 000 = **{zl(X48.matSk)}**.
+- c) Odchylenia na koniec: Ct 26 000 + 1 500 − 6 600 = Ct {zl(-X48.odSk)}. Materiały w cenie rzeczywistej: {zl(X48.matSk)} − {zl(-X48.odSk)} = **{zl(X48.matRzecz)}**.
+- d) Zapasy w bilansie: {zl(X48.matRzecz)} + materiały w drodze 25 000 = **{zl(X48.bilans)}**.
+
+<Dlaczego>
+„Rozliczenie zakupu” ma na koniec rozwinięte saldo: 25 000 po Wn (materiały w drodze od „C”) i 39 000 + 10 000 = 49 000 po Ma (dostawy niefakturowane od „B” i „D”). Do zapasów idzie tylko część Wn. Część Ma to zobowiązanie wobec dostawców.
+</Dlaczego>
+</Krok>
+
+<Konta konta={X48.K} operacje={X48.O}>
+każde „T” to jedno konto. „Odchylenia” i „Rozliczenie zakupu” mają saldo początkowe po Ma (Ct). Saldo „Rozliczenia zakupu” liczone jednym rachunkiem to Ma {zl(X48.R.zam.rzm.saldo)}, ale czyta się je rozwinięte: Wn 25 000 i Ma 49 000.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="granica" tytul="kiedy WNO nie jest potrzebne">
+- Przy cenach rzeczywistych nie ma odchyleń, więc nie ma WNO.
+- WNO rozlicza odchylenia na wszystko, co wyszło z magazynu: zużycie, sprzedaż, niedobory. Każdy rozchód dostaje swoją część.
+- Odchylenia od dostaw bez faktury albo bez Pz nie wchodzą do $O$, bo ich jeszcze nie znamy.
+- Ale Pz dostaw bez faktury **wchodzą** do $M$: materiał leży w magazynie w cenie ewidencyjnej. W Przykładzie 4.8 Pz od „B” i „D” (39 000 + 10 000) są w $M$.
+</Ramka>
+
+## Ściąga przed kolokwium
+
+<div class="k-sciaga">
+  <div><b>Rodzaje</b>Podstawowe, pomocnicze, paliwo, części zapasowe, opakowania, odpadki.</div>
+  <div><b>Dokumenty przychodowe</b>Pz (z zewnątrz), Zw (zwrot z produkcji), Po (odpad), P (magazyn przyjmie), protokół reklamacyjny.</div>
+  <div><b>Dokumenty rozchodowe</b>Rw (pobranie), Wz (na zewnątrz), karta limitowa, dowód przychodowo-rozchodowy, Mm (między magazynami).</div>
+  <div><b>Ceny</b>Cena nabycia = cena zakupu + koszty zakupu (transport). VAT, który firma odlicza, nie wchodzi. Na dzień bilansowy: cena nabycia, ale nie wyższa niż cena sprzedaży netto.</div>
+  <div><b>FIFO / LIFO / przeciętna</b>FIFO: z najstarszej partii. LIFO: z najnowszej w dniu wydania. Przeciętna: wartość : sztuki, liczona po każdej dostawie.</div>
+  <div><b>Rozliczenie zakupu</b>Faktura: Wn. Pz: Ma. Saldo Wn = materiały w drodze (zapasy). Saldo Ma = dostawy niefakturowane (zobowiązania). Czytaj rozwinięte.</div>
+  <div><b>Odchylenie</b>Wartość w cenie nabycia − wartość w cenie ewidencyjnej. Plus: Dt, Wn Odchylenia. Minus: Ct, Ma Odchylenia.</div>
+  <div><b>WNO</b>(Sp. odchyleń ± odchylenia z dostaw) : (Sp. materiałów + przychody) · 100%. Rozchodu nie odejmuj.</div>
+  <div><b>Odchylenia na zużycie</b>WNO · zużycie. Dt: Wn Zużycie, Ma Odchylenia. Ct: Wn Odchylenia, Ma Zużycie.</div>
+  <div><b>Zapasy w bilansie</b>Materiały ± saldo odchyleń + materiały w drodze.</div>
+</div>
+
+<Ramka kind="gdzie">
+Zużycie materiałów i energii to jedna z siedmiu pozycji kosztów w układzie rodzajowym (druga, po amortyzacji). W module „Koszty” to samo zużycie trafi też do układu funkcjonalnego: na produkcję i na koszty zarządu. Odpisy aktualizujące zapasy to pozostałe koszty operacyjne z wyniku finansowego. Niedobory materiałów rozliczaliśmy w module „Rozrachunki”.
+</Ramka>
+
+## Ćwiczenia przed kolokwium
+
+<a id="cwiczenia" class="k-anchor"></a>
+
+<a id="cw-dokumenty" class="k-anchor"></a>
+
+### Rodzaje materiałów i dokumenty
+
+<Klasyfikator pytanie="Jaki to dokument?" kategorie={['Dowód przychodowy', 'Dowód rozchodowy']} elementy={[
+  { tekst: 'Pz — przyjęcie materiałów od dostawcy.', kat: 0, dlaczego: 'Materiał z zewnątrz wchodzi do magazynu.' },
+  { tekst: 'Rw — pobranie materiałów do produkcji.', kat: 1, dlaczego: 'Materiał wychodzi z magazynu do zużycia.' },
+  { tekst: 'Wz — wydanie materiałów sprzedanych innej firmie.', kat: 1, dlaczego: 'Materiał wychodzi poza firmę.' },
+  { tekst: 'Zw — niezużyte deski wracają z hali do magazynu.', kat: 0, dlaczego: 'Materiału w magazynie przybywa. To zwrot z własnej produkcji, a nie do dostawcy.' },
+  { tekst: 'Po — ścinki z produkcji przyjęte do magazynu.', kat: 0, dlaczego: 'Odpadki wchodzą do magazynu jako materiał.' },
+  { tekst: 'Karta limitowa — stolarz pobiera klej kilka razy w miesiącu.', kat: 1, dlaczego: 'Jeden dokument na wiele pobrań do limitu. Materiał wychodzi.' },
+]} />
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Klej do mebli w stolarni to materiał:', opcje: ['podstawowy', 'pomocniczy', 'opakowanie'], dobra: 1, dlaczego: 'Klej pomaga zrobić stół, ale nie jest jego głównym składnikiem. Podstawowe są deski.' },
+  { q: 'Cena zakupu 4 000 zł, transport 300 zł, VAT 989 zł. Ile wynosi cena nabycia?', opcje: ['4 000 zł', '5 289 zł', '4 300 zł'], dobra: 2, dlaczego: 'Cena nabycia = zakup + transport = 4 300. VAT nie wchodzi, bo firma go odlicza. 4 000 to sama cena zakupu.' },
+  { q: 'Materiał przechodzi z magazynu A do magazynu B. Jaki dokument?', opcje: ['Mm', 'Wz', 'Zw'], dobra: 0, dlaczego: 'Mm to przesunięcie międzymagazynowe. Wz to wydanie poza firmę, a Zw to zwrot z produkcji.' },
+  { q: 'Materiał kosztował 6 000 zł. Na dzień bilansowy da się go sprzedać netto za 5 100 zł. Ile pokazać w bilansie?', opcje: ['6 000 zł', '5 100 zł', '900 zł'], dobra: 1, dlaczego: 'Cena nabycia, ale nie wyższa niż cena sprzedaży netto. Niższa kwota to 5 100. Różnica 900 to odpis aktualizujący.' },
+]} />
+
+<a id="cw-fifo" class="k-anchor"></a>
+
+### Wycena rozchodu
+
+Dane do zadań 1–5: stan na start 60 szt. po 10 zł, dostawa 40 szt. po 15 zł, potem rozchód 70 szt.
+
+<Pytania licznik tag="Ćwiczenia · 6 zadań" tytul="" pytania={[
+  { q: 'Wartość rozchodu metodą FIFO:', opcje: [`${zl(CWW.fifo.rozchod)} zł`, `${zl(CWW.lifo.rozchod)} zł`, '700 zł'], dobra: 0, dlaczego: `FIFO: 60 · 10 = 600 i jeszcze 10 · 15 = 150. Razem ${zl(CWW.fifo.rozchod)}. ${zl(CWW.lifo.rozchod)} to LIFO. 700 to 70 · 10, jakby cała starsza partia miała 70 sztuk.` },
+  { q: 'Wartość rozchodu metodą LIFO:', opcje: ['1 050 zł', `${zl(CWW.fifo.rozchod)} zł`, `${zl(CWW.lifo.rozchod)} zł`], dobra: 2, dlaczego: `LIFO: 40 · 15 = 600 i jeszcze 30 · 10 = 300. Razem ${zl(CWW.lifo.rozchod)}. 1 050 to 70 · 15, a sztuk po 15 zł jest tylko 40.` },
+  { q: 'Cena przeciętna i wartość rozchodu:', opcje: ['12,50 zł; 875 zł', `12 zł; ${zl(CWW.srednia.rozchod)} zł`, '12 zł; 1 200 zł'], dobra: 1, dlaczego: `Wartość: 600 + 600 = 1 200. Sztuki: 60 + 40 = 100. Cena: 1 200 : 100 = 12 zł. Rozchód: 70 · 12 = ${zl(CWW.srednia.rozchod)}. 12,50 to średnia z samych cen (10 + 15) : 2, która pomija liczbę sztuk. 1 200 to wartość całego zapasu.` },
+  { q: 'Zapas końcowy metodą FIFO:', opcje: [`${zl(CWW.fifo.zapas)} zł`, `${zl(CWW.lifo.zapas)} zł`, `${zl(CWW.srednia.zapas)} zł`], dobra: 0, dlaczego: `Zostaje 30 sztuk z nowszej partii: 30 · 15 = ${zl(CWW.fifo.zapas)}. ${zl(CWW.lifo.zapas)} to zapas w LIFO, ${zl(CWW.srednia.zapas)} — w cenie przeciętnej.` },
+  { q: 'Sprawdzenie dla każdej metody: rozchód + zapas =', opcje: ['1 200 zł', '1 050 zł', 'w każdej metodzie inna kwota'], dobra: 0, dlaczego: 'Zawsze start + dostawy: 600 + 600 = 1 200. Metoda zmienia tylko podział między rozchód a zapas.' },
+  { q: 'Ceny rosną. Która metoda daje najniższy koszt zużycia?', opcje: ['LIFO', 'cena przeciętna', 'FIFO'], dobra: 2, dlaczego: 'FIFO wydaje najpierw stare, tańsze sztuki. LIFO wydaje nowe, droższe, więc daje najwyższy koszt. Przeciętna wypada pośrodku.' },
+]} />
+
+<a id="cw-rzeczywiste" class="k-anchor"></a>
+
+### Ceny rzeczywiste: rozliczenie zakupu
+
+<CwiczenieKsiegowanie tytul="Zaksięguj zakup i zużycie" konta={KC1} operacje={OC1} typy={false}>
+Ceny rzeczywiste (cena nabycia). Materiały na start: 8 000 zł. Faktura od „X” przychodzi razem z materiałem. Materiał od „Y” przychodzi bez faktury.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: `W ćwiczeniu wyżej „Rozliczenie zakupu” ma saldo ${zl(RC1.zam.rzm.saldo)} po Ma. Co ono znaczy?`, opcje: ['materiały w drodze', 'dostawa niefakturowana od „Y”', 'błąd w zapisach'], dobra: 1, dlaczego: 'Saldo Ma: materiał jest w magazynie, faktury jeszcze nie ma. Materiały w drodze to saldo Wn.' },
+  { q: 'Przyszła faktura na 2 000 zł + VAT 460 zł, materiału jeszcze nie ma. Jaki zapis?', opcje: ['Wn Materiały 2 000, Wn VAT 460, Ma Dostawcy 2 460', 'Wn Rozliczenie zakupu 2 000, Wn VAT 460, Ma Dostawcy 2 460', 'Nic, bo nie ma materiału'], dobra: 1, dlaczego: 'Faktura to dług wobec dostawcy, więc trzeba ją zapisać. Materiałów w magazynie nie ma, więc nie mogą być na koncie „Materiały”. Kwota czeka na „Rozliczeniu zakupu”.' },
+  { q: 'Gdzie w bilansie stoją materiały w drodze?', opcje: ['w zapasach (aktywa)', 'w zobowiązaniach (pasywa)', 'nigdzie'], dobra: 0, dlaczego: 'Faktura przyszła, więc materiał już należy do firmy, choć jeszcze jedzie. To część zapasów. Dostawy niefakturowane to zobowiązanie.' },
+  { q: 'Rozliczenie zakupu: Wn 7 000, Ma 5 500. Wiesz, że jedna faktura czeka na materiał (2 500), a jedno Pz czeka na fakturę. Ile wynosi to Pz?', opcje: ['1 500 zł', '1 000 zł', '2 500 zł'], dobra: 1, dlaczego: 'Saldo jednym rachunkiem: 7 000 − 5 500 = 1 500 po Wn. To różnica: w drodze 2 500 minus niefakturowane. 2 500 − 1 500 = 1 000. Odpowiedź 1 500 to saldo netto, a nie dostawa.' },
+]} />
+
+<a id="cw-ewidencyjne" class="k-anchor"></a>
+
+### Stałe ceny ewidencyjne: odchylenia
+
+<CwiczenieKsiegowanie tytul="Zaksięguj dostawę w cenie ewidencyjnej" konta={KC2} operacje={OC2} typy={false}>
+Faktura od „Z”: materiały 4 600 zł, VAT 1 058 zł. Pz: materiały od „Z” w cenie ewidencyjnej 5 000 zł. Potem przeksięguj odchylenie.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Cena nabycia 12 300 zł, cena ewidencyjna 12 000 zł. Jakie odchylenie?', opcje: ['300 zł Ct: Wn Rozliczenie zakupu, Ma Odchylenia', '300 zł Dt: Wn Odchylenia, Ma Rozliczenie zakupu', '12 300 zł Dt'], dobra: 1, dlaczego: '12 300 − 12 000 = +300. Materiał kosztował więcej, niż wynosi cena ewidencyjna, więc odchylenie jest debetowe, po Wn „Odchyleń”. Pierwsza odpowiedź ma zły znak.' },
+  { q: 'Zakup 7 000 zł, transport 500 zł, cena ewidencyjna 8 000 zł. Odchylenie:', opcje: ['500 zł Ct', '1 000 zł Ct', '500 zł Dt'], dobra: 0, dlaczego: 'Cena nabycia: 7 000 + 500 = 7 500. 7 500 − 8 000 = −500, czyli Ct. 1 000 Ct wychodzi, gdy zapomni się o transporcie.' },
+  { q: 'Przyszła faktura, materiału jeszcze nie ma. Ile wynosi odchylenie?', opcje: ['różnica między fakturą a ceną ewidencyjną', 'nie liczy się go jeszcze', 'zero'], dobra: 1, dlaczego: 'Bez Pz nie ma ceny ewidencyjnej tej dostawy w magazynie. Odchylenie policzysz, gdy dotrze materiał.' },
+  { q: 'Po co jest konto „Odchylenia od cen ewidencyjnych”?', opcje: ['zbiera różnicę między ceną rzeczywistą a ewidencyjną', 'zbiera VAT od materiałów', 'zastępuje „Rozliczenie zakupu”'], dobra: 0, dlaczego: 'Materiały stoją w cenie ewidencyjnej, a odchylenia dopowiadają, ile naprawdę kosztowały. Razem dają cenę rzeczywistą.' },
+]} />
+
+<a id="cw-wno" class="k-anchor"></a>
+
+### WNO i wartości rzeczywiste
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Sp. materiałów 20 000, przychody 30 000, Sp. odchyleń Dt 1 000, odchylenia z dostaw Dt 1 500. Ile wynosi WNO?', opcje: ['5%', '8,33%', '2%'], dobra: 0, dlaczego: 'O = 1 000 + 1 500 = 2 500. M = 20 000 + 30 000 = 50 000. 2 500 : 50 000 · 100% = 5%. 8,33% wychodzi, gdy podzieli się przez same przychody (30 000).' },
+  { q: 'WNO = 5% (Dt), zużycie w cenie ewidencyjnej 40 000. Jaki zapis?', opcje: ['Wn Odchylenia 2 000, Ma Zużycie materiałów i energii 2 000', 'Wn Zużycie materiałów i energii 2 000, Ma Odchylenia 2 000', 'Wn Zużycie materiałów i energii 40 000, Ma Odchylenia 40 000'], dobra: 1, dlaczego: '5% · 40 000 = 2 000. Odchylenia Dt podnoszą koszt, więc Wn Zużycie. Pierwsza odpowiedź pasuje do odchyleń Ct.' },
+  { q: 'WNO = −4% (Ct), zużycie 25 000. Rzeczywisty koszt zużycia:', opcje: ['26 000 zł', '25 000 zł', '24 000 zł'], dobra: 2, dlaczego: '4% · 25 000 = 1 000. Odchylenia Ct obniżają koszt: 25 000 − 1 000 = 24 000. 26 000 to błąd znaku.' },
+  { q: 'Materiały 30 000 (ewidencyjnie), odchylenia saldo Ct 900, materiały w drodze 2 000. Zapasy w bilansie:', opcje: ['32 900 zł', '31 100 zł', '29 100 zł'], dobra: 1, dlaczego: 'Materiały po cenie rzeczywistej: 30 000 − 900 = 29 100. Plus materiały w drodze: 29 100 + 2 000 = 31 100. 32 900 dodaje odchylenia Ct zamiast je odjąć. 29 100 pomija materiały w drodze.' },
+  { q: 'Sp. materiałów 10 000, przychody 15 000, rozchód 20 000, odchylenia razem Dt 500. Który mianownik WNO jest dobry?', opcje: ['25 000', '5 000', '15 000'], dobra: 0, dlaczego: 'M = Sp. + przychody = 10 000 + 15 000 = 25 000. Rozchodu nie odejmujesz: 5 000 to stan po rozchodzie. WNO = 500 : 25 000 · 100% = 2%.' },
+]} />
+
+## Quiz z teorii
+
+<Pytania licznik tag="Quiz · 10 pytań" tytul="" pytania={[
+  { q: 'Konto „Rozliczenie zakupu materiałów” służy do:', opcje: ['zapisu zużycia materiałów', 'spotkania faktury z przyjęciem materiału do magazynu', 'rozliczenia z urzędem skarbowym'], dobra: 1, dlaczego: 'Po Wn faktura, po Ma Pz. Gdy obie są, konto się zeruje. Zużycie idzie na „Zużycie materiałów i energii”.' },
+  { q: 'Saldo Wn konta „Rozliczenie zakupu materiałów” oznacza:', opcje: ['dostawy niefakturowane', 'odchylenia debetowe', 'materiały w drodze'], dobra: 2, dlaczego: 'Wn = faktura bez materiału. Materiał bez faktury daje saldo Ma.' },
+  { q: 'FIFO oznacza, że rozchód wyceniamy:', opcje: ['po cenie najstarszej partii', 'po cenie najnowszej partii', 'po cenie przeciętnej'], dobra: 0, dlaczego: 'First in, first out: pierwsze przyszło, pierwsze wyszło. Najnowsza partia to LIFO.' },
+  { q: 'Cena nabycia to:', opcje: ['cena zakupu razem z VAT', 'cena zakupu plus koszty zakupu, np. transport', 'cena ustalona z góry przez firmę'], dobra: 1, dlaczego: 'VAT nie wchodzi, bo firma go odlicza. Cena ustalona z góry to cena ewidencyjna.' },
+  { q: 'Odchylenie kredytowe (Ct) powstaje, gdy:', opcje: ['cena nabycia jest niższa od ceny ewidencyjnej', 'cena nabycia jest wyższa od ceny ewidencyjnej', 'brakuje faktury'], dobra: 0, dlaczego: 'Nabycie − ewidencyjna wychodzi ujemne, więc zapis idzie po Ma „Odchyleń”. Wyższa cena nabycia daje Dt.' },
+  { q: 'W mianowniku WNO jest:', opcje: ['saldo końcowe materiałów', 'zużycie materiałów', 'saldo początkowe materiałów plus przychody'], dobra: 2, dlaczego: 'WNO dzieli odchylenia na wszystkie materiały, które przeszły przez magazyn: te, które były, i te, które przyszły.' },
+  { q: 'Odchylenia Ct przypadające na zużycie księguje się:', opcje: ['Wn Zużycie materiałów i energii, Ma Odchylenia', 'Wn Odchylenia, Ma Zużycie materiałów i energii', 'Wn Odchylenia, Ma Materiały'], dobra: 1, dlaczego: 'Ct zmniejsza koszt, więc Ma „Zużycia”. Saldo Ct odchyleń maleje, więc Wn „Odchyleń”.' },
+  { q: 'Dowód Zw to:', opcje: ['zwrot niezużytego materiału z produkcji do magazynu', 'zwrot materiału do dostawcy', 'wydanie na zewnątrz'], dobra: 0, dlaczego: 'Zw to dowód przychodowy: materiał wraca do własnego magazynu. Wydanie na zewnątrz to Wz.' },
+  { q: 'Pozycja „Zapasy” w bilansie przy cenach ewidencyjnych to:', opcje: ['saldo konta „Materiały”', 'materiały ± odchylenia + materiały w drodze', 'materiały + dostawy niefakturowane'], dobra: 1, dlaczego: 'Bilans pokazuje ceny rzeczywiste, więc trzeba doliczyć odchylenia. Materiały w drodze należą do firmy. Dostawy niefakturowane już są w saldzie Materiałów, więc nie dodaje się ich drugi raz.' },
+  { q: 'Na dzień bilansowy materiały wycenia się:', opcje: ['po cenie z ostatniej dostawy', 'po cenie nabycia, nie wyższej niż cena sprzedaży netto', 'zawsze po cenie ewidencyjnej'], dobra: 1, dlaczego: 'Zasada ostrożności: zapas nie może być w bilansie droższy, niż da się go sprzedać. Cena ewidencyjna to narzędzie w ciągu roku.' },
+]} />

@@ -1,0 +1,88 @@
+---
+// Karta magazynowa jako półka z partiami: po każdej operacji widać, które partie leżą w magazynie
+// i z których partii bierzemy przy wydaniu (FIFO: najstarsza, LIFO: najnowsza, cena przeciętna: jedna cena dla wszystkich).
+// Dane z wycena() w lib/materialy-zadania.js. Bez skryptu — wszystko widać od razu.
+import { zl } from '../../../lib/konta.js';
+interface Props { wynik: any; metoda: 'fifo' | 'lifo' | 'srednia'; tytul?: string }
+const { wynik, metoda, tytul } = Astro.props;
+const NAZWA = { fifo: 'FIFO', lifo: 'LIFO', srednia: 'cena przeciętna' }[metoda];
+// kolor partii = jej cena (każda cena dostaje swój kolor, żeby było widać, skąd bierzemy)
+const ceny: number[] = [];
+for (const k of wynik.kroki) for (const p of [...k.przed, ...k.po]) if (!ceny.includes(p.cena)) ceny.push(p.cena);
+const KOL = ['cyan', 'fiolet', 'ok', 'roz'];
+const kolor = (c: number) => KOL[ceny.indexOf(c) % KOL.length];
+const szt = (n: number) => `${zl(n)} szt.`;
+const opis = (k: any) => {
+  const o = k.o;
+  if (o.t === 'sp') return `Na start w magazynie leży ${szt(o.ilosc)} po ${zl(o.cena)} zł.`;
+  if (o.t === 'pz') {
+    if (metoda === 'srednia' && k.przed.length) {
+      const s = k.srednia;
+      const skl = [...k.przed, { ilosc: o.ilosc, cena: o.cena }];
+      return `Przychodzi ${szt(o.ilosc)} po ${zl(o.cena)} zł. Łączymy je z tym, co leży, w jedną partię. Cena przeciętna = wartość : ilość = (${skl.map((p) => `${zl(p.ilosc)} · ${zl(p.cena)}`).join(' + ')}) : ${zl(s.il)} = ${zl(s.wart)} : ${zl(s.il)} = ${zl(s.cena)} zł.`;
+    }
+    if (metoda === 'srednia') return `Przychodzi ${szt(o.ilosc)} po ${zl(o.cena)} zł.`;
+    return `Przychodzi ${szt(o.ilosc)} po ${zl(o.cena)} zł.${k.przed.length ? ' Ma inną cenę niż to, co leży, więc kładziemy ją jako osobną partię, na końcu kolejki.' : ''}`;
+  }
+  const skad = metoda === 'fifo' ? 'Bierzemy od najstarszej partii (z lewej). Gdy się skończy, sięgamy do następnej.' : metoda === 'lifo' ? 'Bierzemy od najnowszej partii (z prawej). Gdy się skończy, sięgamy do wcześniejszej.' : 'Wszystkie sztuki mają tę samą cenę przeciętną, więc bierzemy po niej.';
+  return `Wydajemy ${szt(o.ilosc)}. ${skad}`;
+};
+const rach = (k: any) => {
+  const r = k.pobrane.map((p: any) => `${zl(p.ilosc)} · ${zl(p.cena)} = ${zl(p.ilosc * p.cena)}`);
+  return k.pobrane.length > 1 ? `${r.join('; ')}. Razem: ${k.pobrane.map((p: any) => zl(p.ilosc * p.cena)).join(' + ')} = ${zl(k.wart)} zł.` : `${r[0]} zł.`;
+};
+const wartPol = (ps: any[]) => ps.reduce((a, p) => a + p.ilosc * p.cena, 0);
+---
+<figure class="k-mag">
+  {tytul && <figcaption class="k-mag-h">{tytul} <span>· {NAZWA}</span></figcaption>}
+  <ol class="k-mag-ops">
+    {wynik.kroki.map((k: any) => (
+      <li class:list={['k-mag-op', { 'is-rw': k.o.t === 'rw' }]}>
+        <p class="k-mag-nazwa"><b>{k.o.nazwa}</b> {opis(k)}</p>
+        {k.o.t === 'rw' && (
+          <div class="k-mag-row">
+            <span class="k-mag-lbl">Bierzemy</span>
+            <span class="k-mag-pol">{k.pobrane.map((p: any) => <span class="k-mag-p is-zloto">{szt(p.ilosc)} × {zl(p.cena)} zł</span>)}</span>
+          </div>
+        )}
+        {k.o.t === 'rw' && <p class="k-mag-rach">Rachunek: {rach(k)}</p>}
+        <div class="k-mag-row">
+          <span class="k-mag-lbl">Na półce</span>
+          <span class="k-mag-pol">
+            {k.po.length ? k.po.map((p: any) => <span class={`k-mag-p is-${kolor(p.cena)}`}>{szt(p.ilosc)} × {zl(p.cena)} zł</span>) : <span class="k-mag-pusto">pusto</span>}
+            <span class="k-mag-war">= {zl(wartPol(k.po))} zł</span>
+          </span>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p class="k-mag-wyn"><b>Rozchód razem: {zl(wynik.rozchod)} zł.</b> <b>Zapas końcowy: {zl(wynik.zapas)} zł.</b> Sprawdzenie: rozchód + zapas = {zl(wynik.rozchod)} + {zl(wynik.zapas)} = {zl(wynik.rozchod + wynik.zapas)} zł, czyli tyle, ile było razem na start i w dostawach.</p>
+  <p class="k-mag-leg"><span class="k-mag-sw is-zloto"></span> partia (albo jej część), którą wydajemy · inne kolory: partie w różnych cenach</p>
+</figure>
+
+<style>
+  .k-mag{margin:1.2em 0 1.4em;border:1px solid var(--line2);background:var(--ink2);padding:12px 14px;}
+  .k-mag-h{font-family:var(--mono);font-size:.82rem;letter-spacing:.6px;color:#fff;margin-bottom:8px;}
+  .k-mag-h span{color:var(--cyan);}
+  .k-mag-ops{list-style:none;margin:0!important;padding:0!important;display:grid;gap:10px;}
+  .k-mag-op{border-left:3px solid var(--line2);padding:4px 0 4px 10px;margin:0!important;}
+  .k-mag-op.is-rw{border-left-color:var(--gold);}
+  .k-mag-nazwa{margin:0 0 6px!important;font-size:.95rem;}
+  .k-mag-nazwa b{color:#fff;margin-right:4px;}
+  .k-mag-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0;}
+  .k-mag-lbl{font-family:var(--mono);font-size:.74rem;letter-spacing:.4px;color:var(--muted);min-width:72px;}
+  .k-mag-pol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .k-mag-p{display:inline-block;padding:3px 8px;border-radius:3px;font-family:var(--mono);font-size:.84rem;color:#fff;white-space:nowrap;}
+  .k-mag-p.is-cyan{background:rgba(39,232,255,.22);box-shadow:inset 0 0 0 1px rgba(39,232,255,.6);}
+  .k-mag-p.is-fiolet{background:rgba(167,139,250,.25);box-shadow:inset 0 0 0 1px rgba(167,139,250,.7);}
+  .k-mag-p.is-ok{background:rgba(90,209,160,.22);box-shadow:inset 0 0 0 1px rgba(90,209,160,.6);}
+  .k-mag-p.is-roz{background:rgba(255,46,151,.2);box-shadow:inset 0 0 0 1px rgba(255,46,151,.6);}
+  .k-mag-p.is-zloto{background:rgba(255,216,74,.3);box-shadow:inset 0 0 0 1px rgba(255,216,74,.85);}
+  .k-mag-war{font-family:var(--mono);font-size:.84rem;color:var(--muted);white-space:nowrap;}
+  .k-mag-pusto{color:var(--muted);font-style:italic;}
+  .k-mag-rach{margin:2px 0 4px!important;font-size:.9rem;color:var(--gold);}
+  .k-mag-wyn{margin:12px 0 4px!important;font-size:.95rem;}
+  .k-mag-wyn b{color:#fff;}
+  .k-mag-leg{margin:4px 0 0!important;font-size:.82rem;color:var(--muted);}
+  .k-mag-sw{display:inline-block;width:12px;height:12px;border-radius:2px;background:rgba(255,216,74,.55);vertical-align:-1px;}
+</style>

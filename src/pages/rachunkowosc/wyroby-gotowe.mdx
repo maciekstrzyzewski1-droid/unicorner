@@ -1,0 +1,1026 @@
+---
+layout: ../../layouts/Kurs.astro
+kurs: rachunkowosc
+slug: wyroby-gotowe
+wyglad: szeroki
+title: Wyroby gotowe i wynik
+podtytul: koszt wytworzenia, odchylenia, koszt własny sprzedaży i zmiana stanu produktów
+description: Wyroby gotowe od zera – produkcja w toku i jednostki umowne, Pw i Wz, rzeczywisty i planowany koszt wytworzenia, Rozliczenie kosztów działalności, odchylenia i WNO, koszt własny sprzedaży, wynik na sprzedaży, zmiana stanu produktów, wariant porównawczy i kalkulacyjny.
+lede: "Fabryka zrobiła 500 stołów, a sprzedała 250. Ile zarobiła? Żeby odpowiedzieć, trzeba wiedzieć, ile kosztował jeden stół, co z kosztów zostaje w magazynie, a co obciąża ten miesiąc. Tutaj krok po kroku: od kosztów produkcji przez magazyn wyrobów do wyniku na sprzedaży."
+wymaga: Konta kosztów i wynik finansowy, koszty wydziałowe i koszt wytworzenia, odchylenia od cen ewidencyjnych i WNO (moduły „Konta wynikowe i wynik finansowy”, „Materiały”, „Koszty”). Najważniejsze przypominamy na miejscu.
+umiesz:
+  - rozdzielić koszty produkcji na wyroby gotowe i produkcję w toku (jednostki umowne)
+  - zaksięgować Pw, sprzedaż i Wz wyrobów w rzeczywistym koszcie wytworzenia
+  - zaksięgować wyroby w stałym koszcie przez „Rozliczenie kosztów działalności” i rozliczyć odchylenia
+  - policzyć koszt własny sprzedaży, wynik na operacji sprzedaży i wynik na sprzedaży
+  - ustalić zmianę stanu produktów metodą wynikową i bilansową
+  - odróżnić wariant porównawczy od kalkulacyjnego
+  - policzyć wynik finansowy od wyniku na sprzedaży do wyniku netto
+---
+
+import Ramka from '../../components/kurs/Ramka.astro';
+import Rozwiazanie from '../../components/kurs/Rozwiazanie.astro';
+import Krok from '../../components/kurs/Krok.astro';
+import Dlaczego from '../../components/kurs/Dlaczego.astro';
+import Pytania from '../../components/kurs/Pytania.astro';
+import Polecenia from '../../components/kurs/Polecenia.astro';
+import Klasyfikator from '../../components/kurs/Klasyfikator.astro';
+import Znak from '../../components/kurs/Znak.astro';
+import Konta from '../../components/kurs/konta/Konta.astro';
+import KontoT from '../../components/kurs/konta/KontoT.astro';
+import Rzad from '../../components/kurs/konta/Rzad.astro';
+import CwiczenieKsiegowanie from '../../components/kurs/konta/CwiczenieKsiegowanie.astro';
+import TabelaKarty from '../../components/kurs/TabelaKarty.astro';
+import { zl } from '../../lib/konta.js';
+import { SCHEMAT_RZECZ, SCHEMAT_STALY, P2_DANE, P2, K2, O2, PR, KR, OR, RR, P3, K3, O3, P4, K4, O4, R4, P5, K5, O5, ZS, KZS, OZS, TAB_ZS, WYNIKOWA, wynikowaKonta, BIL1, BIL2, tabBil, RZIS_KALK, RZIS_POR, Z84, ZWF, TAB_WF, KC1, OC1, KC2, OC2 } from '../../lib/wyroby-zadania.js';
+
+export const WK0 = wynikowaKonta(WYNIKOWA[0]);
+export const WK1 = wynikowaKonta(WYNIKOWA[1]);
+export const KWS_T = { id: 'kws', nazwa: 'Koszt własny sprzedaży', typ: 'K' };
+export const RKR_T = { id: 'rkr', nazwa: 'Rozliczenie kosztów rodzajowych', typ: 'P', dwustronne: true };
+export const WF_T = { id: 'wf', nazwa: 'Wynik finansowy', typ: 'P', wynik: true };
+
+## Po co to jest
+
+Stolarnia w marcu wydała na produkcję 146 000 zł. Zrobiła 500 stołów i połowę sprzedała za 100 000 zł. Czy straciła 46 000 zł? Nie. Połowa stołów stoi w magazynie i jest warta tyle, ile kosztowało jej zrobienie. Kosztem marca jest tylko to, co sprzedano, plus koszty zarządu i sprzedaży.
+
+Ten moduł łączy wszystko, co było o kosztach. Koszty produkcji z zespołu 5 zamieniają się w wyroby gotowe w magazynie. Wyroby po sprzedaży stają się kosztem. Na końcu powstaje wynik na sprzedaży. Na kolokwium dostajesz obroty kont i listę operacji, a pytania brzmią: „zaksięguj” i „ustal”.
+
+## Co będzie na kolokwium
+
+<Polecenia items={[
+  { polecenie: 'Ustal koszt wytworzenia wyrobów gotowych i produkcji w toku', jak: 'Produkcję w toku przeliczasz na jednostki umowne (sztuki · stopień przetworzenia). Koszt produkcji : wszystkie jednostki = koszt jednej sztuki.', przepis: 'polecenie-podzial', cwiczenia: 'cw-podzial', zrodlo: 'konspekt „Produkty”, Przykład 2' },
+  { polecenie: 'Zaksięguj wyroby w rzeczywistym koszcie wytworzenia', jak: 'Pw: Wn Wyroby gotowe, Ma Produkcja podstawowa. Sprzedaż: Wz na Koszt własny sprzedaży (KWS), faktura na przychody. Na koniec koszty zarządu i sprzedaży na KWS.', przepis: 'polecenie-rzeczywisty', cwiczenia: 'cw-rzeczywisty', zrodlo: 'prezentacja „Wyroby gotowe po rzeczywistym koszcie wytworzenia”' },
+  { polecenie: 'Zaksięguj wyroby w stałym (planowanym) koszcie wytworzenia', jak: 'Pw w planie przez Rozliczenie kosztów działalności, rzeczywisty koszt naprzeciw, różnica to odchylenie. Odchylenia na sprzedane: WNO (wskaźnik narzutu odchyleń) · wyroby wydane, które jeszcze nie dostały odchyleń (zwykle Wz).', przepis: 'polecenie-staly', cwiczenia: 'cw-staly', zrodlo: 'konspekt „Produkty”, Przykłady 3, 4 i 5' },
+  { polecenie: 'Ustal: produkcję w toku, odchylenia, KWS, wynik na sprzedaży, wartości do bilansu', jak: 'Wszystko z obrotów kont: saldo produkcji, saldo RKD (Rozliczenie kosztów działalności), WNO, potem KWS i dwa wyniki.', przepis: 'polecenie-ustal', cwiczenia: 'cw-ustal', zrodlo: 'zadanie „Wyroby gotowe w stałym koszcie wytworzenia”' },
+  { polecenie: 'Ustal zmianę stanu produktów', jak: 'Wynikowo: koszty rodzajowe − KWS. Bilansowo: stany końcowe − początkowe wyrobów, produkcji w toku i rozliczeń międzyokresowych kosztów.', przepis: 'polecenie-zmiana', cwiczenia: 'cw-zmiana', zrodlo: 'konspekt „Produkty”, slajdy o zmianie stanu produktów' },
+  { polecenie: 'Ustal wynik finansowy netto w wariancie porównawczym i kalkulacyjnym', jak: 'Szczeble: wynik na sprzedaży, na działalności operacyjnej, brutto, netto. Warianty różnią się tylko wynikiem na sprzedaży.', przepis: 'polecenie-wf', cwiczenia: 'cw-wf', zrodlo: 'slajd „Zadanie 8.4” i zadanie z zestawienia obrotów i sald' },
+]} />
+
+## Produkty i ich wycena
+
+**Produkty** to wszystko, co firma sama wytworzyła. Konspekt dzieli je na dwie grupy: produkty gotowe i produkcję niezakończoną. Produkcja niezakończona ma dwie podgrupy: półprodukty i produkty w toku.
+
+<Ramka kind="zapamietaj" tytul="klasyfikacja produktów">
+- **Produkty gotowe** (wyroby gotowe) — skończone, sprawdzone, przyjęte do magazynu. Można je sprzedać.
+- **Półprodukty** — skończone na jednym etapie, np. w jednym wydziale. Trafią na dalszą obróbkę albo do sprzedaży.
+- **Produkty w toku** — zaczęte, ale niedokończone na koniec okresu. Leżą w hali, a nie w magazynie.
+
+Półprodukty i produkty w toku razem to **produkcja niezakończona**.
+</Ramka>
+
+Przykład z życia: piekarnia. Chleb na półce magazynu to produkt gotowy. Ciasto, które jeszcze rośnie na koniec dnia, to produkt w toku. Zakwas, który piekarnia robi sama i dodaje do wielu chlebów, to półprodukt.
+
+<Ramka kind="zapamietaj" tytul="dokumenty">
+- **Pw** — przyjęcie wewnętrzne. Wyroby z własnej produkcji wchodzą do magazynu.
+- **Pz** — przyjęcie z zewnątrz. Rzadkie przy produktach, np. zwrot od odbiorcy.
+- **Wz** — wydanie na zewnątrz. Wyroby wychodzą do odbiorcy.
+</Ramka>
+
+### Koszt wytworzenia
+
+Wyroby w magazynie wycenia się po **koszcie wytworzenia**. To ten sam koszt, który zbiera konto Produkcja podstawowa.
+
+<Ramka kind="zapamietaj" tytul="co wchodzi do kosztu wytworzenia">
+- **Koszty bezpośrednie** produktu: materiały bezpośrednie, płace bezpośrednie (robocizna) z narzutami.
+- **Uzasadniona część kosztów pośrednich produkcji**: zmienne koszty pośrednie i taka część stałych, jaka przypada przy normalnym wykorzystaniu zdolności produkcyjnych.
+- **Nie wchodzą**: koszty niewykorzystanych zdolności produkcyjnych i strat produkcyjnych, koszty ogólnego zarządu niezwiązane z doprowadzeniem produktu do postaci i miejsca, w jakim się znajduje, koszty magazynowania wyrobów gotowych i półproduktów (chyba że magazynowanie jest niezbędne w produkcji) oraz koszty sprzedaży. Obciążają wynik okresu, w którym powstały. To **koszty okresu**.
+
+Źródło: art. 28 ust. 3 ustawy o rachunkowości (tekst z arslege.pl).
+</Ramka>
+
+Co znaczy „uzasadniona część”? Hala grzeje się tak samo, czy firma zrobi 1 000 stołów, czy 400. Gdy maszyny stoją przez pół miesiąca, część kosztów stałych nie zrobiła żadnego stołu. Tej części nie dolicza się do wyrobów. Na zajęciach w przykładach przenosimy całe koszty wydziałowe, bo treść nic nie mówi o przestojach. Jednostki mikro i małe mogą doliczać koszty pośrednie bez względu na wykorzystanie zdolności produkcyjnych (art. 28 ust. 4a). Koszt wytworzenia nie może jednak przekroczyć ceny sprzedaży netto.
+
+<Ramka kind="zapamietaj" tytul="dwie wyceny wyrobów w ciągu roku">
+- **Rzeczywisty koszt wytworzenia** — wyroby dostają wartość w księgach dopiero, gdy wiadomo, ile naprawdę kosztowały. Prosto, ale trzeba czekać do końca miesiąca.
+- **Planowany (stały) koszt wytworzenia** — wyroby wchodzą od razu w cenie z planu, tak jak materiały w cenie ewidencyjnej. Różnicę do rzeczywistego kosztu zbiera konto odchyleń.
+
+Na dzień bilansowy wyroby pokazuje się po koszcie wytworzenia, ale **nie wyższym niż cena sprzedaży netto** z tego dnia (art. 28 ust. 1 pkt 6 ustawy o rachunkowości). Cena sprzedaży netto to cena możliwa do uzyskania, bez VAT i akcyzy, po odjęciu rabatów, opustów oraz kosztów przystosowania do sprzedaży i kosztów sprzedaży. Gdy firma dostaje dotację do ceny produktu (dotację przedmiotową), dolicza się ją (art. 28 ust. 5). Wyroby w koszcie planowanym też trzeba na ten dzień doprowadzić do kosztu rzeczywistego. Wyjątek: gdy różnice między planem a rzeczywistością są nieznaczne (art. 34 ust. 2).
+</Ramka>
+
+<a id="polecenie-podzial" class="k-anchor"></a>
+
+## Wyroby gotowe i produkcja w toku
+
+Na koniec miesiąca Produkcja podstawowa zbiera koszty bezpośrednie i przeksięgowane koszty wydziałowe. Część poszła na wyroby skończone, część na te w toku. Jak to podzielić? Produkt w toku jest zrobiony tylko w części. Przeliczamy go więc na „pełne sztuki”.
+
+<div class="k-symbole">
+  <Znak t="\text{j.u.}" nazwa="Jednostka umowna" czytamy="jednostka umowna" znaczy="Sztuka produkcji w toku przeliczona na sztuki gotowe: liczba sztuk · stopień przetworzenia. 400 sztuk zrobionych w połowie = 200 j.u." pamiec="Dwie połówki stołu kosztowały tyle co jeden stół." />
+</div>
+
+<Ramka kind="polecenie" tytul="Ustal koszt wyrobów gotowych i produkcji w toku">
+1. Koszt produkcji = koszty bezpośrednie + koszty pośrednie (wydziałowe).
+2. Produkcja w toku w jednostkach umownych = sztuki w toku · stopień przetworzenia (50% = 0,5).
+3. Wszystkie jednostki = wyroby gotowe + jednostki z kroku 2.
+4. Koszt jednej jednostki = koszt produkcji : wszystkie jednostki.
+5. Wyroby gotowe = sztuki gotowe · koszt jednostki.
+6. Produkcja w toku = koszt produkcji − wyroby gotowe (albo j.u. w toku · koszt jednostki).
+7. Zapisy: Wn Produkcja podstawowa, Ma Koszty wydziałowe (koszty pośrednie), potem Pw: Wn Wyroby gotowe, Ma Produkcja podstawowa. Saldo Produkcji podstawowej to produkcja w toku.
+</Ramka>
+
+<Rozwiazanie tytul="Wyroby gotowe i produkcja w toku" zrodlo="konspekt „Produkty”, Przykład 2">
+<div slot="tresc">
+
+Koszty poniesione w okresie: bezpośrednie {zl(P2_DANE.bezp)} zł, pośrednie {zl(P2_DANE.posr)} zł (na koncie Koszty wydziałowe). Wyprodukowano {zl(P2_DANE.gotowe)} szt. wyrobów gotowych i {zl(P2_DANE.wToku)} szt. produktów przetworzonych w {P2_DANE.proc}%. Wyroby wycenia się po rzeczywistym koszcie wytworzenia. Ustal koszt wyrobów gotowych i produkcji w toku.
+
+</div>
+
+<div slot="plan">
+
+1. Zbieramy cały koszt produkcji w jednym miejscu.
+2. Zamieniamy produkty w toku na jednostki umowne, żeby dało się je dodać do sztuk gotowych.
+3. Liczymy koszt jednej jednostki i mnożymy.
+4. Księgujemy przeksięgowanie kosztów wydziałowych i Pw.
+
+</div>
+
+<Krok tytul="Koszt produkcji">
+{zl(P2_DANE.bezp)} + {zl(P2_DANE.posr)} = **{zl(P2.koszt)} zł**.
+
+<Dlaczego>
+Koszty pośrednie też wchodzą do kosztu wytworzenia. Treść nie mówi o przestojach, więc bierzemy je w całości.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Jednostki umowne">
+- Produkcja w toku: {zl(P2_DANE.wToku)} · 0,5 = **{zl(P2.juWToku)} j.u.**
+- Wszystkie jednostki: {zl(P2_DANE.gotowe)} + {zl(P2.juWToku)} = **{zl(P2.ju)} j.u.**
+
+<Dlaczego>
+Sztuka zrobiona w połowie zużyła mniej więcej połowę kosztów. Gdyby liczyć ją jak pełną sztukę, wyroby gotowe wyszłyby za tanie, a produkcja w toku za droga.
+</Dlaczego>
+
+<Dlaczego typ="umowa">
+Konspekt podaje jeden stopień przetworzenia dla wszystkich kosztów. W innych zadaniach bywa osobny stopień dla materiałów (często 100%) i osobny dla płac. Wtedy liczy się jednostki osobno dla każdej grupy kosztów.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Koszt jednostki i podział">
+- Koszt jednej jednostki: {zl(P2.koszt)} : {zl(P2.ju)} = **{zl(P2.jedn)} zł**.
+- Wyroby gotowe: {zl(P2_DANE.gotowe)} · {zl(P2.jedn)} = **{zl(P2.wg)} zł**.
+- Produkcja w toku: {zl(P2.juWToku)} · {zl(P2.jedn)} = **{zl(P2.pwt)} zł**. Sprawdzenie: {zl(P2.wg)} + {zl(P2.pwt)} = {zl(P2.koszt)}.
+</Krok>
+
+<Krok tytul="Zapisy">
+- 1) **Wn Produkcja podstawowa {zl(P2_DANE.posr)}**, **Ma Koszty wydziałowe {zl(P2_DANE.posr)}**.
+- 2) Pw: **Wn Wyroby gotowe {zl(P2.wg)}**, **Ma Produkcja podstawowa {zl(P2.wg)}**.
+
+<Dlaczego>
+Pw zdejmuje z produkcji tylko koszt gotowych sztuk. Reszta zostaje na koncie Produkcja podstawowa jako saldo Wn. To saldo to produkcja w toku. W bilansie wchodzi do zapasów.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K2} operacje={O2}>
+każde „T” to jedno konto, lewa strona to Wn, prawa to Ma. „Pk” w opisie operacji to polecenie księgowania: dowód wewnętrzny, na którym księgowy zapisuje przeksięgowania między kontami. „Ob.” to obroty, które były na koncie przed operacjami z zadania. Na Produkcji podstawowej zostaje saldo Wn {zl(P2.pwt)}: to produkcja w toku.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Produktów w toku nie dodaje się do sztuk gotowych „jak leci”. 800 + 400 = 1 200 sztuk dałoby koszt 4,17 zł i za tanie wyroby.
+- 50% to 0,5, a nie 50. Jednostek w toku jest 400 · 0,5 = 200.
+- Produkcja w toku nie ma osobnego zapisu. To po prostu saldo Produkcji podstawowej.
+</Ramka>
+
+<a id="polecenie-rzeczywisty" class="k-anchor"></a>
+
+## Rzeczywisty koszt wytworzenia
+
+Najprostszy sposób: wyroby wchodzą do magazynu w tym, co naprawdę kosztowały. Po sprzedaży ich koszt przechodzi na konto **Koszt własny sprzedaży** (KWS).
+
+<div class="k-symbole">
+  <Znak t="\text{KWS}" nazwa="Koszt własny sprzedaży" czytamy="koszt własny sprzedaży" znaczy="Wszystko, co obciąża sprzedaż okresu: koszt wytworzenia sprzedanych produktów plus koszty okresu (zarządu i sprzedaży)." pamiec="Ile naprawdę kosztowało to, co sprzedaliśmy, razem z biurem i reklamą." />
+</div>
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_RZECZ} />
+
+**Jak czytać:** wiersz to jeden zapis. Wz stoi przed fakturą, tak jak na slajdzie z zajęć. Oba dokumenty powstają zwykle tego samego dnia, więc w innych zadaniach kolejność bywa odwrotna. Kwoty to nie zmienia.
+
+<Ramka kind="zapamietaj" tytul="dwa wyniki">
+- **Koszt wytworzenia sprzedanych produktów** = wartość Wz.
+- **Koszty okresu** = koszty zarządu + koszty sprzedaży.
+- **KWS** = koszt wytworzenia sprzedanych + koszty okresu.
+- **Wynik na operacji sprzedaży** = przychody netto − koszt wytworzenia sprzedanych produktów.
+- **Wynik na sprzedaży** = przychody netto − KWS.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj wyroby w rzeczywistym koszcie wytworzenia">
+1. Przeksięguj koszty wydziałowe: Wn Produkcja podstawowa, Ma Koszty wydziałowe.
+2. Koszt jednej sztuki = koszt wytworzenia : liczba sztuk. Pw: Wn Wyroby gotowe, Ma Produkcja podstawowa.
+3. Wz = sprzedane sztuki · koszt sztuki: Wn Koszt własny sprzedaży, Ma Wyroby gotowe.
+4. Faktura dla odbiorcy: Wn Rozrachunki z odbiorcami (brutto), Ma Przychody ze sprzedaży produktów (netto), Ma Rozrachunki z tytułu VAT (VAT).
+5. Koszty okresu: Wn Koszt własny sprzedaży, Ma Koszty zarządu i Ma Koszty sprzedaży.
+6. Policz oba wyniki. Saldo Wyrobów gotowych to zapas na koniec.
+</Ramka>
+
+<Rozwiazanie tytul="Stoły w rzeczywistym koszcie" zrodlo="prezentacja „Wyroby gotowe po rzeczywistym koszcie wytworzenia”">
+<div slot="tresc">
+
+Obroty: Produkcja podstawowa {zl(PR.pp)} zł, Koszty zarządu {zl(PR.kz)} zł, Koszty sprzedaży {zl(PR.ks)} zł. Wyroby gotowe w rzeczywistym koszcie wytworzenia.
+
+1. Wyprodukowano {zl(PR.szt)} szt. wyrobów i przyjęto je do magazynu (Pw).
+2. Sprzedano połowę produktów. Wz: …
+3. Faktura: wartość netto {zl(PR.netto)} zł, VAT 23%: …, razem: …
+4. Przeksięgowano koszty okresu.
+
+Ustal: wartość wyrobów na koniec, wynik na operacji sprzedaży i wynik na sprzedaży.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy koszt jednego wyrobu, bo bez niego nie wycenimy Wz.
+2. Księgujemy Pw, Wz i fakturę.
+3. Przenosimy koszty okresu na KWS.
+4. Liczymy dwa wyniki i sprawdzamy je na koncie Wynik finansowy.
+
+</div>
+
+<Krok tytul="Koszt sztuki i Pw">
+- Koszt sztuki: {zl(PR.pp)} : {zl(PR.szt)} = **{zl(PR.jedn)} zł**.
+- 1) Pw: **Wn Wyroby gotowe {zl(PR.pp)}**, **Ma Produkcja podstawowa {zl(PR.pp)}**.
+
+<Dlaczego>
+Cały koszt produkcji poszedł na skończone wyroby. Nie ma produkcji w toku, więc Produkcja podstawowa schodzi do zera.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Wz i faktura">
+- Wz: {zl(PR.sprzedane)} szt. · {zl(PR.jedn)} zł = **{zl(PR.wz)} zł**.
+- 2) **Wn Koszt własny sprzedaży {zl(PR.wz)}**, **Ma Wyroby gotowe {zl(PR.wz)}**.
+- VAT: 23% · {zl(PR.netto)} = {zl(PR.vat)}. Razem: {zl(PR.netto)} + {zl(PR.vat)} = {zl(PR.brutto)}.
+- 3) **Wn Rozrachunki z odbiorcami {zl(PR.brutto)}**, **Ma Przychody ze sprzedaży produktów {zl(PR.netto)}**, **Ma Rozrachunki z tytułu VAT {zl(PR.vat)}**.
+
+<Dlaczego>
+Sprzedaż ma dwie strony. Faktura mówi, ile firma zarobi (przychód). Wz mówi, ile ją kosztowało to, co oddała (koszt). Przychód i koszt to dwie osobne liczby, więc są dwa osobne zapisy.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Koszty okresu">
+- 4a) **Wn Koszt własny sprzedaży {zl(PR.kz)}**, **Ma Koszty zarządu {zl(PR.kz)}**.
+- 4b) **Wn Koszt własny sprzedaży {zl(PR.ks)}**, **Ma Koszty sprzedaży {zl(PR.ks)}**.
+- KWS: {zl(PR.wz)} + {zl(PR.kz)} + {zl(PR.ks)} = **{zl(PR.kws)} zł**.
+
+<Dlaczego>
+Koszty zarządu i sprzedaży nie siedzą w żadnym stole w magazynie. Obciążają w całości ten miesiąc, w którym powstały. Dlatego idą na KWS, nawet jeśli połowa stołów się nie sprzedała.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Wyniki">
+- Wynik na operacji sprzedaży: {zl(PR.netto)} − {zl(PR.wz)} = **{zl(PR.wynOp)} zł**.
+- Wynik na sprzedaży: {zl(PR.netto)} − {zl(PR.kws)} = **{zl(PR.wynSp)} zł**.
+- Wyroby gotowe na koniec: {zl(PR.pp)} − {zl(PR.wz)} = **{zl(PR.wgKon)} zł** (250 stołów po {zl(PR.jedn)} zł).
+
+<Dlaczego>
+Pierwszy wynik mówi, ile firma zarabia na samych wyrobach. Drugi mówi, ile zostaje po opłaceniu biura i sprzedaży. Na koncie Wynik finansowy widać ten drugi: przychody po Ma, KWS po Wn.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KR} operacje={OR}>
+lewa strona to Wn, prawa to Ma. „Ob.” to obroty sprzed zadania. Numery z kropką to części faktury: .1 wartość netto, .2 VAT. P1 i P2 to przeksięgowania na wynik finansowy. Saldo Ma wyniku {zl(RR.zam.wf.saldo)} to wynik na sprzedaży.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Faktura nie zmienia stanu magazynu. Wyroby schodzą z magazynu dopiero zapisem z Wz.
+- Wz wycenia się w koszcie wytworzenia, nie w cenie sprzedaży. 250 stołów to {zl(PR.wz)} zł, a nie {zl(PR.netto)} zł.
+- Koszty zarządu i sprzedaży nie wchodzą do kosztu wyrobów. Wchodzą do KWS.
+</Ramka>
+
+<a id="polecenie-staly" class="k-anchor"></a>
+
+## Stały (planowany) koszt wytworzenia
+
+Rzeczywisty koszt znamy dopiero po zamknięciu miesiąca. A magazyn przyjmuje wyroby codziennie. Dlatego wiele firm przyjmuje je w **koszcie planowanym**: z góry ustalonym koszcie jednej sztuki. To ten sam pomysł co cena ewidencyjna materiałów.
+
+<Ramka kind="liceum" tytul="przypomnienie z modułu „Materiały”">
+Materiały w cenie ewidencyjnej: różnicę do ceny nabycia zbiera konto odchyleń. Dt (debetowe) = drożej niż w ewidencji, po Wn. Ct (kredytowe) = taniej, po Ma. Część odchyleń przypadającą na to, co wyszło z magazynu, liczy WNO (wskaźnik narzutu odchyleń).
+</Ramka>
+
+Przy wyrobach rolę „Rozliczenia zakupu” gra konto **Rozliczenie kosztów działalności** (RKD). Spotykają się na nim dwie wyceny tych samych wyrobów: planowana (z Pw) i rzeczywista (z Produkcji podstawowej).
+
+<TabelaKarty naglowki={['Nr', 'Operacja', 'Wn', 'Ma']} wiersze={SCHEMAT_STALY} />
+
+**Jak czytać:** wiersz to jeden zapis. „Odchylenia od cen ewidencyjnych WG” to skrót od „Odchylenia od cen ewidencyjnych wyrobów gotowych”. Zapis 3 i zapis 5 mają dwa warianty: Dt albo Ct. Wybierasz ten, który pasuje do znaku różnicy.
+
+<Ramka kind="botak" tytul="kiedy Dt, a kiedy Ct">
+Odchylenie = rzeczywisty koszt − planowany koszt.
+- Plus (wyroby kosztowały więcej): **Dt**, po Wn konta odchyleń.
+- Minus (kosztowały mniej): **Ct**, po Ma konta odchyleń.
+
+Na RKD: saldo Wn = Dt, saldo Ma = Ct. Zapis odchylenia zawsze zeruje RKD.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj wyroby w stałym koszcie wytworzenia">
+1. Przeksięguj koszty wydziałowe na Produkcję podstawową.
+2. Pw w koszcie planowanym: Wn Wyroby gotowe, Ma Rozliczenie kosztów działalności.
+3. Rzeczywisty koszt tych wyrobów: Wn Rozliczenie kosztów działalności, Ma Produkcja podstawowa. To, co zostaje na Produkcji podstawowej, to produkcja w toku.
+4. Saldo RKD to odchylenie. Zeruj je: Dt — Wn Odchylenia, Ma RKD; Ct — Wn RKD, Ma Odchylenia.
+5. Sprzedaż: faktura jak zawsze, Wz w koszcie planowanym: Wn KWS, Ma Wyroby gotowe.
+6. WNO = saldo odchyleń : wartość wyrobów w koszcie planowanym (stan na start + przyjęcia) · 100%. Rozchodów nie odejmujesz.
+7. Odchylenia na sprzedane = WNO · wyroby wydane, które jeszcze nie dostały odchyleń. Zwykle to Wz z tego okresu. Gdy konto odchyleń nie ma jeszcze żadnego rozliczenia rozchodu, bierze się cały obrót Ma Wyrobów gotowych (jak w Przykładzie 5). Dt: Wn KWS, Ma Odchylenia. Ct: Wn Odchylenia, Ma KWS.
+8. Koszty okresu na KWS.
+</Ramka>
+
+<Rozwiazanie tytul="Najmniejszy przykład: odchylenie kredytowe" zrodlo="konspekt „Produkty”, Przykład 3">
+<div slot="tresc">
+
+Obroty: Produkcja podstawowa {zl(P3.pp)} zł, Koszty wydziałowe {zl(P3.kw)} zł.
+
+1. Przeksięgowano koszty wydziałowe: …
+2. Przyjęto wyroby gotowe po planowanym koszcie wytworzenia {zl(P3.plan)} zł.
+3. Przeksięgowano rzeczywisty koszt wytworzenia wyrobów {zl(P3.rzecz)} zł.
+4. Ustalono odchylenia od cen ewidencyjnych wyrobów: …
+
+</div>
+
+<div slot="plan">
+
+1. Najpierw zbieramy cały rzeczywisty koszt na Produkcji podstawowej.
+2. Potem stawiamy obie wyceny naprzeciw siebie na RKD.
+3. Różnica na RKD to odchylenie. Jego zapis zeruje RKD.
+
+</div>
+
+<Krok tytul="Koszty wydziałowe i Pw">
+- 1) **Wn Produkcja podstawowa {zl(P3.kw)}**, **Ma Koszty wydziałowe {zl(P3.kw)}**. Produkcja: {zl(P3.pp)} + {zl(P3.kw)} = {zl(P3.pp + P3.kw)}.
+- 2) **Wn Wyroby gotowe {zl(P3.plan)}**, **Ma Rozliczenie kosztów działalności {zl(P3.plan)}**.
+
+<Dlaczego>
+Pw idzie po cenie z planu, bo magazyn nie czeka na koniec miesiąca. Drugą stroną nie jest Produkcja podstawowa, tylko RKD. Na RKD wycena planowana poczeka na rzeczywistą.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Rzeczywisty koszt i odchylenie">
+- 3) **Wn Rozliczenie kosztów działalności {zl(P3.rzecz)}**, **Ma Produkcja podstawowa {zl(P3.rzecz)}**.
+- RKD: Ma {zl(P3.plan)}, Wn {zl(P3.rzecz)}. Odchylenie: {zl(P3.rzecz)} − {zl(P3.plan)} = −{zl(P3.odch)}. Minus, czyli **Ct**: wyroby kosztowały mniej niż w planie.
+- 4) **Wn Rozliczenie kosztów działalności {zl(P3.odch)}**, **Ma Odchylenia od cen ewidencyjnych WG {zl(P3.odch)}**.
+
+<Dlaczego>
+Saldo Ma 500 na RKD trzeba wyzerować zapisem po Wn. Drugą stroną jest Ma odchyleń. Saldo Ma odchyleń zmniejsza wartość wyrobów: magazyn trzyma je za 3 000, a naprawdę kosztowały 3 000 − 500 = 2 500.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K3} operacje={O3}>
+„Ob.” to obroty sprzed zadania. Na RKD obie wyceny i odchylenie zamykają się tą samą sumą. Wyroby gotowe (Wn 3 000) razem z odchyleniami (Ma 500) dają rzeczywisty koszt 2 500.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Cały cykl: produkcja, sprzedaż, odchylenia, koszty okresu" zrodlo="konspekt „Produkty”, Przykład 4">
+<div slot="tresc">
+
+Obroty: Produkcja podstawowa {zl(P4.pp)} zł, Koszty wydziałowe {zl(P4.kw)} zł, Koszty zarządu {zl(P4.kz)} zł, Koszty sprzedaży {zl(P4.ks)} zł.
+
+1. Przeksięgowano koszty wydziałowe.
+2. Przyjęto produkty do magazynu w planowanym koszcie wytworzenia {zl(P4.plan)} zł.
+3. Sprzedano produkty: a) faktura: wartość {zl(P4.netto)} zł, VAT 23% {zl(P4.vat)} zł, razem {zl(P4.netto + P4.vat)} zł; b) Wz w planowanym koszcie {zl(P4.wz)} zł.
+4. Ustalono rzeczywisty koszt wytworzenia produktów {zl(P4.rzecz)} zł.
+5. Ustalono odchylenia od cen ewidencyjnych: …
+6. Rozliczono odchylenia przypadające na sprzedane produkty: …
+7. Przeksięgowano koszty okresu.
+
+</div>
+
+<div slot="plan">
+
+1. Operacje 1–3 to znane zapisy: koszty wydziałowe, Pw w planie, faktura i Wz.
+2. Operacje 4–5: RKD i odchylenie, jak w poprzednim przykładzie.
+3. Operacja 6: WNO, bo sprzedana część wyrobów musi zabrać swoją część odchyleń.
+4. Operacja 7: koszty okresu. Na koniec liczymy wyniki i wartości do bilansu.
+
+</div>
+
+<Ramka kind="pulapka" tytul="błąd w konspekcie">
+W treści konspektu VAT ma wartość „3450”. 23% · 1 500 = 345, a suma faktury 1 845 = 1 500 + 345 zgadza się z 345. Liczymy więc z VAT-em 345 zł.
+</Ramka>
+
+<Krok tytul="Operacje 1–3">
+- 1) **Wn Produkcja podstawowa {zl(P4.kw)}**, **Ma Koszty wydziałowe {zl(P4.kw)}**. Produkcja: {zl(P4.pp)} + {zl(P4.kw)} = {zl(P4.pp + P4.kw)}.
+- 2) **Wn Wyroby gotowe {zl(P4.plan)}**, **Ma Rozliczenie kosztów działalności {zl(P4.plan)}**.
+- 3a) **Wn Rozrachunki z odbiorcami {zl(P4.netto + P4.vat)}**, **Ma Przychody ze sprzedaży produktów {zl(P4.netto)}**, **Ma Rozrachunki z tytułu VAT {zl(P4.vat)}**.
+- 3b) **Wn Koszt własny sprzedaży {zl(P4.wz)}**, **Ma Wyroby gotowe {zl(P4.wz)}**.
+</Krok>
+
+<Krok tytul="Operacje 4–5: rzeczywisty koszt i odchylenie">
+- 4) **Wn Rozliczenie kosztów działalności {zl(P4.rzecz)}**, **Ma Produkcja podstawowa {zl(P4.rzecz)}**.
+- Na Produkcji podstawowej zostaje {zl(P4.pp + P4.kw)} − {zl(P4.rzecz)} = **{zl(P4.pwt)} zł**. To produkcja w toku.
+- Odchylenie: {zl(P4.rzecz)} − {zl(P4.plan)} = **+{zl(P4.odch)}**, czyli Dt.
+- 5) **Wn Odchylenia od cen ewidencyjnych WG {zl(P4.odch)}**, **Ma Rozliczenie kosztów działalności {zl(P4.odch)}**.
+
+<Dlaczego>
+Rzeczywisty koszt 4 400 dotyczy tylko wyrobów przyjętych w operacji 2. Pozostałe 100 zł to koszt sztuk, których jeszcze nie skończono.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 6: odchylenia na sprzedane">
+- WNO = {zl(P4.odch)} : {zl(P4.plan)} · 100% = **{zl(P4.wno.proc)}%**.
+- Odchylenia na sprzedane: {zl(P4.wno.proc)}% · {zl(P4.wz)} = **{zl(P4.wno.naSprzedane)} zł** (Dt).
+- 6) **Wn Koszt własny sprzedaży {zl(P4.wno.naSprzedane)}**, **Ma Odchylenia od cen ewidencyjnych WG {zl(P4.wno.naSprzedane)}**.
+
+<Dlaczego>
+Sprzedane wyroby poszły z magazynu w cenie z planu, 1 000 zł. Naprawdę kosztowały o 10% więcej: 1 100 zł. Brakujące 100 zł dopisujemy do KWS. Odchylenie Dt zwiększa koszt, więc stoi po Wn KWS.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 7 i wyniki">
+- 7) **Wn Koszt własny sprzedaży {zl(P4.okres)}**, **Ma Koszty zarządu {zl(P4.kz)}**, **Ma Koszty sprzedaży {zl(P4.ks)}**.
+- Koszt wytworzenia sprzedanych produktów: {zl(P4.wz)} + {zl(P4.wno.naSprzedane)} = **{zl(P4.kwSprz)} zł**.
+- KWS: {zl(P4.kwSprz)} + {zl(P4.okres)} = **{zl(P4.kws)} zł**.
+- Wynik na operacji sprzedaży: {zl(P4.netto)} − {zl(P4.kwSprz)} = **{zl(P4.wynOp)} zł**.
+- Wynik na sprzedaży: {zl(P4.netto)} − {zl(P4.kws)} = **{zl(P4.wynSp)} zł** (strata).
+- Wyroby gotowe w bilansie: ({zl(P4.plan)} − {zl(P4.wz)}) + ({zl(P4.odch)} − {zl(P4.wno.naSprzedane)}) = **{zl(P4.wgBil)} zł**.
+- Zapasy w bilansie: {zl(P4.wgBil)} + produkcja w toku {zl(P4.pwt)} = **{zl(P4.zapasy)} zł**.
+
+<Dlaczego>
+W bilansie wyroby stoją w rzeczywistym koszcie. Konto Wyroby gotowe trzyma je w planie (3 000), a odchylenia, które zostały (300 Dt), dopisują różnicę.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K4} operacje={O4}>
+„Ob.” to obroty sprzed zadania. 3a.1 i 3a.2 to części faktury (netto i VAT). RKD zamyka się bez salda. Na Produkcji podstawowej zostaje {zl(P4.pwt)} (produkcja w toku), a na KWS {zl(R4.zam.kws.saldo)}.
+</Konta>
+
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Układ kalkulacyjny z obrotami kont" zrodlo="konspekt „Produkty”, Przykład 5">
+<div slot="tresc">
+
+Obroty: Produkcja podstawowa Wn {zl(P5.pp)}; Koszty zarządu Wn {zl(P5.kz)}; Koszty sprzedaży Wn {zl(P5.ks)}; Rozliczenie kosztów działalności Ma {zl(P5.rkdMa)}; Wyroby gotowe Wn {zl(P5.wgWn)}, Ma {zl(P5.wgMa)}; Odchylenia od cen ewidencyjnych WG Wn {zl(P5.odchWn)}; Koszt własny sprzedaży Wn {zl(P5.kws)}; Kasa Wn {zl(P5.kasa)}.
+
+1. Przyjęto do magazynu wyroby gotowe w cenie ewidencyjnej {zl(P5.pw)} zł.
+2. Wydano odbiorcy wyroby gotowe (Wz) {zl(P5.wz)} zł.
+3. Zapłacono gotówką za reklamę prasową {zl(P5.reklama)} zł.
+4. Zapłacono gotówką za transport wyrobów gotowych {zl(P5.transport)} zł.
+5. Koszty produkcji podstawowej rozliczono: produkcja zakończona {zl(P5.zak)} zł, produkcja w toku {zl(P5.pwt)} zł. Zaksięguj rzeczywisty koszt wytworzenia.
+6. Oblicz i przeksięguj odchylenia oraz odchylenia na sprzedane wyroby.
+7. Przeksięguj pozostałe koszty, żeby ustalić koszt własny sprzedaży.
+
+</div>
+
+<div slot="plan">
+
+1. Operacje 1–4 to zapisy, które już znamy.
+2. W operacji 5 księgujemy tylko produkcję zakończoną. Produkcja w toku zostaje na koncie.
+3. Odchylenie liczymy z RKD: po Ma są wszystkie Pw (obroty + operacja 1).
+4. WNO liczymy od wszystkich wyrobów po Wn, a odchylenia na sprzedane od wszystkich wyrobów po Ma.
+5. Koszty okresu na KWS.
+
+</div>
+
+<Krok tytul="Operacje 1–4">
+- 1) **Wn Wyroby gotowe {zl(P5.pw)}**, **Ma Rozliczenie kosztów działalności {zl(P5.pw)}**.
+- 2) **Wn Koszt własny sprzedaży {zl(P5.wz)}**, **Ma Wyroby gotowe {zl(P5.wz)}**.
+- 3) **Wn Koszty sprzedaży {zl(P5.reklama)}**, **Ma Kasa {zl(P5.reklama)}**.
+- 4) **Wn Koszty sprzedaży {zl(P5.transport)}**, **Ma Kasa {zl(P5.transport)}**.
+
+<Dlaczego>
+Reklama służy sprzedaży, więc idzie na Koszty sprzedaży. Treść nie mówi, dokąd jechał transport. Przyjmujemy, że wyroby jechały do odbiorcy. Wtedy to też koszt sprzedaży, a nie produkcji. Gdyby transport dotyczył przewozu między wydziałami, byłby kosztem produkcji.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 5 i odchylenie">
+- 5) **Wn Rozliczenie kosztów działalności {zl(P5.zak)}**, **Ma Produkcja podstawowa {zl(P5.zak)}**. Na Produkcji podstawowej zostaje {zl(P5.pp)} − {zl(P5.zak)} = {zl(P5.pwt)}: produkcja w toku.
+- RKD: Ma {zl(P5.rkdMa)} + {zl(P5.pw)} = {zl(P5.rkdMaRazem)} (plan), Wn {zl(P5.zak)} (rzeczywisty). Odchylenie: {zl(P5.zak)} − {zl(P5.rkdMaRazem)} = −{zl(P5.odch)}, czyli **Ct**.
+- 6a) **Wn Rozliczenie kosztów działalności {zl(P5.odch)}**, **Ma Odchylenia od cen ewidencyjnych WG {zl(P5.odch)}**.
+</Krok>
+
+<Krok tytul="WNO i odchylenia na sprzedane">
+- Saldo odchyleń: Wn {zl(P5.odchWn)} − Ma {zl(P5.odch)} = **{zl(P5.odchSaldo)} Dt**.
+- Wyroby po Wn: {zl(P5.wgWn)} + {zl(P5.pw)} = {zl(P5.wgWnRazem)}.
+- WNO = {zl(P5.odchSaldo)} : {zl(P5.wgWnRazem)} · 100% = **{zl(P5.wno.proc)}%**.
+- Wyroby wydane (po Ma): {zl(P5.wgMa)} + {zl(P5.wz)} = {zl(P5.wydane)}. Odchylenia na nie: {zl(P5.wno.proc)}% · {zl(P5.wydane)} = **{zl(P5.wno.naSprzedane)} zł** (Dt).
+- 6b) **Wn Koszt własny sprzedaży {zl(P5.wno.naSprzedane)}**, **Ma Odchylenia od cen ewidencyjnych WG {zl(P5.wno.naSprzedane)}**.
+
+<Dlaczego typ="umowa">
+Konto odchyleń nie ma żadnych obrotów Ma z wcześniejszych rozliczeń. Przyjmujemy więc, że wyroby wydane wcześniej (obroty Ma {zl(P5.wgMa)}) jeszcze nie dostały swoich odchyleń. Dlatego WNO mnożymy przez cały rozchód {zl(P5.wydane)}. Gdyby treść mówiła, że odchylenia od tych {zl(P5.wgMa)} już rozliczono, liczylibyśmy tylko od {zl(P5.wz)}.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Operacja 7 i KWS">
+- 7a) **Wn Koszt własny sprzedaży {zl(P5.kz)}**, **Ma Koszty zarządu {zl(P5.kz)}**.
+- 7b) **Wn Koszt własny sprzedaży {zl(P5.ksRazem)}**, **Ma Koszty sprzedaży {zl(P5.ksRazem)}** ({zl(P5.ks)} + {zl(P5.reklama)} + {zl(P5.transport)}).
+- KWS: {zl(P5.kws)} + {zl(P5.wz)} + {zl(P5.wno.naSprzedane)} + {zl(P5.kz)} + {zl(P5.ksRazem)} = **{zl(P5.kwsRazem)} zł**.
+- Na koniec: Wyroby gotowe {zl(P5.wgKon)}, odchylenia {zl(P5.odchKon)} Dt. W bilansie wyroby: {zl(P5.wgKon + P5.odchKon)}, produkcja w toku {zl(P5.pwt)}.
+</Krok>
+
+<Konta konta={K5} operacje={O5}>
+„Ob.” to obroty z treści zadania. RKD zamyka się bez salda. Na Produkcji podstawowej zostaje produkcja w toku {zl(P5.pwt)}.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="granica" tytul="kiedy tego nie robić">
+- Przy rzeczywistym koszcie wytworzenia nie ma RKD, odchyleń ani WNO. Pw idzie od razu z Produkcji podstawowej.
+- Odchylenia rozlicza się na każdy rozchód, który jeszcze ich nie dostał. W Przykładzie 5 to cały obrót Ma Wyrobów gotowych, bo konto odchyleń nie ma rozliczeń rozchodu (umowa z tego przykładu).
+- WNO dzieli przez wyroby po Wn (stan na start + przyjęcia). Rozchodów nie odejmuje się z mianownika.
+</Ramka>
+
+<Ramka kind="podobny" tytul="materiały i wyroby: ten sam mechanizm">
+
+| | Materiały | Wyroby gotowe |
+|---|---|---|
+| konto rozliczeniowe | Rozliczenie zakupu materiałów | Rozliczenie kosztów działalności |
+| wycena „rzeczywista” | faktura (cena nabycia) | Produkcja podstawowa (koszt wytworzenia) |
+| wycena „z planu” | Pz w cenie ewidencyjnej | Pw w koszcie planowanym |
+| odchylenia na rozchód idą na | Zużycie materiałów i energii | Koszt własny sprzedaży |
+
+**Jak czytać:** wiersz to jedna rola w mechanizmie, kolumny to dwa zapasy. Mechanizm z materiałów działa tu bez zmian.
+</Ramka>
+
+<a id="polecenie-ustal" class="k-anchor"></a>
+
+## Zadanie „ustal”: dziesięć liczb z obrotów
+
+Na kolokwium często nie ma listy operacji. Są obroty kont i pytania „ustal”. Wszystkie odpowiedzi biorą się z tych samych zapisów co wyżej. Kolejność ma znaczenie: każda liczba korzysta z poprzednich.
+
+<Ramka kind="polecenie" tytul="Ustal wartości z obrotów kont">
+1. **Produkcja w toku** = Wn − Ma Produkcji podstawowej.
+2. **Odchylenia na wyrobach przyjętych** = Wn − Ma RKD. Wn > Ma: Dt. Ma > Wn: Ct. Działa, gdy odchylenia z tego okresu nie są jeszcze zaksięgowane (RKD nie jest wyzerowane).
+3. **Saldo odchyleń** = odchylenia ze stanu na start (Dt +, Ct −) + odchylenia z kroku 2.
+4. **WNO** = saldo odchyleń : wyroby po Wn · 100%. **Odchylenia na sprzedane** = WNO · wyroby po Ma. Działa, gdy żaden rozchód nie dostał jeszcze odchyleń.
+5. **Koszt wytworzenia sprzedanych** = Wz ± odchylenia na sprzedane. Wz można wziąć z obrotów KWS, gdy na KWS stoją same Wz (bez kosztów zarządu, sprzedaży i odchyleń).
+6. **Koszty okresu** = koszty zarządu + koszty sprzedaży. **KWS** = krok 5 + krok 6.
+7. **Wynik na operacji sprzedaży** = przychody − krok 5. **Wynik na sprzedaży** = przychody − KWS.
+8. **Wyroby w bilansie** = saldo Wyrobów gotowych ± odchylenia, które zostały. **Zapasy** = wyroby w bilansie + produkcja w toku (+ materiały, jeśli są w treści).
+</Ramka>
+
+<Rozwiazanie tytul="Dziesięć pytań do jednego zestawu obrotów" zrodlo="zadanie „Wyroby gotowe w stałym koszcie wytworzenia”">
+<div slot="tresc">
+
+| Konto | Wn | Ma |
+|---|---|---|
+| Produkcja podstawowa | {zl(ZS.ppWn)} | {zl(ZS.ppMa)} |
+| Rozliczenie kosztów działalności | {zl(ZS.rkdWn)} | {zl(ZS.rkdMa)} |
+| Wyroby gotowe | {zl(ZS.wgWn)} | {zl(ZS.wgMa)} |
+| Odchylenia od cen ewidencyjnych | — | {zl(ZS.odchMa)} |
+| Koszt własny sprzedaży | {zl(ZS.kws)} | |
+| Koszty zarządu | {zl(ZS.kz)} | |
+| Koszty sprzedaży | {zl(ZS.ks)} | |
+| Przychody ze sprzedaży | | {zl(ZS.prz)} |
+
+Ustal: 1) produkcję w toku, 2) odchylenia na wyrobach przyjętych do magazynu, 3) odchylenia na wyrobach sprzedanych, 4) koszt wytworzenia sprzedanych produktów, 5) koszty okresu, 6) KWS, 7) wynik na operacji sprzedaży, 8) wynik na sprzedaży, 9) wartość wyrobów gotowych w bilansie, 10) wartość zapasów w bilansie.
+
+</div>
+
+<div slot="plan">
+
+1. Odczytujemy z obrotów, co już się stało. RKD ma obie wyceny, ale odchylenie nie jest jeszcze przeksięgowane.
+2. Liczymy po kolei według przepisu wyżej. Każdy wynik wpisujemy do tabeli.
+3. Na koniec sprawdzamy wszystko na kontach.
+
+</div>
+
+<Krok tytul="Co mówią obroty">
+- Produkcja podstawowa: po Wn wszystkie koszty produkcji, po Ma rzeczywisty koszt skończonych wyrobów (ta sama kwota {zl(ZS.ppMa)} stoi po Wn RKD).
+- RKD: po Ma Pw w planie {zl(ZS.rkdMa)}. Konto nie jest wyzerowane, więc odchylenie trzeba dopiero zaksięgować.
+- Odchylenia: Ma {zl(ZS.odchMa)} to odchylenie Ct ze stanu na start. Nie może pochodzić z tego okresu. RKD nie jest wyzerowane, więc odchylenia z przyjęć nie są zaksięgowane. KWS równa się Wz, więc odchylenia na sprzedane też jeszcze nie przeszły.
+- Wyroby po Ma {zl(ZS.wgMa)} = KWS {zl(ZS.kws)}: to Wz w planie.
+</Krok>
+
+<Krok tytul="Wyniki krok po kroku">
+<TabelaKarty naglowki={['Nr', 'Co', 'Rachunek', 'Wynik']} wiersze={TAB_ZS} />
+
+**Jak czytać:** wiersz to jedno pytanie z zadania. Kolumna „Rachunek” pokazuje, skąd wzięły się liczby.
+
+<Dlaczego>
+W pytaniu 3 saldo odchyleń to {zl(ZS.odchPrzyj)} Dt − {zl(ZS.odchMa)} Ct = {zl(ZS.odchSaldo)} Dt. Mianownik WNO to wszystkie wyroby po Wn, {zl(ZS.wgWn)}: stan na start i przyjęcia razem.
+</Dlaczego>
+
+<Dlaczego>
+W pytaniu 9 bierzemy wyroby, które zostały ({zl(ZS.wgWn)} − {zl(ZS.wgMa)} = {zl(ZS.wgWn - ZS.wgMa)}), i odchylenia, które zostały ({zl(ZS.odchSaldo)} − {zl(ZS.wno.naSprzedane)} = {zl(ZS.odchSaldo - ZS.wno.naSprzedane)} Dt). Dt podnosi wartość, więc dodajemy.
+</Dlaczego>
+</Krok>
+
+<Konta konta={KZS} operacje={OZS}>
+„Ob.” to obroty z treści. Zapis 1 zeruje RKD i przenosi odchylenie Dt na konto odchyleń. Zapis 2 zabiera część odchyleń na sprzedane wyroby. Zapisy 3a i 3b przenoszą koszty okresu. Saldo KWS: {zl(ZS.kwsRazem)}.
+</Konta>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Wynik na sprzedaży może wyjść ujemny, gdy koszty okresu są duże. Tu: −2 250 zł. To nie błąd.
+- „Koszt wytworzenia sprzedanych” i „KWS” to dwie różne liczby. Różnią się o koszty okresu.
+- Zapasy w bilansie to wyroby **i** produkcja w toku.
+</Ramka>
+
+<a id="polecenie-zmiana" class="k-anchor"></a>
+
+## Zmiana stanu produktów i dwa warianty wyniku
+
+Wróćmy do stolarni. W marcu poniosła 162 000 zł kosztów: produkcja 146 000, zarząd 10 000, sprzedaż 6 000. Sprzedała za 100 000 zł. Wynik na sprzedaży wyszedł 11 000 zł, a nie 100 000 − 162 000 = −62 000. Dlaczego? Bo 73 000 zł kosztów leży w magazynie w postaci stołów. O tyle **zwiększył się stan produktów**.
+
+<Ramka kind="zapamietaj" tytul="zmiana stanu produktów">
+To różnica między stanem produktów na koniec i na początek okresu (wyroby gotowe, produkcja w toku, rozliczenia międzyokresowe kosztów).
+- **Zwiększenie** — produktów przybyło. Część kosztów poniesionych w tym okresie leży w magazynie, więc wynik **rośnie** o tę kwotę.
+- **Zmniejszenie** — produktów ubyło. Firma sprzedała też to, co zrobiła wcześniej, więc wynik **maleje**.
+</Ramka>
+
+### Wariant porównawczy i kalkulacyjny
+
+Rachunek zysków i strat ma dwa warianty. Wybór zależy od tego, z którego układu kosztów firma bierze koszty.
+
+- **Wariant kalkulacyjny** bierze koszty z zespołu 5. Od przychodów odejmuje koszt wytworzenia sprzedanych produktów, a potem koszty sprzedaży i zarządu. Zmiany stanu tu nie ma, bo koszt sprzedanych już ją uwzględnia.
+- **Wariant porównawczy** bierze koszty z zespołu 4: wszystkie koszty rodzajowe okresu. Część z nich leży w magazynie, więc trzeba dodać zwiększenie stanu produktów (albo odjąć zmniejszenie).
+
+<div class="k-dwa">
+<div>
+
+**Kalkulacyjny (stolarnia)**
+
+<TabelaKarty naglowki={['Pozycja', 'zł']} wiersze={RZIS_KALK} mocne={[5]} />
+
+</div>
+<div>
+
+**Porównawczy (stolarnia)**
+
+<TabelaKarty naglowki={['Pozycja', 'zł']} wiersze={RZIS_POR} mocne={[3]} />
+
+</div>
+</div>
+
+**Jak czytać:** dwie tabele liczą wynik tego samego miesiąca. Pierwsza bierze koszty według funkcji, druga według rodzaju. „Zysk brutto ze sprzedaży” w pierwszej tabeli to nasz wynik na operacji sprzedaży. „Zysk ze sprzedaży” to wynik na sprzedaży. Obie kończą się na {zl(PR.wynSp)} zł. Gdy wyniki się różnią, w zmianie stanu jest błąd.
+
+### Metoda wynikowa
+
+<Ramka kind="polecenie" tytul="Ustal zmianę stanu produktów metodą wynikową">
+1. Weź koszty rodzajowe okresu: saldo Ma konta Rozliczenie kosztów rodzajowych (RKR). To konto z zespołu 4 po Ma zbiera te same koszty, które stoją na kontach kosztów według rodzaju.
+2. Weź koszt własny sprzedaży (KWS).
+3. Zmiana stanu = koszty rodzajowe − KWS.
+4. Plus: **zwiększenie**. Minus: **zmniejszenie**.
+5. Zapisy ze slajdu: KWS przeksięgowujemy na RKR (Wn RKR, Ma KWS). Saldo RKR przenosimy na Wynik finansowy. Zwiększenie: Wn RKR, Ma Wynik finansowy. Zmniejszenie: Wn Wynik finansowy, Ma RKR.
+</Ramka>
+
+Czemu KWS idzie tu na RKR, a w przykładzie ze stołami szedł na Wynik finansowy? W wariancie porównawczym na wynik trafiają koszty rodzajowe. KWS to te same koszty pogrupowane według funkcji, więc nie może trafić na wynik drugi raz. Zamyka się go na RKR. Na wynik idzie tylko różnica: zmiana stanu produktów.
+
+Slajd z wykładu pokazuje oba przypadki. Koszty rodzajowe w obu wynoszą {zl(WYNIKOWA[0].rkr)} zł i stoją po Wn wyniku finansowego.
+
+<Rozwiazanie tytul="Dwa przypadki ze slajdu" zrodlo="konspekt „Produkty”, slajd „Zmiana stanu produktów”">
+<div slot="tresc">
+
+Koszty rodzajowe okresu (saldo Ma RKR): {zl(WYNIKOWA[0].rkr)} zł. Przypadek 1: KWS {zl(WYNIKOWA[0].kws)} zł. Przypadek 2: KWS {zl(WYNIKOWA[1].kws)} zł. Ustal zmianę stanu produktów i zaksięguj ją.
+
+</div>
+
+<div slot="plan">
+
+1. W każdym przypadku odejmujemy KWS od kosztów rodzajowych.
+2. Przeksięgowujemy KWS na RKR, a saldo RKR na wynik.
+3. Sprawdzamy, po której stronie wyniku stanęła zmiana.
+
+</div>
+
+<Krok tytul="Przypadek 1: zwiększenie">
+- {zl(WYNIKOWA[0].rkr)} − {zl(WYNIKOWA[0].kws)} = **+{zl(WYNIKOWA[0].zmiana)}**: zwiększenie stanu produktów.
+- 1) **Wn RKR {zl(WYNIKOWA[0].kws)}**, **Ma KWS {zl(WYNIKOWA[0].kws)}**. 2) **Wn RKR {zl(WYNIKOWA[0].zmiana)}**, **Ma Wynik finansowy {zl(WYNIKOWA[0].zmiana)}**.
+
+<Rzad>
+<KontoT konto={KWS_T} wpisy={WK0.kws} />
+<KontoT konto={RKR_T} wpisy={WK0.rkr} />
+<KontoT konto={WF_T} wpisy={WK0.wf} />
+</Rzad>
+
+**Jak czytać:** „Ob.” na RKR to koszty rodzajowe, a na wyniku — te same koszty przeksięgowane z zespołu 4. Zapis 1 przenosi KWS na RKR. Zapis 2 zeruje RKR i przenosi zwiększenie na Ma wyniku. Wynik obciąża więc {zl(WYNIKOWA[0].rkr)} − {zl(WYNIKOWA[0].zmiana)} = {zl(WYNIKOWA[0].kws)} zł, czyli dokładnie KWS.
+
+<Dlaczego>
+Firma poniosła 4 000 zł kosztów, ale sprzedała tylko to, co kosztowało 3 000 zł. Pozostałe 1 000 zł leży w magazynie. Ta kwota nie powinna zmniejszać wyniku, więc wraca na Ma wyniku.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Przypadek 2: zmniejszenie">
+- {zl(WYNIKOWA[1].rkr)} − {zl(WYNIKOWA[1].kws)} = **{zl(WYNIKOWA[1].zmiana)}**: zmniejszenie stanu produktów.
+- 1) **Wn RKR {zl(WYNIKOWA[1].kws)}**, **Ma KWS {zl(WYNIKOWA[1].kws)}**. 2) **Wn Wynik finansowy {zl(-WYNIKOWA[1].zmiana)}**, **Ma RKR {zl(-WYNIKOWA[1].zmiana)}**.
+
+<Rzad>
+<KontoT konto={KWS_T} wpisy={WK1.kws} />
+<KontoT konto={RKR_T} wpisy={WK1.rkr} />
+<KontoT konto={WF_T} wpisy={WK1.wf} />
+</Rzad>
+
+**Jak czytać:** tym razem KWS jest większy od kosztów rodzajowych. RKR ma saldo Wn {zl(-WYNIKOWA[1].zmiana)}. Zapis 2 po Ma zeruje RKR i dopisuje {zl(-WYNIKOWA[1].zmiana)} po Wn wyniku. Wynik obciąża {zl(WYNIKOWA[1].rkr)} + {zl(-WYNIKOWA[1].zmiana)} = {zl(WYNIKOWA[1].kws)} zł, czyli znowu KWS.
+
+<Dlaczego>
+Firma sprzedała więcej, niż wyprodukowała w tym okresie. Wzięła też wyroby z zapasu z poprzedniego okresu. Ich koszt nie jest w kosztach rodzajowych tego okresu, więc trzeba go dopisać po Wn wyniku.
+</Dlaczego>
+</Krok>
+
+</Rozwiazanie>
+
+### Metoda bilansowa
+
+<Ramka kind="polecenie" tytul="Ustal zmianę stanu produktów metodą bilansową">
+1. Dla każdego składnika weź stan na początek i na koniec: wyroby gotowe (razem z odchyleniami: Wn dodajesz, Ma odejmujesz), produkcja w toku, rozliczenia międzyokresowe kosztów.
+2. Zmiana składnika = stan końcowy − stan początkowy. Plus: zwiększenie. Minus: zmniejszenie.
+3. Zsumuj zmiany ze znakami. Plus: zwiększenie stanu produktów. Minus: zmniejszenie.
+</Ramka>
+
+<Ramka kind="intuicja" tytul="czemu rozliczenia międzyokresowe kosztów">
+Rozliczenia międzyokresowe kosztów (RMK) to koszty już poniesione i ujęte w zespole 4, które dotyczą następnych okresów, np. ubezpieczenie z góry za rok. Są w kosztach rodzajowych tego okresu, ale nie obciążają jeszcze KWS. Tak jak zapas w magazynie, „czekają” na swój okres. Dlatego metoda bilansowa liczy je razem z produktami.
+</Ramka>
+
+<Rozwiazanie tytul="Dwa przykłady ze slajdów" zrodlo="konspekt „Produkty”, slajdy „bilansowa metoda ustalania zmiany stanu produktów”">
+<div slot="tresc">
+
+Dane z ksiąg spółki X w dwóch wariantach. Ustal zmianę stanu produktów.
+
+</div>
+
+<div slot="plan">
+
+1. Liczymy wartość każdego składnika na początek i na koniec. Przy wyrobach doliczamy odchylenia.
+2. Odejmujemy: koniec − początek.
+3. Sumujemy ze znakami.
+
+</div>
+
+<Krok tytul="Przykład 1">
+<TabelaKarty naglowki={['Składnik', 'Początek', 'Koniec', 'Zmiana']} wiersze={tabBil(BIL1)} suma />
+
+**Jak czytać:** wiersz to jeden składnik. Przy wyrobach odchylenia Wn podnoszą wartość, a Ma ją obniżają. Suma: −200 + 50 + 300 = **+{zl(BIL1.razem)}**, czyli zwiększenie.
+
+<Dlaczego>
+Konto Wyroby gotowe urosło (1 600 → 1 700), ale ich rzeczywista wartość spadła (1 800 → 1 600). Odchylenia zmieniły stronę: na początku Wn 200, na końcu Ma 100. Bez odchyleń wyszłoby zwiększenie o 100 zamiast zmniejszenia o 200.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Przykład 2">
+<TabelaKarty naglowki={['Składnik', 'Początek', 'Koniec', 'Zmiana']} wiersze={tabBil(BIL2)} suma />
+
+**Jak czytać:** tak samo. Suma: 1 800 + 1 280 − 800 = **+{zl(BIL2.razem)}**, czyli zwiększenie. Tak jest na slajdzie z rozwiązaniem.
+</Krok>
+
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Zwiększenie stanu produktów **powiększa** wynik w wariancie porównawczym. Nie jest kosztem.
+- Odchylenia od wyrobów zmieniają wartość wyrobów. Ma odejmujesz, Wn dodajesz.
+- Zmiana stanu to koniec − początek, a nie odwrotnie.
+</Ramka>
+
+<a id="polecenie-wf" class="k-anchor"></a>
+
+## Wynik finansowy: od sprzedaży do zysku netto
+
+Wynik na sprzedaży to dopiero pierwszy szczebel. Firma ma jeszcze inne przychody i koszty: kary, odsetki, sprzedaż starej maszyny. Na koniec płaci podatek dochodowy. Konto Wynik finansowy zbiera to wszystko po kolei, szczebel po szczeblu.
+
+<Ramka kind="zapamietaj" tytul="szczeble wyniku finansowego">
+
+| Szczebel | Jak liczysz |
+|---|---|
+| **Wynik na sprzedaży** | kalkulacyjny: przychody ze sprzedaży − KWS. Porównawczy: przychody ze sprzedaży ± zmiana stanu produktów − koszty układu rodzajowego |
+| **Wynik na działalności operacyjnej** | wynik na sprzedaży + pozostałe przychody operacyjne − pozostałe koszty operacyjne |
+| **Wynik finansowy brutto** | wynik na działalności operacyjnej + przychody finansowe − koszty finansowe |
+| **Wynik finansowy netto** | wynik brutto − podatek dochodowy |
+
+**Jak czytać:** idziesz z góry na dół. Każdy szczebel bierze wynik z wiersza wyżej i dokłada jedną grupę przychodów i kosztów. Warianty różnią się tylko pierwszym szczeblem. Od wyniku na sprzedaży w dół liczysz tak samo.
+
+</Ramka>
+
+Na slajdach z zajęć oba warianty są narysowane jako konto Wynik finansowy: koszty po lewej (Dt), przychody po prawej (Ct), a między nimi kreski z nazwami szczebli. Do każdego wariantu dochodzi jeszcze wartość sprzedanych towarów i materiałów (koszt) oraz przychody z ich sprzedaży. W zadaniach poniżej ich nie ma.
+
+<Ramka kind="polecenie" tytul="Ustal wynik finansowy netto w wariancie porównawczym i kalkulacyjnym">
+1. Rozdziel listę z treści na trzy grupy: koszty rodzajowe (zespół 4), koszty według funkcji (zespół 5: koszt wytworzenia sprzedanych, zarządu, sprzedaży) i resztę (pozostałe operacyjne, finansowe, przychody).
+2. **Kalkulacyjny:** KWS = koszt wytworzenia sprzedanych + koszty zarządu + koszty sprzedaży. Wynik na sprzedaży = przychody − KWS.
+3. **Porównawczy:** zmiana stanu = koszty rodzajowe − KWS. Wynik na sprzedaży = przychody + zwiększenie (albo − zmniejszenie) − koszty rodzajowe.
+4. Sprawdź, czy oba wyniki na sprzedaży są równe. Jeśli nie, błąd jest w kroku 1 albo w zmianie stanu.
+5. Dalej wspólnie: + pozostałe przychody operacyjne − pozostałe koszty operacyjne = wynik operacyjny. + przychody finansowe − koszty finansowe = brutto. − podatek dochodowy = netto.
+</Ramka>
+
+<Rozwiazanie tytul="Zadanie 8.4: koszty w dwóch układach" zrodlo="slajd „Zadanie 8.4”">
+<div slot="tresc">
+
+Firma prowadzi koszty w obu układach naraz. Obroty na koniec okresu: koszty zarządu {zl(Z84.kz)}, wynagrodzenia {zl(Z84.wyn)}, ubezpieczenia społeczne i inne świadczenia {zl(Z84.zus)}, koszty sprzedaży {zl(Z84.ks)}, usługi obce {zl(Z84.uo)}, amortyzacja {zl(Z84.am)}, podatki i opłaty {zl(Z84.pod)}, zużycie materiałów i energii {zl(Z84.zuz)}, pozostałe koszty rodzajowe {zl(Z84.poz)}, koszt wytworzenia sprzedanych produktów {zl(Z84.kwsp)}, przychody ze sprzedaży produktów {zl(Z84.prz)}. Ustal sumę kosztów rodzajowych, KWS, zmianę stanu produktów i wynik na sprzedaży.
+
+</div>
+
+<div slot="plan">
+
+1. Wybieramy z listy koszty rodzajowe i je sumujemy. Po to, żeby mieć koszty do wariantu porównawczego.
+2. Liczymy KWS z kosztów według funkcji. To koszty do wariantu kalkulacyjnego.
+3. Zmiana stanu = różnica między nimi.
+4. Wynik na sprzedaży liczymy dwa razy. Gdy wyjdzie to samo, rachunek jest dobry.
+
+</div>
+
+<Krok tytul="Suma kosztów rodzajowych">
+Koszty rodzajowe to wynagrodzenia, ubezpieczenia, usługi obce, amortyzacja, podatki i opłaty, zużycie materiałów i energii, pozostałe:
+
+{zl(Z84.wyn)} + {zl(Z84.zus)} + {zl(Z84.uo)} + {zl(Z84.am)} + {zl(Z84.pod)} + {zl(Z84.zuz)} + {zl(Z84.poz)} = **{zl(Z84.rodz)} zł**.
+
+<Dlaczego>
+Koszty zarządu, koszty sprzedaży i koszt wytworzenia sprzedanych to koszty według funkcji (zespół 5). To te same pieniądze pogrupowane inaczej. Gdyby je dodać do rodzajowych, każda złotówka byłaby policzona dwa razy.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="KWS">
+KWS = {zl(Z84.kwsp)} + {zl(Z84.kz)} + {zl(Z84.ks)} = **{zl(Z84.kws)} zł**.
+
+<Dlaczego>
+KWS to koszt wytworzenia sprzedanych produktów plus koszty okresu: zarządu i sprzedaży.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Zmiana stanu produktów">
+{zl(Z84.rodz)} − {zl(Z84.kws)} = **+{zl(Z84.zmiana)} zł**, czyli zwiększenie.
+
+<Dlaczego>
+Firma poniosła więcej kosztów, niż obciążyło sprzedaż. Różnica została w zapasach produktów: w magazynie albo w produkcji w toku.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Wynik na sprzedaży w obu wariantach">
+- Kalkulacyjny: {zl(Z84.prz)} − {zl(Z84.kws)} = **{zl(Z84.wynSp)} zł**.
+- Porównawczy: {zl(Z84.prz)} + {zl(Z84.zmiana)} − {zl(Z84.rodz)} = **{zl(Z84.wynSpPor)} zł**.
+
+<Dlaczego>
+Oba warianty liczą ten sam wynik. Kalkulacyjny bierze tylko koszty sprzedanych produktów. Porównawczy bierze wszystkie koszty okresu i oddaje to, co zostało w zapasach.
+</Dlaczego>
+</Krok>
+</Rozwiazanie>
+
+<Rozwiazanie tytul="Wynik finansowy netto w dwóch wariantach" zrodlo="zadanie z konspektu: zestawienie obrotów i sald">
+<div slot="tresc">
+
+Zestawienie obrotów i sald na koniec okresu: koszt wytworzenia sprzedanych produktów {zl(ZWF.kwsp)}, koszty finansowe {zl(ZWF.kfin)}, koszty sprzedaży {zl(ZWF.ks)}, koszty zarządu {zl(ZWF.kz)}, pozostałe przychody operacyjne {zl(ZWF.ppo)}, koszty układu rodzajowego {zl(ZWF.rodz)}, przychody ze sprzedaży produktów {zl(ZWF.prz)}, pozostałe koszty operacyjne {zl(ZWF.pko)}. Ustal wynik finansowy netto w wariancie porównawczym i kalkulacyjnym.
+
+</div>
+
+<div slot="plan">
+
+1. Kalkulacyjny: KWS i wynik na sprzedaży.
+2. Porównawczy: zmiana stanu i wynik na sprzedaży. Powinien wyjść ten sam.
+3. Wspólne szczeble: operacyjny, brutto, netto.
+
+</div>
+
+<Krok tytul="Wariant kalkulacyjny: wynik na sprzedaży">
+KWS = {zl(ZWF.kwsp)} + {zl(ZWF.ks)} + {zl(ZWF.kz)} = {zl(ZWF.kws)}. Wynik na sprzedaży = {zl(ZWF.prz)} − {zl(ZWF.kws)} = **{zl(ZWF.wynSp)} zł**.
+</Krok>
+
+<Krok tytul="Wariant porównawczy: wynik na sprzedaży">
+Zmiana stanu = {zl(ZWF.rodz)} − {zl(ZWF.kws)} = +{zl(ZWF.zmiana)}, czyli zwiększenie. Wynik na sprzedaży = {zl(ZWF.prz)} + {zl(ZWF.zmiana)} − {zl(ZWF.rodz)} = **{zl(ZWF.wynSpPor)} zł**.
+
+<Dlaczego>
+Treść nie podaje zmiany stanu. Liczymy ją metodą wynikową: koszty rodzajowe − KWS. Bez niej wynik porównawczy wyszedłby {zl(ZWF.prz)} − {zl(ZWF.rodz)} = {zl(ZWF.prz - ZWF.rodz)} i nie zgadzałby się z kalkulacyjnym.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Wspólne szczeble">
+- Wynik na działalności operacyjnej = {zl(ZWF.wynSp)} + {zl(ZWF.ppo)} − {zl(ZWF.pko)} = **{zl(ZWF.wynOp)} zł**.
+- Wynik finansowy brutto = {zl(ZWF.wynOp)} − {zl(ZWF.kfin)} = **{zl(ZWF.brutto)} zł**. Przychodów finansowych w treści nie ma.
+
+<TabelaKarty naglowki={['Pozycja', 'Kalkulacyjny', 'Porównawczy']} wiersze={TAB_WF} mocne={[]} />
+
+**Jak czytać:** każdy wiersz to jeden szczebel albo jedna pozycja. Kolumny różnią się tylko w pierwszych czterech wierszach. Od wyniku na sprzedaży w dół liczby są takie same.
+
+<Dlaczego typ="umowa">
+Treść nie podaje podatku dochodowego. Wynik netto zapisujemy więc jako {zl(ZWF.brutto)} − podatek dochodowy. Gdyby podatek wynosił np. {zl(ZWF.przykladPodatek)} zł, netto = {zl(ZWF.brutto)} − {zl(ZWF.przykladPodatek)} = {zl(ZWF.przykladNetto)} zł. Na kolokwium bierz podatek z treści.
+</Dlaczego>
+</Krok>
+</Rozwiazanie>
+
+<Ramka kind="pulapka">
+- Kosztów rodzajowych i kosztów według funkcji nie dodaje się do siebie. To te same koszty w dwóch układach.
+- Koszty finansowe nie są w KWS ani w kosztach rodzajowych. Wchodzą dopiero na szczeblu brutto.
+- Pozostałe koszty operacyjne odejmuje się dopiero od wyniku na sprzedaży, a nie od przychodów razem z KWS.
+</Ramka>
+
+<Ramka kind="gdzie">
+Wynik finansowy netto zwiększa kapitał własny, gdy jest zyskiem, i zmniejsza go, gdy jest stratą. Podział zysku (kapitał zapasowy, dywidenda) jest w module „Kapitał własny”.
+</Ramka>
+
+## Ściąga przed kolokwium
+
+<div class="k-sciaga">
+  <div><b>Produkty</b>Gotowe (w magazynie), półprodukty, produkty w toku. Półprodukty + w toku = produkcja niezakończona.</div>
+  <div><b>Dokumenty</b>Pw — przyjęcie z produkcji. Wz — wydanie odbiorcy.</div>
+  <div><b>Koszt wytworzenia</b>Bezpośrednie + uzasadniona część pośrednich produkcji. Bez kosztów zarządu i sprzedaży.</div>
+  <div><b>Jednostki umowne</b>Sztuki w toku · stopień przetworzenia. Koszt jednostki = koszt produkcji : (gotowe + j.u.).</div>
+  <div><b>Rzeczywisty koszt</b>Pw: Wn Wyroby gotowe, Ma Produkcja podstawowa. Wz: Wn KWS, Ma Wyroby gotowe.</div>
+  <div><b>Stały koszt</b>Pw: Wn WG, Ma RKD. Rzeczywisty: Wn RKD, Ma Produkcja podstawowa. Saldo RKD = odchylenie (Wn → Dt, Ma → Ct).</div>
+  <div><b>WNO wyrobów</b>Saldo odchyleń : wyroby po Wn. Odchylenia na sprzedane = WNO · rozchód bez odchyleń (zwykle Wz). Dt: Wn KWS. Ct: Ma KWS.</div>
+  <div><b>KWS</b>Koszt wytworzenia sprzedanych (Wz ± odchylenia) + koszty zarządu + koszty sprzedaży.</div>
+  <div><b>Dwa wyniki</b>Na operacji sprzedaży: przychody − koszt wytworzenia sprzedanych. Na sprzedaży: przychody − KWS.</div>
+  <div><b>Bilans</b>Wyroby: saldo WG ± odchylenia. Zapasy: wyroby + produkcja w toku (+ materiały).</div>
+  <div><b>Wynik finansowy</b>Na sprzedaży → + pozostałe przychody operacyjne − pozostałe koszty operacyjne → + przychody finansowe − koszty finansowe = brutto → − podatek = netto.</div>
+  <div><b>Zmiana stanu</b>Wynikowo: koszty rodzajowe − KWS. Bilansowo: koniec − początek (WG z odchyleniami, w toku, RMK). Plus: zwiększenie.</div>
+  <div><b>Warianty</b>Kalkulacyjny: zespół 5, bez zmiany stanu. Porównawczy: zespół 4 ± zmiana stanu. Wynik ten sam.</div>
+</div>
+
+## Ćwiczenia przed kolokwium
+
+<a id="cwiczenia" class="k-anchor"></a>
+
+<a id="cw-podzial" class="k-anchor"></a>
+
+### Produkty, koszt wytworzenia, produkcja w toku
+
+<Klasyfikator pytanie="Co to za produkt w fabryce mebli na koniec miesiąca?" kategorie={['Produkt gotowy', 'Półprodukt', 'Produkt w toku']} elementy={[
+  { tekst: 'Stoły zmontowane, sprawdzone i przyjęte do magazynu na Pw.', kat: 0, dlaczego: 'Skończone i w magazynie. Można je sprzedać.' },
+  { tekst: 'Blaty, które wydział cięcia skończył i oddał do magazynu. Montaż użyje ich w przyszłym miesiącu.', kat: 1, dlaczego: 'Etap w jednym wydziale jest skończony, ale wyrób nie. To półprodukt.' },
+  { tekst: 'Szafy w połowie lakierowania, które stoją w hali.', kat: 2, dlaczego: 'Zaczęte i niedokończone. Leżą w hali, a nie w magazynie.' },
+  { tekst: 'Krzesła bez obicia, czekające na tapicera w hali.', kat: 2, dlaczego: 'Proces trwa, krzesło nie jest gotowe. Produkt w toku.' },
+  { tekst: 'Komody spakowane do wysyłki w magazynie wyrobów.', kat: 0, dlaczego: 'Gotowe do sprzedaży. Produkt gotowy.' },
+  { tekst: 'Nogi do stołów zrobione na zapas w wydziale tokarskim i złożone w magazynie części.', kat: 1, dlaczego: 'Gotowe na jednym etapie, czekają na dalszą obróbkę. Półprodukt.' },
+]} />
+
+<Klasyfikator pytanie="Czy koszt wchodzi do kosztu wytworzenia wyrobów?" kategorie={['Wchodzi do kosztu wytworzenia', 'Koszt okresu (nie wchodzi)']} elementy={[
+  { tekst: 'Drewno zużyte na konkretne stoły.', kat: 0, dlaczego: 'Materiał bezpośredni. Wchodzi.' },
+  { tekst: 'Płace stolarzy przy stołach z narzutami.', kat: 0, dlaczego: 'Płaca bezpośrednia. Wchodzi.' },
+  { tekst: 'Prąd w hali produkcyjnej przy normalnej pracy.', kat: 0, dlaczego: 'Koszt pośredni produkcji (koszty wydziałowe). Wchodzi.' },
+  { tekst: 'Pensja głównej księgowej.', kat: 1, dlaczego: 'Koszt zarządu. Obciąża okres, nie wyroby.' },
+  { tekst: 'Reklama w internecie.', kat: 1, dlaczego: 'Koszt sprzedaży. Obciąża okres.' },
+  { tekst: 'Transport stołów do sklepu klienta.', kat: 1, dlaczego: 'Koszt sprzedaży. Powstaje dopiero po wyprodukowaniu.' },
+]} />
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Koszt produkcji 12 000 zł. Wyroby gotowe 500 szt., w toku 200 szt. przetworzone w 50%. Ile wynosi koszt jednej jednostki?', opcje: ['17,14 zł', '20 zł', '24 zł'], dobra: 1, dlaczego: 'Jednostki: 500 + 200 · 0,5 = 600. 12 000 : 600 = 20 zł. 17,14 zł wychodzi, gdy doda się 200 szt. w całości (700). 24 zł wychodzi, gdy pominie się produkcję w toku.' },
+  { q: 'Te same dane: ile wynosi produkcja w toku?', opcje: ['2 000 zł', '4 000 zł', '10 000 zł'], dobra: 0, dlaczego: '200 · 0,5 = 100 j.u.; 100 · 20 = 2 000 zł. 4 000 zł to 200 szt. liczone jak gotowe. 10 000 zł to wartość wyrobów gotowych.' },
+  { q: 'Koszty bezpośrednie 8 000 zł, koszty wydziałowe 2 000 zł, koszty zarządu 1 500 zł. Wyprodukowano 400 szt. (bez produkcji w toku). Koszt jednej sztuki:', opcje: ['20 zł', '28,75 zł', '25 zł'], dobra: 2, dlaczego: 'Koszt wytworzenia = 8 000 + 2 000 = 10 000. 10 000 : 400 = 25 zł. Koszty zarządu nie wchodzą (28,75 zł). 20 zł to same koszty bezpośrednie.' },
+  { q: 'Pw wyrobów w rzeczywistym koszcie wytworzenia to:', opcje: ['Wn Wyroby gotowe, Ma Rozliczenie kosztów działalności', 'Wn Wyroby gotowe, Ma Produkcja podstawowa', 'Wn Produkcja podstawowa, Ma Wyroby gotowe'], dobra: 1, dlaczego: 'Wyroby wchodzą do magazynu (Wn), koszt schodzi z produkcji (Ma). Rozliczenie kosztów działalności jest tylko przy koszcie planowanym.' },
+  { q: 'Po Pw na koncie Produkcja podstawowa zostało saldo Wn 3 000 zł. Co to jest?', opcje: ['produkcja w toku', 'koszt własny sprzedaży', 'odchylenie debetowe'], dobra: 0, dlaczego: 'Pw zdjęło koszt skończonych wyrobów. Reszta kosztów dotyczy sztuk niedokończonych: to produkcja w toku.' },
+]} />
+
+<a id="cw-rzeczywisty" class="k-anchor"></a>
+
+### Rzeczywisty koszt wytworzenia
+
+<CwiczenieKsiegowanie konta={KC1} operacje={OC1}>
+Stolarnia wycenia stoły w rzeczywistym koszcie wytworzenia. Obroty: Produkcja podstawowa 18 000 zł, Koszty wydziałowe 6 000 zł, Koszty zarządu 3 000 zł. Zaksięguj operacje.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Wyprodukowano 200 szt. za 60 000 zł, sprzedano 150 szt. za 75 000 zł netto. Ile wynosi Wz?', opcje: ['75 000 zł', '45 000 zł', '60 000 zł'], dobra: 1, dlaczego: 'Sztuka: 60 000 : 200 = 300 zł. Wz: 150 · 300 = 45 000. 75 000 to cena sprzedaży, a Wz wycenia się w koszcie wytworzenia.' },
+  { q: 'Te same dane, koszty zarządu 8 000 zł, koszty sprzedaży 4 000 zł. Wynik na sprzedaży:', opcje: ['18 000 zł', '30 000 zł', '3 000 zł'], dobra: 0, dlaczego: 'KWS = 45 000 + 8 000 + 4 000 = 57 000. 75 000 − 57 000 = 18 000. 30 000 to wynik na operacji sprzedaży (bez kosztów okresu). 3 000 wychodzi, gdy odejmie się cały koszt produkcji 60 000.' },
+  { q: 'Te same dane. Wyroby gotowe na koniec okresu:', opcje: ['45 000 zł', '0 zł', '15 000 zł'], dobra: 2, dlaczego: '60 000 − 45 000 = 15 000, czyli 50 szt. po 300 zł.' },
+  { q: 'Zapis „Wn Koszt własny sprzedaży, Ma Koszty sprzedaży” to:', opcje: ['przeksięgowanie kosztu okresu', 'wydanie wyrobów odbiorcy', 'faktura dla odbiorcy'], dobra: 0, dlaczego: 'Koszty sprzedaży przechodzą na KWS. Wydanie wyrobów to Wn KWS, Ma Wyroby gotowe.' },
+]} />
+
+<a id="cw-staly" class="k-anchor"></a>
+
+### Stały koszt wytworzenia i odchylenia
+
+<CwiczenieKsiegowanie konta={KC2} operacje={OC2}>
+Wyroby w planowanym koszcie 50 zł/szt. Obroty: Produkcja podstawowa 10 500 zł (cała produkcja skończona). Zaksięguj Pw, rzeczywisty koszt, odchylenie, Wz i odchylenia na sprzedane.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Pw w planie 20 000 zł, rzeczywisty koszt tych wyrobów 18 500 zł. Odchylenie:', opcje: ['1 500 zł Dt', '1 500 zł Ct', '18 500 zł Ct'], dobra: 1, dlaczego: '18 500 − 20 000 = −1 500. Minus: wyroby kosztowały mniej niż w planie, więc Ct (Ma konta odchyleń).' },
+  { q: 'Odchylenie Ct na RKD (saldo Ma) księgujesz:', opcje: ['Wn Odchylenia, Ma RKD', 'Wn RKD, Ma Odchylenia', 'Wn KWS, Ma RKD'], dobra: 1, dlaczego: 'Saldo Ma RKD zeruje zapis po Wn RKD. Druga strona to Ma odchyleń: Ct.' },
+  { q: 'Saldo odchyleń 600 zł Dt, wyroby po Wn 30 000 zł, Wz 12 000 zł. Odchylenia na sprzedane:', opcje: ['240 zł', '600 zł', '400 zł'], dobra: 0, dlaczego: 'WNO = 600 : 30 000 = 2%. 2% · 12 000 = 240. 400 zł wychodzi, gdy od mianownika odejmie się Wz (600 : 18 000 · 12 000).' },
+  { q: 'Odchylenia Ct na sprzedane wyroby księgujesz:', opcje: ['Wn KWS, Ma Odchylenia', 'Wn Odchylenia, Ma Wyroby gotowe', 'Wn Odchylenia, Ma KWS'], dobra: 2, dlaczego: 'Ct zmniejsza koszt sprzedanych wyrobów. KWS maleje po Ma, a saldo Ma odchyleń zdejmuje zapis po Wn.' },
+  { q: 'Wyroby gotowe saldo 8 000 zł (plan), odchylenia saldo 160 zł Ct. Wartość wyrobów w bilansie:', opcje: ['8 160 zł', '7 840 zł', '8 000 zł'], dobra: 1, dlaczego: 'Ct obniża wartość: 8 000 − 160 = 7 840. Bilans pokazuje koszt rzeczywisty, a nie plan.' },
+]} />
+
+<a id="cw-ustal" class="k-anchor"></a>
+
+### Zadanie „ustal”
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Produkcja podstawowa: Wn 40 000, Ma 34 000. Produkcja w toku:', opcje: ['6 000 zł', '34 000 zł', '74 000 zł'], dobra: 0, dlaczego: 'Saldo: 40 000 − 34 000 = 6 000 Wn. Po Ma stoi koszt skończonych wyrobów.' },
+  { q: 'RKD: Wn 34 000, Ma 35 000. Odchylenia na wyrobach przyjętych:', opcje: ['1 000 Dt', '1 000 Ct', '34 000 Ct'], dobra: 1, dlaczego: 'Ma (plan) > Wn (rzeczywisty): wyroby kosztowały mniej, więc Ct.' },
+  { q: 'Wz 20 000, odchylenia na sprzedane 400 Dt, koszty zarządu 5 000, koszty sprzedaży 1 000. KWS:', opcje: ['26 000 zł', '25 400 zł', '26 400 zł'], dobra: 2, dlaczego: 'Koszt wytworzenia sprzedanych: 20 000 + 400 = 20 400. KWS: 20 400 + 5 000 + 1 000 = 26 400.' },
+  { q: 'Te same dane, przychody 30 000. Wynik na operacji sprzedaży:', opcje: ['9 600 zł', '3 600 zł', '10 000 zł'], dobra: 0, dlaczego: '30 000 − 20 400 = 9 600. 3 600 to wynik na sprzedaży (z kosztami okresu). 10 000 pomija odchylenia.' },
+  { q: 'Wyroby w bilansie 12 000, produkcja w toku 6 000. Zapasy w bilansie (bez materiałów):', opcje: ['12 000 zł', '18 000 zł', '6 000 zł'], dobra: 1, dlaczego: 'Zapasy to wyroby i produkcja w toku: 12 000 + 6 000.' },
+]} />
+
+<a id="cw-zmiana" class="k-anchor"></a>
+
+### Zmiana stanu produktów
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Koszty rodzajowe 50 000 zł, KWS 42 000 zł. Zmiana stanu produktów:', opcje: ['zmniejszenie 8 000 zł', 'zwiększenie 8 000 zł', 'zwiększenie 92 000 zł'], dobra: 1, dlaczego: '50 000 − 42 000 = +8 000: część kosztów leży w magazynie. Zwiększenie.' },
+  { q: 'Koszty rodzajowe 30 000 zł, KWS 34 000 zł. Zapis zmiany stanu:', opcje: ['Wn Wynik finansowy 4 000, Ma RKR 4 000', 'Wn RKR 4 000, Ma Wynik finansowy 4 000', 'Wn KWS 4 000, Ma RKR 4 000'], dobra: 0, dlaczego: '30 000 − 34 000 = −4 000: zmniejszenie. RKR ma saldo Wn 4 000; zeruje je zapis po Ma, a wynik obciąża Wn.' },
+  { q: 'Wyroby gotowe: początek 2 000, koniec 3 500. Produkcja w toku: początek 1 000, koniec 400. RMK bez zmian. Zmiana stanu:', opcje: ['zwiększenie 2 100 zł', 'zwiększenie 900 zł', 'zmniejszenie 900 zł'], dobra: 1, dlaczego: '+1 500 (wyroby) − 600 (w toku) = +900. 2 100 wychodzi, gdy zmianę produkcji w toku doda się zamiast odjąć.' },
+  { q: 'Wyroby gotowe: początek 5 000 z odchyleniami Wn 500, koniec 5 000 z odchyleniami Ma 200. Zmiana wartości wyrobów:', opcje: ['0 zł', 'zwiększenie 700 zł', 'zmniejszenie 700 zł'], dobra: 2, dlaczego: 'Początek: 5 000 + 500 = 5 500. Koniec: 5 000 − 200 = 4 800. 4 800 − 5 500 = −700. Konto WG się nie zmieniło, ale odchylenia tak.' },
+  { q: 'W wariancie porównawczym zwiększenie stanu produktów:', opcje: ['zmniejsza wynik', 'powiększa wynik', 'nie wpływa na wynik'], dobra: 1, dlaczego: 'Koszty rodzajowe obejmują też to, co leży w magazynie. Zwiększenie stanu „oddaje” tę część, więc wynik rośnie.' },
+]} />
+
+<a id="cw-wf" class="k-anchor"></a>
+
+### Wynik finansowy
+
+<Pytania licznik tag="Ćwiczenia · 5 zadań" tytul="" pytania={[
+  { q: 'Wynagrodzenia 50 000 zł, amortyzacja 10 000 zł, zużycie materiałów 40 000 zł, koszty zarządu 15 000 zł, koszty sprzedaży 5 000 zł, koszt wytworzenia sprzedanych 70 000 zł. Suma kosztów rodzajowych:', opcje: ['120 000 zł', '100 000 zł', '190 000 zł'], dobra: 1, dlaczego: 'Rodzajowe: 50 000 + 10 000 + 40 000 = 100 000. 120 000 zł wychodzi po doliczeniu kosztów zarządu i sprzedaży, a to układ według funkcji. 190 000 zł to wszystko razem: każda złotówka policzona dwa razy.' },
+  { q: 'Te same dane: KWS wynosi:', opcje: ['90 000 zł', '70 000 zł', '100 000 zł'], dobra: 0, dlaczego: 'KWS = 70 000 + 15 000 + 5 000 = 90 000. 70 000 zł to sam koszt wytworzenia sprzedanych, bez kosztów okresu. 100 000 zł to koszty rodzajowe.' },
+  { q: 'Te same dane: zmiana stanu produktów:', opcje: ['zmniejszenie 10 000 zł', 'zwiększenie 30 000 zł', 'zwiększenie 10 000 zł'], dobra: 2, dlaczego: '100 000 − 90 000 = +10 000: zwiększenie. Zmniejszenie wychodzi przy odejmowaniu w złą stronę. 30 000 zł wychodzi, gdy od rodzajowych odejmie się sam koszt wytworzenia sprzedanych (bez zarządu i sprzedaży).' },
+  { q: 'Wynik na sprzedaży 60 000 zł, pozostałe przychody operacyjne 5 000 zł, pozostałe koszty operacyjne 8 000 zł, przychody finansowe 2 000 zł, koszty finansowe 4 000 zł. Wynik brutto:', opcje: ['57 000 zł', '55 000 zł', '79 000 zł'], dobra: 1, dlaczego: 'Operacyjny: 60 000 + 5 000 − 8 000 = 57 000. Brutto: 57 000 + 2 000 − 4 000 = 55 000. 57 000 zł to dopiero wynik operacyjny. 79 000 zł wychodzi, gdy doda się koszty zamiast je odjąć.' },
+  { q: 'Gdzie w wariancie porównawczym stoi zmiana stanu produktów?', opcje: ['przed wynikiem na sprzedaży, obok przychodów i kosztów rodzajowych', 'po wyniku na działalności operacyjnej', 'wśród kosztów i przychodów finansowych'], dobra: 0, dlaczego: 'Zmiana stanu poprawia koszty rodzajowe do kosztów sprzedanych produktów. Dlatego stoi na pierwszym szczeblu, przed wynikiem na sprzedaży.' },
+]} />
+
+## Quiz z teorii
+
+<Pytania licznik pytania={[
+  { q: 'Produkcja niezakończona to:', opcje: ['wyroby gotowe i półprodukty', 'półprodukty i produkty w toku', 'tylko produkty w toku'], dobra: 1, dlaczego: 'Konspekt: produkcja niezakończona = półprodukty + produkty w toku.' },
+  { q: 'Dokument wydania wyrobów odbiorcy to:', opcje: ['Pw', 'Wz', 'Rw'], dobra: 1, dlaczego: 'Wz — wydanie na zewnątrz. Pw to przyjęcie z produkcji, Rw to rozchód materiałów do zużycia.' },
+  { q: 'Do kosztu wytworzenia nie wchodzą:', opcje: ['koszty wydziałowe', 'płace bezpośrednie', 'koszty sprzedaży'], dobra: 2, dlaczego: 'Koszty sprzedaży i zarządu to koszty okresu. Koszty wydziałowe wchodzą (w uzasadnionej części).' },
+  { q: 'Konto „Rozliczenie kosztów działalności” jest potrzebne, gdy wyroby wycenia się:', opcje: ['w koszcie planowanym', 'w koszcie rzeczywistym', 'w cenie sprzedaży'], dobra: 0, dlaczego: 'Na RKD spotyka się wycena planowana (Pw) z rzeczywistą. Przy koszcie rzeczywistym Pw idzie od razu z Produkcji podstawowej.' },
+  { q: 'Saldo Wn konta RKD po zaksięgowaniu rzeczywistego kosztu oznacza:', opcje: ['odchylenie kredytowe', 'produkcję w toku', 'odchylenie debetowe'], dobra: 2, dlaczego: 'Wn (rzeczywisty) > Ma (plan): wyroby kosztowały więcej niż w planie. To odchylenie Dt.' },
+  { q: 'KWS (koszt własny sprzedaży) to:', opcje: ['koszt wytworzenia sprzedanych + koszty zarządu + koszty sprzedaży', 'wartość Wz', 'wszystkie koszty rodzajowe'], dobra: 0, dlaczego: 'Wz to tylko koszt wytworzenia sprzedanych. KWS dokłada koszty okresu.' },
+  { q: 'Wynik na operacji sprzedaży to:', opcje: ['przychody − KWS', 'przychody − koszt wytworzenia sprzedanych produktów', 'przychody − koszty rodzajowe'], dobra: 1, dlaczego: 'Bez kosztów okresu. Przychody − KWS to wynik na sprzedaży.' },
+  { q: 'Wyroby gotowe w bilansie przy koszcie planowanym to:', opcje: ['saldo konta Wyroby gotowe', 'saldo WG ± saldo odchyleń', 'saldo WG + produkcja w toku'], dobra: 1, dlaczego: 'Bilans pokazuje koszt rzeczywisty, więc dodajemy Dt albo odejmujemy Ct. Produkcja w toku to osobny składnik zapasów.' },
+  { q: 'Zmiana stanu produktów występuje w rachunku zysków i strat w wariancie:', opcje: ['kalkulacyjnym', 'porównawczym', 'w obu'], dobra: 1, dlaczego: 'W porównawczym koszty są według rodzaju, więc trzeba je skorygować o zmianę stanu. W kalkulacyjnym koszt sprzedanych już ją uwzględnia.' },
+  { q: 'Metoda bilansowa liczy zmianę stanu produktów z:', opcje: ['różnicy kosztów rodzajowych i KWS', 'stanów końcowych i początkowych wyrobów, produkcji w toku i RMK', 'samego salda Wyrobów gotowych'], dobra: 1, dlaczego: 'Bilansowa porównuje stany. Różnica kosztów rodzajowych i KWS to metoda wynikowa.' },
+]} />
