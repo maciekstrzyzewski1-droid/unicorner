@@ -12,7 +12,7 @@ export const odch = (extra = {}) => ({ id: 'odch', nazwa: 'Odchylenia od cen ewi
 const mat = (sp) => ({ id: 'mat', nazwa: 'Materiały', typ: 'A', ...(sp ? { sp } : {}) });
 const dost = (sp) => ({ id: 'dost', nazwa: 'Rozrachunki z dostawcami', typ: 'P', ...(sp ? { sp } : {}) });
 const VAT = { id: 'vat', nazwa: 'Rozrachunki z tytułu VAT', typ: 'A', rodzaj: 'tu: VAT naliczony do odliczenia' };
-const ZM = { id: 'zm', nazwa: 'Zużycie materiałów', typ: 'K' };
+const ZM = { id: 'zm', nazwa: 'Zużycie materiałów i energii', typ: 'K' };
 
 // Faktura od dostawcy: dwa zapisy (wartość materiałów i VAT), oba Ma Rozrachunki z dostawcami
 const fa = (nr, netto, vat, kto, co) => [
@@ -34,7 +34,7 @@ export const SCHEMAT_RZECZ = [
   ['1', 'Faktura od dostawcy (Fa): wartość materiałów', 'Rozliczenie zakupu materiałów', 'Rozrachunki z dostawcami'],
   ['1', 'Ta sama faktura: VAT', 'Rozrachunki z tytułu VAT', 'Rozrachunki z dostawcami'],
   ['2', 'Przyjęcie materiałów do magazynu (Pz)', 'Materiały', 'Rozliczenie zakupu materiałów'],
-  ['3', 'Wydanie do zużycia (Rw)', 'Zużycie materiałów', 'Materiały'],
+  ['3', 'Wydanie do zużycia (Rw)', 'Zużycie materiałów i energii', 'Materiały'],
 ];
 export const SCHEMAT_EWID = [
   ['1', 'Faktura (Fa): wartość materiałów w cenie nabycia', 'Rozliczenie zakupu materiałów', 'Rozrachunki z dostawcami'],
@@ -42,9 +42,9 @@ export const SCHEMAT_EWID = [
   ['2', 'Przyjęcie do magazynu (Pz) w cenie ewidencyjnej', 'Materiały', 'Rozliczenie zakupu materiałów'],
   ['3 Dt', 'Odchylenie debetowe (nabycie > ewidencyjna)', 'Odchylenia od cen ewidencyjnych', 'Rozliczenie zakupu materiałów'],
   ['3 Ct', 'Odchylenie kredytowe (nabycie < ewidencyjna)', 'Rozliczenie zakupu materiałów', 'Odchylenia od cen ewidencyjnych'],
-  ['4', 'Wydanie do zużycia (Rw) w cenie ewidencyjnej', 'Zużycie materiałów', 'Materiały'],
-  ['5 Dt', 'Odchylenia Dt przypadające na zużycie', 'Zużycie materiałów', 'Odchylenia od cen ewidencyjnych'],
-  ['5 Ct', 'Odchylenia Ct przypadające na zużycie', 'Odchylenia od cen ewidencyjnych', 'Zużycie materiałów'],
+  ['4', 'Wydanie do zużycia (Rw) w cenie ewidencyjnej', 'Zużycie materiałów i energii', 'Materiały'],
+  ['5 Dt', 'Odchylenia Dt przypadające na zużycie', 'Zużycie materiałów i energii', 'Odchylenia od cen ewidencyjnych'],
+  ['5 Ct', 'Odchylenia Ct przypadające na zużycie', 'Odchylenia od cen ewidencyjnych', 'Zużycie materiałów i energii'],
 ];
 
 // ——— Przykład 1: ceny rzeczywiste (cena zakupu), Sp materiałów 40 000 ———

@@ -5,7 +5,7 @@
 // Bez skryptu. Animację robi pudełko nadrzędne (Konta.astro) po atrybutach data-k / data-el / data-od.
 // od: { sp, wpis: { [nr]: krok }, obrWn, obrMa, sk, razem } — od którego kroku element jest widoczny.
 import { zamknij, zl, NBSP, plusStrona, typKonta } from '../../../lib/konta.js';
-interface Konto { id?: string; nazwa: string; typ: 'A' | 'P' | 'K' | 'R'; sp?: number; sp2?: number; ujemne?: boolean; wynik?: boolean; rodzaj?: string }
+interface Konto { id?: string; ob?: { wn?: number; ma?: number }; nazwa: string; typ: 'A' | 'P' | 'K' | 'R'; sp?: number; sp2?: number; ujemne?: boolean; wynik?: boolean; rodzaj?: string }
 interface Wpis { nr: number | string; strona: 'wn' | 'ma'; kwota: number }
 interface Props {
   konto: Konto; wpisy?: Wpis[]; zamkniete?: boolean; znaki?: boolean; od?: any;
@@ -18,7 +18,7 @@ type Kom = { el: string; lbl: string; kw: string; od?: number; zl?: boolean };
 const kol = (s: 'wn' | 'ma'): Kom[] => [
   ...(z.sp && z.spStrona === s ? [{ el: 'sp', lbl: 'Sp.', kw: zl(z.sp), od: od?.sp }] : []),
   ...(z.sp2 && z.spStrona !== s ? [{ el: 'sp2', lbl: 'Sp.', kw: zl(z.sp2), od: od?.sp }] : []),
-  ...wpisy.filter((w) => w.strona === s).map((w) => ({ el: `w-${w.nr}`, lbl: s === 'wn' ? `${w.nr})` : `(${w.nr}`, kw: zl(w.kwota), od: od?.wpis?.[w.nr], zl: oznacz.includes(w.nr) })),
+  ...wpisy.filter((w) => w.strona === s).map((w) => ({ el: `w-${w.nr}`, lbl: w.nr === 'Ob.' ? 'Ob.' : s === 'wn' ? `${w.nr})` : `(${w.nr}`, kw: zl(w.kwota), od: od?.wpis?.[w.nr], zl: oznacz.includes(w.nr) })),
 ];
 const wn = kol('wn'), ma = kol('ma');
 const n = Math.max(wn.length, ma.length, 2);

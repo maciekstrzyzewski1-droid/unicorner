@@ -28,7 +28,8 @@ export const MODULES = [
   { nr: 9, slug: 'srodki-trwale', title: 'Środki trwałe', short: 'Zakup przez środki trwałe w budowie, amortyzacja, ulepszenie, sprzedaż, likwidacja, aktualizacja wyceny i trwała utrata wartości.', status: 'soon', minutes: 75, cwiczenia: 'cwiczenia' },
   { nr: 10, slug: 'materialy', title: 'Materiały', short: 'Dokumenty, FIFO, LIFO i cena przeciętna, rozliczenie zakupu, stałe ceny ewidencyjne, odchylenia i WNO.', status: 'soon', minutes: 75, cwiczenia: 'cwiczenia' },
   { nr: 11, slug: 'koszty', title: 'Koszty', short: 'Układ rodzajowy i funkcjonalny, koszty bezpośrednie i pośrednie, działalność pomocnicza, koszty wydziałowe i koszt wytworzenia.', status: 'soon', minutes: 60, cwiczenia: 'cwiczenia' },
-  { nr: 12, slug: 'wyroby-gotowe', title: 'Wyroby gotowe i wynik', short: 'Wyroby gotowe w rzeczywistym i stałym koszcie wytworzenia, zmiana stanu produktów i wynik finansowy firmy produkcyjnej.', status: 'soon' },
+  { nr: 12, slug: 'wyroby-gotowe', title: 'Wyroby gotowe i wynik', short: 'Produkcja w toku i jednostki umowne, rzeczywisty i planowany koszt wytworzenia, odchylenia, koszt własny sprzedaży, zmiana stanu produktów.', status: 'soon', minutes: 85, cwiczenia: 'cwiczenia' },
+  { nr: 13, slug: 'kapital-wlasny', title: 'Kapitał własny', short: 'Pozycje kapitału w bilansie, SA i sp. z o.o., emisja akcji, akcje własne, kapitał zapasowy i rezerwowy, podział zysku, dywidenda i zaliczka.', status: 'soon', minutes: 60, cwiczenia: 'cwiczenia' },
 ];
 
 // Zadania wskazane na zajęciach przed kolokwium (listopad 2026). Strona kursu pokazuje je na górze

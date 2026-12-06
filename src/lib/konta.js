@@ -9,6 +9,7 @@
 //   sp: saldo początkowe (liczba ≥ 0; strona wynika z typu: A → Wn, P → Ma)
 //   ujemne: true — pasywo „na minusie” (strata z lat ubiegłych): typ 'P', ale saldo stoi po Wn,
 //           strata rośnie po Wn, maleje po Ma, a w bilansie wchodzi do pasywów ze znakiem minus
+//   ob: { wn?, ma? } — obroty sprzed zadania (konspekt: „obroty na kontach są następujące”); wpis „Ob.” bez numeru operacji
 //   wynik: true — konto „Wynik finansowy” (typ 'P'): koszty przenosimy na Wn, przychody na Ma;
 //          saldo Ma = zysk, saldo Wn = strata; w bilansie pasywa ze znakiem (strata z minusem)
 //   obciazenie: true — konto 'K', które nie jest kosztem działalności, tylko obciąża wynik (podatek dochodowy)
@@ -231,7 +232,8 @@ export function opisZamkniecia(konto, z) {
 // pelny: konta to cały bilans (wtedy sprawdzamy, że otwarcie i zamknięcie się bilansują); przy wycinku bilansu — false.
 export function ksieguj(konta, operacje, { pelny = false } = {}) {
   const m = mapa(konta);
-  const wpisy = Object.fromEntries(konta.map((k) => [k.id, []]));
+  // ob: obroty sprzed zadania (np. „Produkcja podstawowa Wn 2 500”) — wpis „Ob.” na start, bez operacji
+  const wpisy = Object.fromEntries(konta.map((k) => [k.id, ['wn', 'ma'].filter((s) => k.ob?.[s]).map((s) => ({ nr: 'Ob.', strona: s, kwota: k.ob[s] }))]));
   for (const op of operacje) {
     if (!(op.kwota > 0)) throw new Error(`konta.js: operacja ${op.nr} — kwota musi być dodatnia`);
     if (op.wn === op.ma) throw new Error(`konta.js: operacja ${op.nr} — to samo konto po obu stronach`);

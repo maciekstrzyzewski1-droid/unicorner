@@ -14,7 +14,7 @@ export const RODZAJE = [
   ['Pozostałe koszty rodzajowe', 'podróże służbowe, ubezpieczenia majątkowe, reprezentacja'],
 ];
 export const FUNKCJE = [
-  ['Koszty działalności podstawowej (produkcja podstawowa)', 'robienie tego, co firma sprzedaje: wyrobów albo usług'],
+  ['Koszty działalności podstawowej (produkcja podstawowa)', 'wytwarzanie wyrobów albo świadczenie usług na sprzedaż'],
   ['Koszty wydziałowe', 'koszty wydziału produkcji, których nie da się przypisać jednemu wyrobowi; na koniec miesiąca przechodzą na produkcję podstawową'],
   ['Koszty działalności pomocniczej', 'wydziały, które obsługują inne wydziały: kotłownia, transport, warsztat remontowy'],
   ['Koszty sprzedaży', 'zbyt: reklama, targi, opakowania do wysyłki, załadunek, prowizje, naprawy gwarancyjne'],
