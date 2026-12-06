@@ -176,9 +176,10 @@ export function zamknij(konto, wpisy) {
   const ma = wpisy.filter((w) => w.strona === 'ma');
   const skl = (str, lista) => [...(sp && sS === str ? [sp] : []), ...(sp2 && sS !== str ? [sp2] : []), ...lista.map((w) => w.kwota)];
   const sklWn = skl('wn', wn), sklMa = skl('ma', ma);
-  const obrWn = sklWn.reduce((a, b) => a + b, 0);
-  const obrMa = sklMa.reduce((a, b) => a + b, 0);
-  const saldo = Math.abs(obrWn - obrMa);
+  const gr = (x) => Math.round(x * 100) / 100; // kwoty z groszami: bez ogonów typu 59471,99999
+  const obrWn = gr(sklWn.reduce((a, b) => a + b, 0));
+  const obrMa = gr(sklMa.reduce((a, b) => a + b, 0));
+  const saldo = gr(Math.abs(obrWn - obrMa));
   // strona salda = strona, która przeważa; zapisujemy je po przeciwnej
   const saldoStrona = obrWn > obrMa ? 'wn' : obrMa > obrWn ? 'ma' : null;
   const wpisSalda = saldoStrona === 'wn' ? 'ma' : saldoStrona === 'ma' ? 'wn' : null;

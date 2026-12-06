@@ -1,0 +1,390 @@
+---
+layout: ../../layouts/Kurs.astro
+kurs: rachunkowosc
+slug: koszty
+wyglad: szeroki
+title: Koszty
+podtytul: układ rodzajowy i układ funkcjonalny (kalkulacyjny)
+description: Koszty od zera – układ rodzajowy (zespół 4) i funkcjonalny (zespół 5), koszty bezpośrednie i pośrednie, koszty wydziałowe, działalność pomocnicza, koszty sprzedaży i zarządu, konto Rozliczenie kosztów rodzajowych. Przykład z wykładu krok po kroku.
+lede: "Ten sam rachunek za prąd można opisać na dwa sposoby: co to za koszt (energia) i gdzie powstał (hala produkcyjna czy biuro zarządu). Księgowość robi jedno i drugie. Tutaj nauczysz się, jak każdy koszt zapisać w obu układach i jak z nich złożyć koszt wytworzenia produktów."
+wymaga: Konto teowe, konta kosztów, lista płac i narzuty, amortyzacja (moduły „Konta wynikowe i wynik finansowy”, „Rozrachunki”, „Środki trwałe”, „Materiały”). Najważniejsze przypominamy na miejscu.
+umiesz:
+  - przypisać koszt do jednej z siedmiu pozycji układu rodzajowego
+  - przypisać koszt do miejsca powstania – produkcji, wydziału, działalności pomocniczej, sprzedaży albo zarządu
+  - odróżnić koszt bezpośredni od pośredniego
+  - zaksięgować koszt jednocześnie w zespole 4 i w zespole 5 przez „Rozliczenie kosztów rodzajowych”
+  - przeksięgować koszty wydziałowe i policzyć koszt wytworzenia produktów
+---
+
+import Ramka from '../../components/kurs/Ramka.astro';
+import Rozwiazanie from '../../components/kurs/Rozwiazanie.astro';
+import Krok from '../../components/kurs/Krok.astro';
+import Dlaczego from '../../components/kurs/Dlaczego.astro';
+import Pytania from '../../components/kurs/Pytania.astro';
+import Polecenia from '../../components/kurs/Polecenia.astro';
+import Klasyfikator from '../../components/kurs/Klasyfikator.astro';
+import Konta from '../../components/kurs/konta/Konta.astro';
+import CwiczenieKsiegowanie from '../../components/kurs/konta/CwiczenieKsiegowanie.astro';
+import TabelaKarty from '../../components/kurs/TabelaKarty.astro';
+import { zl } from '../../lib/konta.js';
+import { RODZAJE, FUNKCJE, P1, NARZ, ENERGIA, POTRACENIA, K1A, O1A, R1A, SUMA_RODZ, K1B, O1B, R1B, KW_SUMA, PP_SUMA, KZ_SUMA, PP_BEZP, TAB_P1, TAB_KW, SLAJD, KC, OC } from '../../lib/koszty-zadania.js';
+
+## Po co to jest
+
+Piekarnia dostaje rachunek za prąd na 3 000 zł. Właściciel pyta: „Ile wydajemy na energię?”. Kierownik produkcji pyta co innego: „Ile kosztuje nas upieczenie chleba?”. Część prądu zjadły piece, a część komputery w biurze. Na pierwsze pytanie odpowiada **układ rodzajowy**: co to za koszt. Na drugie **układ funkcjonalny**: gdzie i po co ten koszt powstał.
+
+Większość firm produkcyjnych prowadzi oba układy naraz. Każdy koszt zapisuje więc dwa razy: raz według rodzaju (zespół 4 planu kont), raz według miejsca (zespół 5). Na kolokwium dostajesz listę kosztów i masz je zaksięgować w obu układach, a na koniec przeksięgować koszty wydziałowe i podać koszt wytworzenia.
+
+## Co będzie na kolokwium
+
+<Polecenia items={[
+  { polecenie: 'Do której pozycji układu rodzajowego należy koszt?', jak: 'Siedem pozycji: amortyzacja, zużycie materiałów i energii, usługi obce, podatki i opłaty, wynagrodzenia, ubezpieczenia społeczne i inne świadczenia, pozostałe. Pytasz: co to za koszt?', przepis: 'polecenie-rodzajowy', cwiczenia: 'cw-rodzaje', zrodlo: 'konspekt „Układ rodzajowy i układ funkcjonalno-kalkulacyjny”, s. 1' },
+  { polecenie: 'Gdzie powstał koszt? Bezpośredni czy pośredni?', jak: 'Pytasz: po co i gdzie? Produkcja (bezpośredni albo wydziałowy), działalność pomocnicza, sprzedaż, zarząd.', przepis: 'polecenie-funkcjonalny', cwiczenia: 'cw-miejsca', zrodlo: 'konspekt, s. 1–3' },
+  { polecenie: 'Zaksięguj koszty w układzie rodzajowym i funkcjonalnym', jak: 'Zespół 4: Wn konto rodzaju, Ma konto bilansowe. Zespół 5: Wn konto miejsca, Ma Rozliczenie kosztów rodzajowych. Ta sama kwota w obu.', przepis: 'polecenie-oba', cwiczenia: 'cw-ksiegowanie', zrodlo: 'konspekt, Przykład 1' },
+  { polecenie: 'Przeksięguj koszty wydziałowe. Ile wynosi koszt wytworzenia produktów?', jak: 'Saldo kosztów wydziałowych: Wn Produkcja podstawowa, Ma Koszty wydziałowe. Koszt wytworzenia = koszty bezpośrednie + pośrednie.', przepis: 'polecenie-wydzialowe', cwiczenia: 'cw-wydzialowe', zrodlo: 'konspekt, s. 1 i Przykład 1, operacja 11' },
+]} />
+
+<a id="polecenie-rodzajowy" class="k-anchor"></a>
+
+## Układ rodzajowy: co to za koszt
+
+<Ramka kind="zapamietaj" tytul="układ rodzajowy (zespół 4)">
+Koszt dzielisz według tego, **co firma zużyła albo za co zapłaciła**. Nie ma znaczenia, gdzie w firmie to się stało. Na wykładzie jest siedem pozycji.
+</Ramka>
+
+<TabelaKarty naglowki={['Pozycja', 'Co do niej należy']} wiersze={RODZAJE} mocne={[0]} />
+
+**Jak czytać:** wiersz to jedno konto w zespole 4. Kolumna po prawej daje typowe przykłady. Każdy koszt trafia do dokładnie jednej pozycji. Suma siedmiu kont to wszystkie koszty działalności w miesiącu.
+
+<Ramka kind="pulapka">
+- Naprawa windy przez zewnętrzną firmę to **usługi obce**, a nie zużycie materiałów. Liczy się, za co płacisz: za usługę.
+- Składki pracodawcy (narzuty) to **ubezpieczenia społeczne i inne świadczenia**, a nie wynagrodzenia.
+- Energia jest razem z materiałami: **zużycie materiałów i energii**.
+- VAT do odliczenia i podatek dochodowy nie są kosztem rodzajowym. Kosztem są **podatki i opłaty**, np. podatek od nieruchomości.
+</Ramka>
+
+<a id="polecenie-funkcjonalny" class="k-anchor"></a>
+
+## Układ funkcjonalny: gdzie i po co
+
+<Ramka kind="zapamietaj" tytul="układ funkcjonalny (zespół 5)">
+Koszt dzielisz według **miejsca powstania i celu**: czy służy produkcji, obsłudze innych wydziałów, sprzedaży, czy kierowaniu firmą. Na wykładzie są cztery grupy: koszty działalności podstawowej, koszty działalności pomocniczej, koszty sprzedaży, koszty zarządu.
+</Ramka>
+
+<TabelaKarty naglowki={['Konto', 'Co zbiera']} wiersze={FUNKCJE} mocne={[0]} />
+
+**Jak czytać:** wiersz to konto w zespole 5. „Koszty wydziałowe” to część kosztów działalności podstawowej: zbierają je osobno tylko na chwilę, do końca miesiąca.
+
+### Koszt bezpośredni i pośredni
+
+<Ramka kind="zapamietaj" tytul="bezpośredni czy pośredni">
+- **Koszt bezpośredni** da się przypisać konkretnemu wyrobowi od razu, bez dzielenia. Przykład: deski zużyte na ten stół, płaca stolarza, który go robił. Idzie od razu na **Produkcję podstawową**.
+- **Koszt pośredni** dotyczy całego wydziału, wielu wyrobów naraz. Przykład: prąd w hali, amortyzacja maszyn, płaca brygadzisty. Idzie najpierw na **Koszty wydziałowe**, a na koniec miesiąca w całości na Produkcję podstawową.
+</Ramka>
+
+<Ramka kind="intuicja" tytul="pytanie kontrolne">
+Czy wiesz, na który wyrób poszedł ten koszt, bez dzielenia go według jakiegoś klucza? Tak: bezpośredni. Nie: pośredni.
+</Ramka>
+
+### Działalność pomocnicza
+
+Niektóre wydziały nic nie sprzedają klientom. Obsługują inne wydziały tej samej firmy. To **działalność pomocnicza**. Na wykładzie są takie przykłady:
+
+- wydziały energetyczne: elektrownia, transformatorownia, kotłownia, gazownia;
+- wydziały transportowe: transport kolejowy, samochodowy, wodny;
+- wydziały remontowe;
+- wydziały wytwórcze: prototypy, narzędzia;
+- wydziały, które robią opakowania do własnych wyrobów;
+- wydziały badawcze: laboratoria, ośrodki przetwarzania danych, biura konstrukcyjne;
+- usługi bytowe: stołówka zakładowa, ośrodek wczasowy, kolonie.
+
+<Ramka kind="granica" tytul="kiedy wydzielić działalność pomocniczą">
+Osobne konto ma sens, gdy:
+
+- da się zmierzyć, ile usług wydział wykonał i dla kogo (np. ile kWh dla której hali);
+- wydział obsługuje wiele komórek firmy, a czasem też klientów z zewnątrz;
+- jego koszty są wysokie i się wahają.
+
+Gdy tego nie ma, koszty małej kotłowni idą od razu do kosztów wydziałowych albo kosztów zarządu.
+</Ramka>
+
+### Koszty sprzedaży i koszty zarządu
+
+| Koszty sprzedaży — zbyt | Koszty zarządu — firma jako całość |
+|---|---|
+| reklama, udział w targach | wynagrodzenie kierownictwa i pracowników zarządu |
+| opakowania do transportu | podróże służbowe |
+| załadunek, wyładunek, przeładunek | łączność, materiały biurowe, reprezentacja |
+| prowizje pośredników | podatki i ubezpieczenia niezwiązane z produkcją |
+| naprawy gwarancyjne | utrzymanie budynków ogólnych, ochrona, samochody służbowe |
+
+**Jak czytać:** lewa kolumna to koszty, które powstają, bo firma sprzedaje. Prawa to koszty, które powstają, bo firma w ogóle działa. Konspekt dzieli koszty zarządu na **ogólno-administracyjne** (ludzie i biuro: pierwsze cztery wiersze) i **ogólno-gospodarcze** (utrzymanie całej firmy: ostatni wiersz, a także racjonalizacja i wynalazczość).
+
+<Ramka kind="pulapka">
+- Reklama jest na liście kosztów sprzedaży, a reklama firmy jako całości bywa kosztem zarządu. W zadaniu decyduje opis: reklama produktu to sprzedaż.
+- Pensja kierownika wydziału produkcji to koszt **wydziałowy**, a nie koszt zarządu. Zarząd to kierownictwo całej firmy.
+</Ramka>
+
+<a id="polecenie-oba" class="k-anchor"></a>
+
+## Księgowanie w obu układach
+
+Każdy koszt zapisujesz dwa razy, tą samą kwotą.
+
+<TabelaKarty naglowki={['Układ', 'Wn', 'Ma']} wiersze={[
+  ['rodzajowy (zespół 4)', 'konto rodzaju, np. Wynagrodzenia', 'konto, z którego koszt wynika, np. Rozrachunki z tytułu wynagrodzeń, Materiały, Dostawcy, Umorzenie'],
+  ['funkcjonalny (zespół 5)', 'konto miejsca, np. Produkcja podstawowa, Koszty zarządu', 'Rozliczenie kosztów rodzajowych'],
+]} />
+
+**Jak czytać:** pierwszy wiersz to zwykły zapis kosztu. Drugi to jego „kopia” w podziale na miejsca. Konto **Rozliczenie kosztów rodzajowych** (RKR) jest tylko po to, żeby zapis w zespole 5 miał swoje Ma. Po Ma zbiera więc tę samą sumę, którą mają wszystkie konta zespołu 4.
+
+<Ramka kind="botak" tytul="po co dwa zapisy">
+Tak jest na wykładzie (schemat z kontem „Rozliczenie kosztów rodzajowych”). Zasada: suma kosztów zespołu 4 = saldo Ma RKR = suma kosztów zespołu 5. Gdy te trzy liczby się nie zgadzają, w zapisach jest błąd.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Zaksięguj koszt w obu układach">
+1. Ustal rodzaj kosztu: co firma zużyła albo za co zapłaciła. Zapis: **Wn konto rodzaju, Ma konto bilansowe** (Materiały, Dostawcy, Rozrachunki z tytułu wynagrodzeń, Umorzenie…). VAT z faktury idzie osobno na Rozrachunki z tytułu VAT.
+2. Ustal miejsce: produkcja (bezpośredni → Produkcja podstawowa, pośredni → Koszty wydziałowe), działalność pomocnicza, sprzedaż, zarząd.
+3. Gdy koszt dotyczy kilku miejsc, podziel go według danych z zadania (procenty, kwoty).
+4. Zapis: **Wn konto miejsca (każde osobno), Ma Rozliczenie kosztów rodzajowych** (suma).
+5. Sprawdź: części z kroku 3 sumują się do kwoty z kroku 1.
+</Ramka>
+
+<Rozwiazanie tytul="Koszty miesiąca w obu układach" zrodlo="konspekt „Układ rodzajowy i układ funkcjonalno-kalkulacyjny”, Przykład 1">
+<div slot="tresc">
+
+Koszty w układzie rodzajowym i kalkulacyjnym, materiały w cenach rzeczywistych. Salda: Środki trwałe 120 000 zł, Umorzenie środków trwałych 76 000 zł, Materiały 90 000 zł.
+
+1. Rw: do zużycia 1 000 szt. materiałów bezpośrednich po 10 zł.
+2. Rw: środki czystości 200 zł, w tym zarząd 50 zł, wydział produkcji podstawowej 150 zł.
+3. Faktura za materiały biurowe zużyte w zarządzie: 550 zł + VAT 126,50 zł = 676,50 zł.
+4. Faktura za naprawę windy: 1 500 zł + VAT 345 zł = 1 845 zł.
+5. Faktura od zakładu telekomunikacyjnego: 2 000 zł + VAT 460 zł = 2 460 zł.
+6. Faktura od zakładu energetycznego: 20 000 zł + VAT 4 600 zł = 24 600 zł. Energię rozliczono: 80% wydział produkcji podstawowej, 20% komórki administracyjno-gospodarcze.
+7. Wynagrodzenia 20 000 zł: bezpośrednio produkcyjni 12 000 zł, pośrednio produkcyjni 4 500 zł, zarząd 3 500 zł.
+8. Potrącenia z listy płac: zaliczka na podatek 2 600 zł, składki na ubezpieczenia społeczne i zdrowotne 4 962 zł.
+9. Narzuty pracodawcy (18,61%) 3 722 zł: bezpośrednio produkcyjni 2 233,20 zł, pośrednio produkcyjni 837,45 zł, zarząd 651,35 zł.
+10. Pk: amortyzacja za grudzień 1 500 zł: maszyny produkcyjne 1 000 zł, środki trwałe zarządu 500 zł.
+11. Pk: przeksięgowano koszty wydziałowe: … zł.
+
+</div>
+
+<div slot="plan">
+
+1. Dla każdej operacji ustalamy rodzaj (zespół 4) i miejsce (zespół 5). Zbieramy to w jednej tabeli.
+2. Księgujemy zespół 4 razem z kontami bilansowymi.
+3. Księgujemy zespół 5 z kontem „Rozliczenie kosztów rodzajowych”.
+4. Operacja 8 to nie koszt: potrącenia tylko dzielą dług wobec pracownika. Jest tylko w zespole 4 (na kontach bilansowych).
+5. Na koniec przeksięgowujemy koszty wydziałowe i sprawdzamy, czy oba układy dają tę samą sumę.
+
+</div>
+
+<Krok tytul="Rodzaj i miejsce każdego kosztu">
+<TabelaKarty naglowki={['Nr', 'Koszt', 'Rodzaj (zespół 4)', 'Kwota', 'Miejsce (zespół 5)']} wiersze={TAB_P1} />
+
+**Jak czytać:** wiersz to jedna operacja z kosztem. Kolumna „Rodzaj” mówi, na które konto zespołu 4 idzie cała kwota. Ostatnia kolumna mówi, jak ta sama kwota dzieli się między konta zespołu 5. Operacji 8 i 11 tu nie ma: 8 to nie koszt, a 11 to przeksięgowanie.
+
+<Dlaczego>
+- 1) Materiały bezpośrednie: wiadomo, do którego wyrobu idą. Produkcja podstawowa.
+- 2) Środki czystości w hali są pośrednie: myje się całą halę, a nie jeden wyrób. Koszty wydziałowe.
+- 4) Konspekt nie mówi, gdzie stoi winda. Przyjmujemy budynek ogólny firmy, czyli koszty zarządu (ogólno-gospodarcze). W innym zadaniu decyduje opis.
+- 6) Prąd w hali jest pośredni: 80% · 20 000 = {zl(ENERGIA.prod)} na koszty wydziałowe. 20% · 20 000 = {zl(ENERGIA.zarz)} na koszty zarządu.
+- 7) i 9) Pracownicy bezpośrednio produkcyjni: Produkcja podstawowa. Pośrednio produkcyjni (brygadzista, magazynier wydziałowy): koszty wydziałowe.
+- 10) Amortyzacja maszyn dotyczy całej hali, więc to koszt wydziałowy.
+</Dlaczego>
+<Dlaczego typ="umowa">
+Narzuty to 18,61% od płac: 12 000 · 18,61% = {zl(NARZ.prod)}, 4 500 · 18,61% = {zl(NARZ.posr)}, 3 500 · 18,61% = {zl(NARZ.zarz)}. W module „Rozrachunki” było 20,48%. Stawka wypadkowa i Fundusz Pracy zależą od firmy i roku. W zadaniu bierzesz tę z treści.
+</Dlaczego>
+</Krok>
+
+<Krok tytul="Zespół 4: koszty według rodzaju">
+- 1) **Wn Zużycie materiałów i energii 10 000**, **Ma Materiały 10 000**.
+- 2) **Wn Zużycie materiałów i energii 200**, **Ma Materiały 200**.
+- 3) **Wn Zużycie materiałów i energii 550**, **Wn VAT 126,50**, **Ma Dostawcy 676,50**.
+- 4) **Wn Usługi obce 1 500**, **Wn VAT 345**, **Ma Dostawcy 1 845**.
+- 5) **Wn Usługi obce 2 000**, **Wn VAT 460**, **Ma Dostawcy 2 460**.
+- 6) **Wn Zużycie materiałów i energii 20 000**, **Wn VAT 4 600**, **Ma Dostawcy 24 600**.
+- 7) **Wn Wynagrodzenia 20 000**, **Ma Rozrachunki z tytułu wynagrodzeń 20 000**.
+- 8) **Wn Rozrachunki z tytułu wynagrodzeń {zl(POTRACENIA.zaliczka + POTRACENIA.skladki)}**, **Ma Rozrachunki publicznoprawne** {zl(POTRACENIA.zaliczka)} i {zl(POTRACENIA.skladki)}.
+- 9) **Wn Ubezpieczenia społeczne i inne świadczenia 3 722**, **Ma Rozrachunki publicznoprawne 3 722**.
+- 10) **Wn Amortyzacja 1 500**, **Ma Umorzenie środków trwałych 1 500**.
+
+<Dlaczego>
+Materiały biurowe z operacji 3 nie przeszły przez magazyn: kupione i od razu zużyte. Dlatego idą prosto na „Zużycie materiałów i energii”, bez konta „Materiały”.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K1A} operacje={O1A}>
+układ rodzajowy. Każde „T” to jedno konto. Pięć kont kosztów na dole to zespół 4. Ich salda razem: {zl(R1A.zam.zm.saldo)} + {zl(R1A.zam.uo.saldo)} + {zl(R1A.zam.wyn.saldo)} + {zl(R1A.zam.usw.saldo)} + {zl(R1A.zam.am.saldo)} = **{zl(SUMA_RODZ)}** zł. Liczba po kropce to część operacji, np. 3.1 wartość, 3.2 VAT.
+</Konta>
+
+<Krok tytul="Zespół 5: koszty według miejsca">
+Każdy koszt z tabeli wyżej idzie teraz na konto miejsca: **Wn Produkcja podstawowa / Koszty wydziałowe / Koszty zarządu**, **Ma Rozliczenie kosztów rodzajowych**. Gdy koszt dzieli się na kilka miejsc, każda część ma osobny zapis z literą (np. 2a, 2b).
+
+<Dlaczego>
+Kwoty są te same co w zespole 4, tylko pocięte według miejsc. Dlatego Ma RKR rośnie dokładnie o tyle, ile przybyło kosztów rodzajowych.
+</Dlaczego>
+</Krok>
+
+<Konta konta={K1B} operacje={O1B}>
+układ funkcjonalny. Konto „Rozliczenie kosztów rodzajowych” zbiera po Ma wszystkie koszty: {zl(SUMA_RODZ)} zł, tyle samo co zespół 4. Ostatni zapis (11) przenosi koszty wydziałowe na produkcję podstawową.
+</Konta>
+
+</Rozwiazanie>
+
+<a id="polecenie-wydzialowe" class="k-anchor"></a>
+
+## Koszty wydziałowe i koszt wytworzenia
+
+Na koniec miesiąca koszty wydziałowe przechodzą w całości na Produkcję podstawową. Tam łączą się z kosztami bezpośrednimi. Razem dają **koszt wytworzenia produktów**.
+
+<Ramka kind="zapamietaj" tytul="rachunek kosztów pełnych">
+Koszt wytworzenia = koszty bezpośrednie + koszty pośrednie (wydziałowe).
+
+Na slajdzie z wykładu: bezpośrednie {zl(SLAJD.bezp)} zł, pośrednie {zl(SLAJD.posr)} zł. Zapis (1): **Wn Produkcja podstawowa {zl(SLAJD.posr)}, Ma Koszty wydziałowe {zl(SLAJD.posr)}**. Na Produkcji podstawowej stoi {zl(SLAJD.bezp)} + {zl(SLAJD.posr)} = **{zl(SLAJD.bezp + SLAJD.posr)} zł**. Ta kwota dzieli się potem na wyroby gotowe i produkcję w toku. O tym jest moduł „Wyroby gotowe i wynik”.
+</Ramka>
+
+<Ramka kind="polecenie" tytul="Przeksięguj koszty wydziałowe">
+1. Zsumuj wszystko po Wn „Kosztów wydziałowych”. To ich saldo.
+2. Zapis: **Wn Produkcja podstawowa, Ma Koszty wydziałowe** — całe saldo.
+3. Koszty wydziałowe mają teraz saldo 0.
+4. Koszt wytworzenia = saldo Produkcji podstawowej (bezpośrednie + przeksięgowane pośrednie).
+5. Sprawdzenie: Produkcja podstawowa + Koszty zarządu (+ sprzedaży, + pomocnicza) = suma kosztów zespołu 4.
+</Ramka>
+
+<Rozwiazanie tytul="Operacja 11 i sprawdzenie" zrodlo="konspekt „Układ rodzajowy i układ funkcjonalno-kalkulacyjny”, Przykład 1, operacja 11">
+<div slot="tresc">
+
+Dokończ Przykład 1: przeksięguj koszty wydziałowe, policz koszt wytworzenia i sprawdź zgodność obu układów.
+
+</div>
+
+<div slot="plan">
+
+1. Wypisujemy wszystko, co trafiło na Koszty wydziałowe.
+2. Przeksięgowujemy sumę na Produkcję podstawową.
+3. Porównujemy sumy obu układów.
+
+</div>
+
+<Krok tytul="Saldo kosztów wydziałowych">
+<TabelaKarty naglowki={['Nr', 'Koszt', 'Na koszty wydziałowe']} wiersze={TAB_KW} />
+
+**Jak czytać:** wiersz to jedna operacja, która trafiła na Koszty wydziałowe. Suma: 150 + 16 000 + 4 500 + 837,45 + 1 000 = **{zl(KW_SUMA)}**.
+
+11) **Wn Produkcja podstawowa {zl(KW_SUMA)}**, **Ma Koszty wydziałowe {zl(KW_SUMA)}**.
+</Krok>
+
+<Krok tytul="Koszt wytworzenia i sprawdzenie">
+- Koszty bezpośrednie: 10 000 + 12 000 + {zl(NARZ.prod)} = {zl(PP_BEZP)}.
+- Koszt wytworzenia: {zl(PP_BEZP)} + {zl(KW_SUMA)} = **{zl(PP_SUMA)}**.
+- Koszty zarządu: 50 + 550 + 1 500 + 2 000 + 4 000 + 3 500 + {zl(NARZ.zarz)} + 500 = **{zl(KZ_SUMA)}**.
+- Zespół 5 razem: {zl(PP_SUMA)} + {zl(KZ_SUMA)} = **{zl(SUMA_RODZ)}**. Zespół 4 razem: **{zl(SUMA_RODZ)}**. Saldo Ma RKR: **{zl(R1B.zam.rkr.saldo)}**. Wszystko się zgadza.
+
+<Dlaczego>
+Oba układy opisują te same koszty, tylko pocięte inaczej. Suma musi być ta sama. Gdyby się różniła, któryś koszt trafił tylko do jednego układu albo został podzielony z błędem.
+</Dlaczego>
+</Krok>
+
+</Rozwiazanie>
+
+<Ramka kind="podobny" tytul="materiały z Przykładu 4.8 w układzie funkcjonalnym">
+W module „Materiały” zużycie 60 000 zł zapisaliśmy tylko w zespole 4. Slajd z rozwiązaniem pokazuje też zespół 5:
+
+- 6b) **Wn Produkcja podstawowa 58 000**, **Wn Koszty zarządu 2 000**, **Ma Rozliczenie kosztów rodzajowych 60 000**.
+- 7b) Odchylenia Ct zmniejszają koszt także w zespole 5: **Wn Rozliczenie kosztów rodzajowych 6 600**, **Ma Produkcja podstawowa 6 380**, **Ma Koszty zarządu 220**.
+
+Zmniejszenie kosztu rodzajowego (Ma Zużycie materiałów) zmniejsza też RKR, dlatego tu RKR stoi po Wn.
+</Ramka>
+
+<Ramka kind="gdzie">
+Z dwóch układów kosztów wyrastają dwa warianty rachunku zysków i strat: **porównawczy** (koszty według rodzaju) i **kalkulacyjny** (koszty według funkcji). Oba są w module „Wyroby gotowe i wynik”, razem z podziałem Produkcji podstawowej na wyroby gotowe i produkcję w toku.
+</Ramka>
+
+## Ściąga przed kolokwium
+
+<div class="k-sciaga">
+  <div><b>Układ rodzajowy (zespół 4)</b>Amortyzacja, zużycie materiałów i energii, usługi obce, podatki i opłaty, wynagrodzenia, ubezpieczenia społeczne i inne świadczenia, pozostałe koszty rodzajowe.</div>
+  <div><b>Układ funkcjonalny (zespół 5)</b>Działalność podstawowa (+ koszty wydziałowe), działalność pomocnicza, koszty sprzedaży, koszty zarządu.</div>
+  <div><b>Bezpośredni / pośredni</b>Bezpośredni: wiadomo, który wyrób, → Produkcja podstawowa. Pośredni: cały wydział, → Koszty wydziałowe.</div>
+  <div><b>Zapis w obu układach</b>Zespół 4: Wn rodzaj, Ma konto bilansowe. Zespół 5: Wn miejsce, Ma Rozliczenie kosztów rodzajowych.</div>
+  <div><b>Kontrola</b>Suma zespołu 4 = saldo Ma RKR = suma zespołu 5.</div>
+  <div><b>Koszty wydziałowe</b>Koniec miesiąca: Wn Produkcja podstawowa, Ma Koszty wydziałowe (całe saldo).</div>
+  <div><b>Koszt wytworzenia</b>Bezpośrednie + pośrednie (wydziałowe). Nie wchodzą: koszty zarządu i sprzedaży.</div>
+  <div><b>Nie koszt</b>VAT do odliczenia, potrącenia z listy płac, podatek dochodowy.</div>
+</div>
+
+## Ćwiczenia przed kolokwium
+
+<a id="cwiczenia" class="k-anchor"></a>
+
+<a id="cw-rodzaje" class="k-anchor"></a>
+
+### Układ rodzajowy
+
+<Klasyfikator pytanie="Do której pozycji układu rodzajowego należy koszt?" kategorie={['Amortyzacja', 'Zużycie materiałów i energii', 'Usługi obce', 'Podatki i opłaty', 'Wynagrodzenia', 'Ubezpieczenia społeczne i inne świadczenia', 'Pozostałe koszty rodzajowe']} elementy={[
+  { tekst: 'Faktura od firmy sprzątającej biuro.', kat: 2, dlaczego: 'Firma płaci innej firmie za usługę.' },
+  { tekst: 'Rachunek za gaz w kotłowni.', kat: 1, dlaczego: 'Gaz to energia, a energia jest razem z materiałami.' },
+  { tekst: 'Podatek od nieruchomości za halę.', kat: 3, dlaczego: 'Podatek, który jest kosztem firmy. Nie mylić z VAT-em i podatkiem dochodowym.' },
+  { tekst: 'Składka emerytalna płacona przez pracodawcę.', kat: 5, dlaczego: 'Narzut pracodawcy. Wynagrodzenia to tylko płaca brutto.' },
+  { tekst: 'Miesięczny odpis od wartości maszyny.', kat: 0, dlaczego: 'Zużycie środka trwałego to amortyzacja.' },
+  { tekst: 'Płaca brutto z listy płac.', kat: 4, dlaczego: 'Wynagrodzenie brutto. Potrącenia z niego nie zmieniają kosztu.' },
+  { tekst: 'Dieta i bilet za delegację handlowca.', kat: 6, dlaczego: 'Podróże służbowe to pozostałe koszty rodzajowe.' },
+  { tekst: 'Naprawa windy przez serwis zewnętrzny.', kat: 2, dlaczego: 'Płacisz za usługę, nie za materiał. Usługi obce.' },
+]} />
+
+<a id="cw-miejsca" class="k-anchor"></a>
+
+### Miejsce powstania kosztu
+
+<Klasyfikator pytanie="Gdzie powstał ten koszt w zakładzie meblarskim?" kategorie={['Produkcja podstawowa (bezpośredni)', 'Koszty wydziałowe (pośredni)', 'Działalność pomocnicza', 'Koszty sprzedaży', 'Koszty zarządu']} elementy={[
+  { tekst: 'Płyta wiórowa zużyta na szafę według zlecenia.', kat: 0, dlaczego: 'Wiadomo, do której szafy poszła. Koszt bezpośredni.' },
+  { tekst: 'Pensja brygadzisty hali produkcyjnej.', kat: 1, dlaczego: 'Brygadzista pilnuje całej hali, nie jednej szafy. Koszt pośredni.' },
+  { tekst: 'Amortyzacja pił w hali produkcyjnej.', kat: 1, dlaczego: 'Piły pracują przy wszystkich wyrobach. Koszt pośredni.' },
+  { tekst: 'Koszty własnej kotłowni, która grzeje halę i biura.', kat: 2, dlaczego: 'Wydział, który obsługuje inne wydziały: działalność pomocnicza.' },
+  { tekst: 'Stoisko na targach meblowych.', kat: 3, dlaczego: 'Koszt związany ze zbytem.' },
+  { tekst: 'Pensja głównej księgowej.', kat: 4, dlaczego: 'Kierowanie i administracja całą firmą.' },
+  { tekst: 'Płaca stolarza za zrobienie konkretnej szafy.', kat: 0, dlaczego: 'Płaca bezpośrednio produkcyjna: wiadomo, za który wyrób.' },
+  { tekst: 'Prowizja dla pośrednika, który sprzedał meble.', kat: 3, dlaczego: 'Prowizja pośrednika to koszt sprzedaży.' },
+]} />
+
+<a id="cw-ksiegowanie" class="k-anchor"></a>
+
+### Księgowanie w zespole 5
+
+<CwiczenieKsiegowanie tytul="Zaksięguj koszty piekarni według miejsc" konta={KC} operacje={OC} typy={false}>
+Koszty piekarni są już zaksięgowane w zespole 4. Zaksięguj je w zespole 5 z kontem „Rozliczenie kosztów rodzajowych”, a na koniec przeksięguj koszty wydziałowe.
+</CwiczenieKsiegowanie>
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Faktura za prąd 5 000 zł netto: 70% hala produkcyjna, 30% biuro zarządu. Zapis w zespole 5:', opcje: ['Wn Koszty wydziałowe 3 500, Wn Koszty zarządu 1 500, Ma Rozliczenie kosztów rodzajowych 5 000', 'Wn Zużycie materiałów i energii 5 000, Ma Dostawcy 5 000', 'Wn Produkcja podstawowa 5 000, Ma Rozliczenie kosztów rodzajowych 5 000'], dobra: 0, dlaczego: '70% · 5 000 = 3 500, 30% · 5 000 = 1 500. Prąd w hali jest pośredni, więc koszty wydziałowe. Druga odpowiedź to zapis w zespole 4. Trzecia pomija podział.' },
+  { q: 'Suma kosztów w zespole 4 wynosi 80 000 zł. Ile wynosi saldo konta „Rozliczenie kosztów rodzajowych”?', opcje: ['0 zł', '80 000 zł po Ma', '80 000 zł po Wn'], dobra: 1, dlaczego: 'Każdy koszt z zespołu 4 trafia po Ma RKR, gdy idzie do zespołu 5. Saldo Ma = suma kosztów rodzajowych.' },
+  { q: 'Potrącenie zaliczki na podatek z listy płac. Co w zespole 5?', opcje: ['Wn Koszty zarządu, Ma RKR', 'Wn Produkcja podstawowa, Ma RKR', 'Nic, bo to nie jest koszt'], dobra: 2, dlaczego: 'Potrącenie dzieli tylko dług wobec pracownika: część idzie do urzędu skarbowego zamiast do pracownika. Kosztem jest całe brutto, zapisane wcześniej.' },
+  { q: 'Wynagrodzenia 30 000 zł, narzuty 18,61%. Ile wynoszą narzuty?', opcje: ['5 583 zł', '6 144 zł', '3 000 zł'], dobra: 0, dlaczego: '30 000 · 18,61% = 30 000 · 0,1861 = 5 583. 6 144 to 20,48% z modułu „Rozrachunki”, a w zadaniu podano 18,61%.' },
+]} />
+
+<a id="cw-wydzialowe" class="k-anchor"></a>
+
+### Koszty wydziałowe i koszt wytworzenia
+
+<Pytania licznik tag="Ćwiczenia · 4 zadania" tytul="" pytania={[
+  { q: 'Koszty bezpośrednie 40 000 zł, koszty wydziałowe 15 000 zł, koszty zarządu 8 000 zł. Ile wynosi koszt wytworzenia produktów?', opcje: ['63 000 zł', '55 000 zł', '40 000 zł'], dobra: 1, dlaczego: '40 000 + 15 000 = 55 000. Koszty zarządu nie wchodzą do kosztu wytworzenia. 63 000 je dolicza. 40 000 pomija koszty wydziałowe.' },
+  { q: 'Jak przeksięgować koszty wydziałowe?', opcje: ['Wn Produkcja podstawowa, Ma Koszty wydziałowe', 'Wn Koszty wydziałowe, Ma Produkcja podstawowa', 'Wn Koszty zarządu, Ma Koszty wydziałowe'], dobra: 0, dlaczego: 'Koszty wydziałowe się zerują (Ma), a produkcja podstawowa rośnie (Wn). Druga odpowiedź ma odwrócone strony. Koszty wydziałowe to koszty produkcji, a nie zarządu.' },
+  { q: 'Saldo kosztów wydziałowych po przeksięgowaniu wynosi:', opcje: ['tyle co przed', '0', 'tyle co produkcja podstawowa'], dobra: 1, dlaczego: 'Całe saldo przechodzi na produkcję podstawową, więc konto się zeruje.' },
+  { q: 'Zespół 5 po przeksięgowaniu: Produkcja podstawowa 70 000, Koszty sprzedaży 6 000, Koszty zarządu 9 000. Suma kosztów w zespole 4 to:', opcje: ['70 000 zł', '79 000 zł', '85 000 zł'], dobra: 2, dlaczego: 'Oba układy mają tę samą sumę: 70 000 + 6 000 + 9 000 = 85 000. 79 000 pomija koszty sprzedaży.' },
+]} />
+
+## Quiz z teorii
+
+<Pytania licznik tag="Quiz · 10 pytań" tytul="" pytania={[
+  { q: 'Układ rodzajowy odpowiada na pytanie:', opcje: ['gdzie powstał koszt?', 'co to za koszt?', 'który wyrób go spowodował?'], dobra: 1, dlaczego: 'Rodzaj = co firma zużyła albo za co zapłaciła. Miejsce to układ funkcjonalny.' },
+  { q: 'Koszty w układzie funkcjonalnym są w zespole:', opcje: ['4', '5', '7'], dobra: 1, dlaczego: 'Zespół 4 to koszty według rodzaju, zespół 5 według funkcji. Zespół 7 to przychody i koszty ich osiągnięcia.' },
+  { q: 'Koszt bezpośredni to koszt, który:', opcje: ['da się przypisać konkretnemu wyrobowi bez dzielenia', 'powstał w zarządzie', 'płaci się gotówką'], dobra: 0, dlaczego: 'Bezpośredni = wiadomo, do którego wyrobu. Sposób zapłaty nie ma znaczenia.' },
+  { q: 'Amortyzacja maszyn w hali produkcyjnej w zespole 5 to:', opcje: ['koszty zarządu', 'produkcja podstawowa bezpośrednio', 'koszty wydziałowe'], dobra: 2, dlaczego: 'Maszyny pracują przy wielu wyrobach, więc to koszt pośredni wydziału.' },
+  { q: 'Konto „Rozliczenie kosztów rodzajowych” ma saldo:', opcje: ['Ma, równe sumie kosztów rodzajowych', 'Wn, równe sumie kosztów zarządu', 'zawsze 0'], dobra: 0, dlaczego: 'Po Ma zbiera każdy koszt przeniesiony do zespołu 5. W ciągu roku jego saldo Ma = suma zespołu 4.' },
+  { q: 'Kotłownia, która grzeje wszystkie budynki firmy, to:', opcje: ['koszty sprzedaży', 'działalność pomocnicza', 'produkcja podstawowa'], dobra: 1, dlaczego: 'Wydział energetyczny obsługuje inne komórki firmy. Typowa działalność pomocnicza z wykładu.' },
+  { q: 'Do kosztów sprzedaży należy:', opcje: ['pensja prezesa', 'prowizja pośrednika w sprzedaży', 'płaca stolarza'], dobra: 1, dlaczego: 'Prowizja jest związana ze zbytem. Pensja prezesa to koszty zarządu, płaca stolarza to produkcja.' },
+  { q: 'Koszt wytworzenia produktów to:', opcje: ['wszystkie koszty firmy', 'koszty bezpośrednie + koszty wydziałowe', 'koszty bezpośrednie + koszty zarządu'], dobra: 1, dlaczego: 'Koszt wytworzenia obejmuje tylko produkcję: bezpośrednie i pośrednie (wydziałowe). Zarząd i sprzedaż są poza nim.' },
+  { q: 'Składki ZUS płacone przez pracodawcę w układzie rodzajowym to:', opcje: ['wynagrodzenia', 'ubezpieczenia społeczne i inne świadczenia', 'podatki i opłaty'], dobra: 1, dlaczego: 'Narzuty pracodawcy mają osobną pozycję. Wynagrodzenia to tylko płaca brutto.' },
+  { q: 'Wynik finansowy w wariancie kalkulacyjnym korzysta z kosztów:', opcje: ['w układzie funkcjonalnym', 'w układzie rodzajowym', 'tylko bezpośrednich'], dobra: 0, dlaczego: 'Wariant kalkulacyjny = koszty według funkcji (zespół 5). Porównawczy = według rodzaju (zespół 4).' },
+]} />
