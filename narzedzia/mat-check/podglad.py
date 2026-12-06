@@ -11,6 +11,8 @@ OUT = sys.argv[2]
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT + '/astro')
 h = open(SRC, encoding='utf-8').read()
 h = re.sub(r'<script defer src="https://static\.cloudflareinsights\.com[^>]*></script>', '', h)
+# CSP strony (hashe skryptów i stylów) blokowałaby w podglądzie dopisany styl i skrypty; artifact ma własną politykę
+h = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', h, flags=re.I)
 stary = re.search(r'<title>([^<]*)</title>', h).group(1)
 tytul = sys.argv[3] if len(sys.argv) > 3 else re.split(r' — | · ', stary)[0]
 h = re.sub(r'<title>[^<]*</title>', '', h, count=1)
