@@ -3,6 +3,7 @@
 // Ścieżka jest wyrenderowana statycznie (src/components/jezyki/Sciezka.astro); tu tylko ożywiamy stany
 // węzłów, prowadzimy lekcje i zapisujemy postęp w localStorage (bez logowania; prywatne okno = brak zapisu).
 import { awatar } from './awatar.js';
+import { tarcza } from './godziny.js';
 import { $, $$, h, tasuj, ruch } from './dom.js';
 import { ustawJezyk, jezyk, mowa, przyciskMowy, ozywMowe } from './mowa.js';
 import { R, ETYKIETA, klawiatura, ustawPo } from './cwiczenia.js';
@@ -406,6 +407,7 @@ function otworz(w) {
     }
     karta.append(h('div', 'jz-typ', `${ETYKIETA[c.t] || ''}${wpis.proba ? ' · <span class="jz-znow">jeszcze raz</span>' : ''}`));
     if (c.aw) karta.append(h('div', 'jz-aw-box', awatar(c.aw)));
+    if (c.zeg) karta.append(h('div', 'jz-zg-box', tarcza(c.zeg[0], c.zeg[1])));          // tarcza zegara: [godzina, minuty]
     if (c.kol) { const s = h('div', 'jz-swatch'); s.style.background = c.kol; s.setAttribute('aria-hidden', 'true'); karta.append(s); }
     const q = h('div', 'jz-q', c.q || '');
     karta.append(q);

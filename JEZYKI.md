@@ -1,7 +1,7 @@
 # Języki obce — kontekst sekcji
 
 Jedno miejsce z tym, jak działa sekcja języków na unicorner.pl, gdzie co leży i jak ją rozwijać.
-Stan na 2026-12-04. Decyzje i historia rozmów: `scratchbook/narzedzia/radar/jezyki-roadmapa.md` (prywatne repo).
+Stan na 2026-12-08. Decyzje i historia rozmów: `scratchbook/narzedzia/radar/jezyki-roadmapa.md` (prywatne repo).
 Przy każdej większej zmianie zaktualizuj sekcje „Stan” i „Co dalej”.
 
 ## Stan
@@ -9,7 +9,8 @@ Przy każdej większej zmianie zaktualizuj sekcje „Stan” i „Co dalej”.
 | Strona | Co jest | Liczby |
 |---|---|---|
 | `jezyki.html` | hub: karty kursów, „Jak to działa” | — |
-| `hiszpanski.html` | Hiszpański w biznesie, A1. Sekcja 1 (semestr letni) i sekcja 2 (zakres kolokwium 1) + escape room „APROBADO” | 36 lekcji, 424 ćwiczenia |
+| `hiszpanski.html` | Hiszpański w biznesie, A1. Sekcja 1 (semestr letni), sekcja 2 (kolokwium 1) + escape room „APROBADO”, sekcja 3 „Mi día” (godziny i czasowniki dnia, kartkówka 12.2026) + escape room „RELOJ” | 44 lekcje, 537 ćwiczeń |
+| `hiszpanski-zegar.html` | Zegar po hiszpańsku: przeciągane wskazówki, godzina słownie na żywo, tryby „Odczytaj” i „Ustaw” | — |
 | `angielski.html` | Słówka z zajęć (fiszki PL→EN), Czasy (4 arkusze z zajęć), Unit 6 „The business of tourism” + escape room „TOURISM” | 48 lekcji, 490 ćwiczeń |
 
 - Na żywo od 21.11 (hiszpański) i 24.11 (angielski). Ekran lekcji przebudowany pod telefon w #91 (30.11), drobiazgi w #92.
@@ -28,6 +29,8 @@ Przy każdej większej zmianie zaktualizuj sekcje „Stan” i „Co dalej”.
 | `src/scripts/jezyki/silnik.js` | silnik: stan i zapis, ścieżka, lekcja, wynik, odznaki, powtórka błędów |
 | `src/scripts/jezyki/cwiczenia.js` | rysowanie i sprawdzanie 11 typów ćwiczeń |
 | `src/scripts/jezyki/punktacja.js`, `porownanie.js` | ocena odpowiedzi (akcenty, apostrofy, skróty, zaimki) — mają testy jednostkowe |
+| `src/scripts/jezyki/godziny.js` | godziny po hiszpańsku: zapis słowny, warianty do sprawdzania (bez „y quince”), pora dnia, tarcza SVG; pole ćwiczenia `zeg: [h, m]` rysuje tarczę nad poleceniem. Testy: `godziny.test.mjs` |
+| `src/pages/hiszpanski-zegar.astro`, `src/scripts/jezyki/zegar-strona.js` | interaktywny zegar (Pointer Events, `touch-action:none`; na telefonie tekst nad tarczą ma stałą wysokość, żeby tarcza nie skakała pod palcem) |
 | `src/scripts/jezyki/ekran.js` | lekcja jako osobny ekran: blokada strony pod spodem, „wstecz” zamyka lekcję |
 | `src/scripts/jezyki/{mowa,dzwiek,awatar,dom}.js` | głos, dźwięki Web Audio z włącznikiem 🔊, postacie do opisu, pomocniki DOM |
 | `src/styles/jezyki.css` | wszystkie style sekcji (hub, ścieżka, okno lekcji) |
@@ -49,6 +52,8 @@ jednostka = { id, tytul, pl, ikona, kolokwium, zrodlo, sciaga?, lekcje: [...] }
 lekcja    = { id, tytul, ile, nowe?: [{ h, html }], pula: [ćwiczenia] }   // silnik losuje `ile` z `pula`
 ODZNAKI   = [{ id, ikona, nazwa, opis, jednostka? }]
 ```
+
+Licznik gotowości (`KURS.kolokwium`) pokazuje zawsze najbliższy sprawdzian; jednostka może mieć `kolokwium: 'na kartkówkę'` (napis na plakietce).
 
 Typy ćwiczeń (pole `t`): `wybor`, `wiele`, `wpisz`, `uloz`, `pary`, `kat`, `odm`, `luki`, `sluchaj`, `pisz`, `fiszka`.
 Pola każdego typu są opisane na górze `src/data/jezyki/narzedzia.js`. W `wybor` dobra odpowiedź jest zawsze pierwsza (silnik tasuje).
@@ -85,7 +90,8 @@ CI robi to samo poza `przejdz.cjs`. Podgląd na iPhonie: `npx astro preview --ho
 #73 platforma + hiszpański · #75 naprawa silnika po Copilot Autofix (nie klikać „Commit fix”) · #77 karta „gotowe” na głównej ·
 #87 bez `email-protection` w lekcjach · #89 angielski: czasy + Unit 6 · #90 słówka z zajęć jako fiszki PL→EN ·
 #91 ekran lekcji na telefon („Nie wiem”, 💡, stuknięcie = odpowiedź, lekcja jako osobny ekran) · #92 drobiazgi po #91 ·
-4.12: spis sekcji, ćwiczenie wyśrodkowane na telefonie, „Jeszcze nie” bez kary, flagi SVG.
+4.12: spis sekcji, ćwiczenie wyśrodkowane na telefonie, „Jeszcze nie” bez kary, flagi SVG ·
+8.12: hiszpański sekcja 3 „Mi día” (godziny z tarczą, 9 czasowników, escape room „RELOJ”) i strona zegara.
 
 ## Znane problemy i ograniczenia (audyt 2026-12-02)
 

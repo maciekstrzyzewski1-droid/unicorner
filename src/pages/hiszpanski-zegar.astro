@@ -1,0 +1,175 @@
+---
+// Zegar po hiszpańsku: przeciągane wskazówki + godzina słownie, ćwiczenia „Odczytaj” i „Ustaw”.
+// Logika: src/scripts/jezyki/zegar-strona.js, zapis godzin: src/scripts/jezyki/godziny.js (wspólny z lekcjami sekcji 3).
+import Base from '../layouts/Base.astro';
+import '../styles/wiedza.css';
+import '../styles/jezyki.css';
+import Bar from '../components/wiedza/Bar.astro';
+import { tarcza, godzina } from '../scripts/jezyki/godziny.js';
+
+const title = '¿Qué hora es? Zegar po hiszpańsku — godziny słownie · Unicorner';
+const description = 'Przesuń wskazówki zegara i zobacz godzinę po hiszpańsku: es la una, son las tres y cuarto, menos veinte, a las… Plus ćwiczenia: odczytaj godzinę z tarczy i ustaw wskazówki.';
+const url = 'https://unicorner.pl/hiszpanski-zegar.html';
+const g = godzina(10, 10);
+const TAB = [[3, 5], [3, 15], [3, 30], [3, 40], [3, 45], [1, 0], [12, 50]];
+---
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:image" content="https://unicorner.pl/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </Fragment>
+
+  <Bar crumbs={[{ label: 'Języki obce', href: '/jezyki.html' }, { label: 'Hiszpański', href: '/hiszpanski.html' }, { label: 'Zegar' }]} back={{ label: '← Hiszpański', href: '/hiszpanski.html' }} />
+
+  <main id="main" class="jz-main zg-main">
+    <header class="jz-hero zg-hero">
+      <h1 lang="es">¿Qué hora es?</h1>
+      <p class="jz-lede">Przeciągnij wskazówki palcem albo myszą, a godzina po hiszpańsku zmieni się na żywo. <span class="zg-dluzej">Potem sprawdź się: odczytaj godzinę z tarczy albo ustaw wskazówki według zdania.</span></p>
+    </header>
+
+    <div class="zg-taby" role="tablist" aria-label="Tryb">
+      <button type="button" role="tab" class="zg-tab" data-tryb="zegar" aria-selected="true">🕒 Zegar</button>
+      <button type="button" role="tab" class="zg-tab" data-tryb="odczytaj" aria-selected="false">✍️ Odczytaj</button>
+      <button type="button" role="tab" class="zg-tab" data-tryb="ustaw" aria-selected="false">👆 Ustaw</button>
+    </div>
+
+    <section class="zg-uklad">
+      <div class="zg-lewa">
+        <div id="zg" class="zg-tarcza" set:html={tarcza(10, 10).replace('role="img"', 'role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1439"').replace(/aria-label="[^"]*"/, 'aria-label="Zegar: przeciągnij wskazówki albo użyj strzałek"')} />
+        <div class="zg-przyc">
+          <button type="button" class="jz-btn jz-btn-maly" data-plus="-60">−1 h</button>
+          <button type="button" class="jz-btn jz-btn-maly" data-krok="-1">−5 min</button>
+          <button type="button" class="jz-btn jz-btn-maly" data-krok="1">+5 min</button>
+          <button type="button" class="jz-btn jz-btn-maly" data-plus="60">+1 h</button>
+          <button type="button" id="zg-los" class="jz-btn jz-btn-maly" aria-label="Losowa godzina">🎲</button>
+        </div>
+        <label class="zg-krok"><input type="checkbox" id="zg-krok" /> co 1 minutę (trudniej)</label>
+        <p class="zg-a-tel" lang="es"><span>¿A qué hora…?</span> <b id="zg-a2">A las diez y diez de la mañana.</b></p>
+      </div>
+
+      <div class="zg-prawa">
+        <div id="zg-p-zegar" class="zg-panel">
+          <p class="zg-etyk zg-etyk-zg">¿Qué hora es?</p>
+          <p class="zg-jest" lang="es" aria-live="polite"><span id="zg-jest">{g.jest}.</span> <button type="button" id="zg-mow" class="jz-mow" aria-label="Odsłuchaj godzinę">🔊</button></p>
+          <p class="zg-pora"><span id="zg-pora" lang="es">{g.pora}</span> · <span id="zg-cyfr">{g.cyfrowo}</span></p>
+          <dl class="zg-dl">
+            <dt>¿A qué hora…? <small>o której?</small></dt><dd lang="es" id="zg-a">A las diez y diez de la mañana.</dd>
+            <dt class="zg-24">Oficjalnie, 24 h <small>rozkłady, ogłoszenia</small></dt><dd lang="es" id="zg-form" class="zg-24">a {g.formalnie}</dd>
+          </dl>
+        </div>
+
+        <div id="zg-p-cw" class="zg-panel" hidden>
+          <div id="zg-p-odcz" hidden>
+            <p class="zg-etyk">Napisz słowami, co pokazuje zegar</p>
+            <input id="zg-pole" class="zg-pole" type="text" lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. son las dos y diez" aria-label="Godzina słownie po hiszpańsku" />
+          </div>
+          <div id="zg-p-ust" hidden>
+            <p class="zg-etyk">Ustaw wskazówki na:</p>
+            <p class="zg-jest" lang="es"><span id="zg-cel"></span> <button type="button" id="zg-cel-mow" class="jz-mow" aria-label="Odsłuchaj">🔊</button></p>
+          </div>
+          <div class="zg-akcje">
+            <button type="button" id="zg-spr" class="jz-btn jz-btn-glow">Sprawdź</button>
+            <button type="button" id="zg-dalej" class="jz-btn jz-btn-glow" hidden>Dalej →</button>
+          </div>
+          <p id="zg-fb" class="zg-fb" role="status" hidden></p>
+          <p id="zg-wynik" class="jz-podp"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="zg-sciaga">
+      <h2>📖 Ściąga</h2>
+      <ul>
+        <li><span lang="es">Es la una</span> — tylko pierwsza. Reszta: <span lang="es">son las dos, son las tres…</span></li>
+        <li>Do 30 minut <b>y</b>, od 31 <b>menos</b> i <b>następna</b> godzina. 15 = <span lang="es">cuarto</span>, 30 = <span lang="es">media</span>.</li>
+        <li>O której: <span lang="es">a la una, a las ocho y media</span>. Pora dnia: <span lang="es">de la mañana · del mediodía · de la tarde · de la noche · de la madrugada</span>.</li>
+      </ul>
+      <table class="jz-tab">
+        <tbody>
+          {TAB.map(([h, m]) => { const x = godzina(h, m); return <tr><td>{x.cyfrowo}</td><td lang="es">{x.jest}</td></tr>; })}
+        </tbody>
+      </table>
+      <p class="jz-podp">Ćwiczenia z godzin i czasowników dnia (levantarse, acostarse, salir…) są w kursie: <a href="/hiszpanski.html#j-u11">Hiszpański → Sekcja 3 · Mi día</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wz-foot">
+    <div class="wz-wrap">
+      <span>unicorner · hiszpański · zegar</span>
+      <nav aria-label="Stopka"><a href="/index.html">Strona główna</a><a href="/hiszpanski.html">Hiszpański</a><a href="/kontakt.html">Kontakt</a></nav>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import '../scripts/jezyki/zegar-strona.js';
+</script>
+
+<style>
+  .zg-hero{padding-bottom:10px;}
+  .zg-taby{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px;}
+  .zg-tab{font-family:var(--disp);font-weight:600;font-size:.95rem;color:var(--jz-v3);background:var(--jz-s1);border:1px solid var(--jz-line);border-radius:99px;padding:9px 16px;min-height:44px;cursor:pointer;}
+  .zg-tab[aria-selected="true"]{background:linear-gradient(115deg,var(--jz-v2),var(--jz-v));color:#0b0716;border-color:var(--jz-v3);}
+  .zg-uklad{display:grid;gap:22px;align-items:start;}
+  @media (min-width:860px){ .zg-uklad{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;} }
+  .zg-lewa{display:grid;gap:12px;justify-items:center;}
+  .zg-a-tel{display:none;margin:0;text-align:center;color:#efe7ff;line-height:1.45;}
+  .zg-a-tel span{display:block;font-size:.8rem;color:var(--muted);}
+  :global(body:not([data-zg-tryb="zegar"])) .zg-a-tel{visibility:hidden;}
+  .zg-tarcza{width:min(100%,400px);}
+  .zg-tarcza :global(.jz-zegar){touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;}
+  .zg-tarcza :global(.jz-zegar:focus-visible){outline:2px solid var(--jz-v3);outline-offset:6px;border-radius:50%;}
+  .zg-tarcza :global(.jz-zegar.is-ciagnie){cursor:grabbing;}
+  .zg-tarcza :global(.ciagnie-m .jz-zg-m line),.zg-tarcza :global(.ciagnie-h .jz-zg-h line){stroke:var(--jz-gold);}
+  :global(body[data-zg-tryb="odczytaj"]) .zg-tarcza :global(.jz-zegar){cursor:default;}
+  :global(body[data-zg-tryb="odczytaj"]) .zg-przyc,:global(body[data-zg-tryb="odczytaj"]) .zg-krok{visibility:hidden;}
+  .zg-przyc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .zg-krok{font-size:.86rem;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:44px;}
+  .zg-krok input{width:20px;height:20px;accent-color:var(--jz-v);}
+  .zg-panel{border:1px solid var(--jz-line);border-radius:20px;padding:18px;background:linear-gradient(170deg,rgba(29,22,56,.9),rgba(12,10,22,.92));display:grid;gap:12px;}
+  .zg-etyk{margin:0;font-family:var(--mono);font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+  .zg-jest{margin:0;font-family:var(--disp);font-weight:700;font-size:clamp(1.5rem,5.4vw,2.3rem);line-height:1.15;color:#f4eeff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .zg-pora{margin:0;color:var(--jz-v3);font-size:1.02rem;}
+  .zg-pora #zg-cyfr{font-family:var(--mono);color:var(--muted);}
+  .zg-dl{margin:4px 0 0;display:grid;gap:4px;}
+  .zg-dl dt{font-size:.85rem;color:var(--muted);margin-top:6px;}
+  .zg-dl dt small{color:var(--muted2,#8a82b5);margin-left:4px;}
+  .zg-dl dd{margin:0;font-size:1.08rem;color:#efe7ff;}
+  .zg-pole{width:100%;font:inherit;font-size:1.15rem;padding:12px 14px;border-radius:14px;border:1px solid var(--jz-line2);background:var(--jz-s1);color:#f4eeff;min-height:48px;}
+  .zg-pole:focus{outline:2px solid var(--jz-v);outline-offset:1px;}
+  .zg-akcje{display:flex;gap:10px;}
+  .zg-akcje .jz-btn{flex:1;}
+  .zg-fb{margin:0;padding:12px 14px;border-radius:14px;line-height:1.5;}
+  .zg-fb.is-ok{background:rgba(90,209,160,.12);border:1px solid rgba(90,209,160,.45);color:#c9f5e3;}
+  .zg-fb.is-zle{background:rgba(255,92,138,.1);border:1px solid rgba(255,92,138,.45);color:#ffd0dd;}
+  .zg-sciaga{margin:34px 0 10px;max-width:760px;}
+  .zg-sciaga h2{font-family:var(--disp);font-size:1.3rem;}
+  .zg-sciaga li{margin:6px 0;line-height:1.55;}
+  .zg-sciaga a{color:var(--jz-v3);}
+  /* telefon: godzina słownie nad tarczą, żeby było ją widać podczas kręcenia wskazówkami */
+  @media (max-width:859px){ .zg-prawa{order:-1;} .zg-panel{gap:8px;padding:14px 16px;} }
+  /* telefon: tytuł, tryby, godzina i cała tarcza mieszczą się na jednym ekranie (iPhone 13: 390 × 664) */
+  @media (max-width:560px){
+    .zg-hero{padding:16px 0 4px;}
+    .zg-hero h1{font-size:1.9rem;margin:0 0 4px;}
+    .zg-hero .jz-lede{font-size:.9rem;line-height:1.45;}
+    .zg-taby{margin:6px 0 12px;}
+    .zg-uklad{gap:12px;}
+    .zg-etyk-zg,.zg-dluzej,.zg-dl{display:none;}
+    /* stała wysokość: dłuższa godzina (menos veinticinco) nie przesuwa tarczy pod palcem */
+    .zg-jest{min-height:calc(2 * 1.15em);align-content:center;}
+    #zg-p-zegar .zg-jest{font-size:1.45rem;}
+    .zg-a-tel{display:block;}
+    /* ćwiczenia: mniejsza tarcza; w „Odczytaj” tarcza nad polem odpowiedzi (to ją się czyta) */
+    :global(body:not([data-zg-tryb="zegar"])) .zg-tarcza{width:min(100%,240px);}
+    :global(body[data-zg-tryb="odczytaj"]) .zg-prawa{order:0;}
+    :global(body[data-zg-tryb="odczytaj"]) .zg-przyc,:global(body[data-zg-tryb="odczytaj"]) .zg-krok,:global(body:not([data-zg-tryb="zegar"])) .zg-a-tel{display:none;}
+    .zg-tarcza{width:min(100%,300px);}
+    .zg-tab{flex:1;padding:9px 8px;}
+  }
+</style>
