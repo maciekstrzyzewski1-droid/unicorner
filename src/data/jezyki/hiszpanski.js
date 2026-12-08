@@ -5,6 +5,7 @@
 // cele na przyszłość (querer), zaimki dzierżawcze, opis osoby z obrazka, odmiana czasowników, kolory.
 // Ćwiczenia to własne opracowanie — zdania z zajęć są przeformułowane, nie przepisane.
 import { W, WIELE, P, U, PARY, KAT, LUKI, SLUCHAJ, PISZ, es, tab, paryZ, znaczy, jakPowiesz } from './narzedzia.js';
+import { godzina, warianty, wariantyA } from '../../scripts/jezyki/godziny.js';
 
 // ─────────────────────────────── czasowniki ───────────────────────────────
 export const OSOBY = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
@@ -27,6 +28,12 @@ export const V = {
   tener: { pl: 'mieć', f: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], uw: 'TENER: e → ie (tienes, tiene, tienen), ale nosotros i vosotros zostają z „e”. „Yo” ma własną formę: tengo.' },
   querer: { pl: 'chcieć', f: ['quiero', 'quieres', 'quiere', 'queremos', 'queréis', 'quieren'], uw: 'QUERER: e → ie we wszystkich osobach poza nosotros i vosotros (queremos, queréis).' },
   ir: { pl: 'iść, jechać', f: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], uw: 'IR jest całkiem nieregularny: voy, vas, va, vamos, vais, van.' },
+  levantarse: { pl: 'wstawać', f: ['me levanto', 'te levantas', 'se levanta', 'nos levantamos', 'os levantáis', 'se levantan'], uw: 'Regularne końcówki -ar, a przed czasownikiem zaimek: me, te, se, nos, os, se.' },
+  acostarse: { pl: 'kłaść się spać', f: ['me acuesto', 'te acuestas', 'se acuesta', 'nos acostamos', 'os acostáis', 'se acuestan'], uw: 'ACOSTARSE: o → ue (acuesto, acuestas, acuesta, acuestan), ale nos acostamos i os acostáis. Do tego zaimek: me, te, se, nos, os, se.' },
+  desayunar: { pl: 'jeść śniadanie', reg: 'ar', f: ['desayuno', 'desayunas', 'desayuna', 'desayunamos', 'desayunáis', 'desayunan'] },
+  comer: { pl: 'jeść, jeść obiad', reg: 'er', f: ['como', 'comes', 'come', 'comemos', 'coméis', 'comen'] },
+  cenar: { pl: 'jeść kolację', reg: 'ar', f: ['ceno', 'cenas', 'cena', 'cenamos', 'cenáis', 'cenan'] },
+  salir: { pl: 'wychodzić', f: ['salgo', 'sales', 'sale', 'salimos', 'salís', 'salen'], uw: 'Nieregularna jest tylko forma „yo”: salgo. Reszta jak w czasownikach zakończonych na -ir.' },
 };
 const nazwa = (v) => V[v].bez || v;
 /** Czasownik zwrotny (llamarse): forma ma zaimek me/te/se/nos/os. */
@@ -41,6 +48,45 @@ function dryl(v, idx) {
 const ODM = (v, x) => ({ t: 'odm', v: nazwa(v), pl: V[v].pl, f: V[v].f, q: `Odmień czasownik ${es(nazwa(v))} (${V[v].pl})`, ...(zwrotny(v) ? { qp: 'Z zaimkiem: me, te, se, nos, os, se' } : {}), x: x || V[v].uw || `Regularny czasownik z końcówką -${V[v].reg}: odcinasz -${V[v].reg} i dokładasz końcówki.` });
 /** Tabelka odmiany do kart „Nowe”. */
 const tabOdm = (v) => tab(OSOBY.map((o, i) => [o, es(V[v].f[i])]), [`${nazwa(v)} — ${V[v].pl}`, '']);
+
+// ─────────────────────────────── godziny (sekcja 3) ───────────────────────────────
+// Zapis słowny i warianty liczy src/scripts/jezyki/godziny.js; `zeg: [h, m]` rysuje tarczę nad poleceniem.
+const H12 = (h) => (h % 12 === 0 ? 12 : h % 12);
+const cyfrowo = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+const duza = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Wyjaśnienie odczytu z tarczy. */
+function jakCzytac(h, m) {
+  const g = godzina(h, m);
+  if (m === 0) return `Minutowa na 12 → pełna godzina: ${es(g.jest + '.')} Możesz dodać „en punto” (równo).`;
+  if (m <= 30) return `Minutowa na ${m} minucie (do 30 → „y”), godzinowa tuż za ${H12(h)}: ${es(g.jest + '.')}`;
+  return `Minutowa na ${m} minucie, czyli do pełnej brakuje ${60 - m} → „menos” i <b>następna</b> godzina (${H12(h + 1)}): ${es(g.jest + '.')}`;
+}
+/** Odczytaj z tarczy i wpisz słowami. Przyjmuje z „son/es” i bez, z porą dnia i bez. */
+const ZEG = (h, m) => P('¿Qué hora es? Napisz słowami, co pokazuje zegar.', warianty(h, m), jakCzytac(h, m), { zeg: [h, m], pod: 'np. son las dos y diez' });
+/** Odczytaj z tarczy i wybierz. Błędne odpowiedzi to typowe pomyłki: zła godzina przy „menos”, y ↔ menos, zamienione wskazówki. */
+function ZEGW(h, m) {
+  const dobra = godzina(h, m).jest;
+  const kandydaci = [godzina(h - 1 + 12, m).jest, godzina(h + 1, m).jest];
+  if (m % 30) kandydaci.unshift(godzina(h, 60 - m).jest);
+  if (m && m % 5 === 0) kandydaci.push(godzina(m / 5, (h % 12) * 5).jest);
+  if (dobra.startsWith('Es la una')) kandydaci.unshift(dobra.replace('Es la una', 'Son las una'));
+  const zle = [...new Set(kandydaci)].filter((k) => k !== dobra).slice(0, 3);
+  return W('¿Qué hora es? Wybierz, co pokazuje zegar.', [dobra, ...zle], jakCzytac(h, m), { zeg: [h, m] });
+}
+/** Godzina z tekstu (np. 18.15) → „a las seis y cuarto (de la tarde)” albo „a las dieciocho quince”. */
+const DIGA = (h, m) => {
+  const g = godzina(h, m);
+  return P(`¿A qué hora? Napisz słowami: <b>a las ${h}.${String(m).padStart(2, '0')}</b>`, wariantyA(h, m),
+    `${es(g.a + ' ' + g.pora)} (pora dnia nieobowiązkowa). Oficjalnie, w 24 godzinach: ${es('a ' + g.formalnie)}.`, { pod: 'a las…' });
+};
+const ZAIM = [['yo'], ['tú'], ['él', 'ella'], ['nosotros', 'nosotras'], ['vosotros', 'vosotras'], ['ellos', 'ellas']];
+/** Zdanie o rutynie: osoba + czasownik (+ reszta) + a las + godzina. Zaimek osobowy i pora dnia nieobowiązkowe. */
+function ZD(pl, v, os, reszta, h, m) {
+  const zdanie = (godz) => [V[v].f[os], reszta, godz].filter(Boolean).join(' ');
+  const baza = wariantyA(h, m).map(zdanie);
+  const a = [...baza, ...baza.flatMap((b) => ZAIM[os].map((z) => `${z} ${b}`))];
+  return P(`Po hiszpańsku: <b>${pl}</b>`, a, `${es(duza(baza[0]) + '.')} ${cyfrowo(h, m)} → ${es(godzina(h, m).a)}. ${V[v].uw || ''}`.trim(), { pod: 'całe zdanie' });
+}
 
 // ─────────────────────────────── postacie do opisu ───────────────────────────────
 // Parametry: plec m/k, wzrost alto/bajo, wiek joven/mayor, budowa delgado/gordo,
@@ -143,8 +189,9 @@ export const KURS = {
   flaga: '🇪🇸',
   h1: 'Hiszpański',
   h1Grad: 'krok po kroku',
-  opis: 'Ścieżka w kolejności zajęć z hiszpańskiego w biznesie na UEP: od powitań i danych osobowych, przez zawody, rodzinę i wygląd, po zaimki dzierżawcze i cele na przyszłość. Krótkie lekcje, natychmiastowe wyjaśnienia i próbne kolokwium jako escape room.',
-  kolokwium: { nazwa: 'Kolokwium 1', jednostki: ['u7', 'u8', 'u9', 'u10'], boss: 'boss1' },
+  opis: 'Ścieżka w kolejności zajęć z hiszpańskiego w biznesie na UEP: od powitań i danych osobowych, przez zawody, rodzinę i wygląd, po zaimki dzierżawcze, cele na przyszłość, godziny i rutynę dnia. Krótkie lekcje, natychmiastowe wyjaśnienia i próbne sprawdziany jako escape room.',
+  // licznik gotowości: zawsze najbliższy sprawdzian (kolokwium 1 było w listopadzie: u7–u10 + boss1)
+  kolokwium: { nazwa: 'Kartkówka: godziny i czasowniki', jednostki: ['u11', 'u12'], boss: 'boss2' },
   sekcje: [
     {
       id: 's1', nazwa: 'Sekcja 1 · Primeros pasos', pl: 'semestr letni: od „¡Hola!” do rozmowy na targach pracy',
@@ -881,6 +928,143 @@ export const KURS = {
         ],
       },
     },
+    // ═══════════════════════════ SEKCJA 3 ═══════════════════════════
+    {
+      id: 's3', nazwa: 'Sekcja 3 · Mi día', pl: 'godziny i czasowniki dnia codziennego — zakres kartkówki z grudnia',
+      jednostki: [
+        // ───────────── U11 ─────────────
+        {
+          id: 'u11', tytul: '¿Qué hora es?', pl: 'godziny: es la una, y cuarto, menos veinte, a las…', ikona: '🕒', zrodlo: 'zajęcia: grudzień, kartkówka z czasowników i godzin', kolokwium: 'na kartkówkę',
+          lekcje: [
+            {
+              id: 'u11l1', tytul: 'Es la una · son las dos', ile: 10,
+              nowe: [
+                { h: '¿Qué hora es? — która godzina?', html: `${es('Es la una.')} — tylko przy pierwszej: la una to jedna godzina, więc „es la”.<br>${es('Son las dos. Son las tres. Son las doce.')} — wszystkie inne w liczbie mnogiej: „son las”.<br>${es('y cuarto')} = kwadrans po: ${es('Son las tres y cuarto.')} (3:15)<br>${es('y media')} = i pół: ${es('Son las tres y media.')} (3:30). Po polsku „wpół do czwartej”, a po hiszpańsku liczysz od <b>trzeciej</b>.<br>${es('en punto')} = równo: ${es('Son las cinco en punto.')}<br>🕒 Pokręć wskazówkami i zobacz godzinę słownie: <a href="/hiszpanski-zegar.html">zegar po hiszpańsku</a>.` },
+              ],
+              pula: [
+                ZEGW(3, 0), ZEGW(1, 0), ZEGW(7, 30), ZEGW(10, 15), ZEGW(1, 30),
+                ZEG(4, 0), ZEG(1, 15), ZEG(9, 30), ZEG(12, 0), ZEG(6, 15),
+                W('Dlaczego „Es la una”, ale „Son las dos”?', ['La una to jedna godzina, więc liczba pojedyncza', 'Bo pierwsza jest w nocy', 'To wyjątek tylko przy 1:30', 'Nie ma różnicy, „son las una” też jest dobrze'], `Jedna godzina → ${es('es la una')}. Od drugiej w górę → ${es('son las dos, son las tres…')}`),
+                PARY([['3:30', 'las tres y media'], ['3:15', 'las tres y cuarto'], ['1:00', 'la una'], ['2:00', 'las dos'], ['12:15', 'las doce y cuarto']], 'Połącz godzinę z zapisem'),
+              ],
+            },
+            {
+              id: 'u11l2', tytul: 'y diez, menos veinte', ile: 10,
+              nowe: [
+                { h: 'Do 30 minut „y”, potem „menos”', html: tab([['3:05', es('las tres y cinco')], ['3:10', es('las tres y diez')], ['3:20', es('las tres y veinte')], ['3:25', es('las tres y veinticinco')], ['3:35', es('las cuatro menos veinticinco')], ['3:40', es('las cuatro menos veinte')], ['3:45', es('las cuatro menos cuarto')], ['3:50', es('las cuatro menos diez')], ['3:55', es('las cuatro menos cinco')]], ['zegar', 'po hiszpańsku']) + `<b>Pułapka:</b> po „menos” stoi <b>następna</b> godzina. 3:40 = ${es('las cuatro menos veinte')} (czwarta bez dwudziestu).<br>12:45 = ${es('la una menos cuarto')}, więc znowu „es la”: ${es('Es la una menos cuarto.')}<br>Minuty to zwykłe liczby: ${es('y doce')}, ${es('menos dieciocho')}.` },
+              ],
+              pula: [
+                ZEGW(2, 40), ZEGW(5, 50), ZEGW(8, 35), ZEGW(12, 45), ZEGW(3, 20),
+                ZEG(11, 55), ZEG(6, 10), ZEG(9, 25), ZEG(4, 45), ZEG(12, 40), ZEG(7, 5),
+                W('„Son las cuatro menos veinte”. Która to godzina?', ['3:40', '4:20', '4:40', '3:20'], `Menos = bez. Czwarta bez dwudziestu → <b>3:40</b>.`),
+                W('Jak powiesz 1:50?', ['Son las dos menos diez.', 'Es la una menos diez.', 'Son las una y cincuenta.', 'Es la dos menos diez.'], `Po 30 minucie liczysz do następnej godziny: druga bez dziesięciu → ${es('Son las dos menos diez.')}`),
+              ],
+            },
+            {
+              id: 'u11l3', tytul: '¿A qué hora? Pora dnia i 18.15', ile: 10,
+              nowe: [
+                { h: '¿A qué hora…? — o której?', html: `Pytanie: ${es('¿A qué hora cenas?')} Odpowiedź zawsze z <b>a</b>: ${es('A las nueve.')} ${es('Ceno a las ocho y media.')}<br>Pora dnia na końcu: ${es('de la mañana')} (rano), ${es('del mediodía')} (w południe), ${es('de la tarde')} (po południu, mniej więcej 13–20), ${es('de la noche')} (wieczorem i w nocy), ${es('de la madrugada')} (nad ranem, 1–5).<br>Bez godziny: ${es('por la mañana')}, ${es('por la tarde')}, ${es('por la noche')}: ${es('Por la noche veo la televisión.')}<br>Godzinę z tekstu, np. 18.15, czytasz zwykle po dwunastogodzinnemu: ${es('a las seis y cuarto de la tarde')}. Na rozkładach i oficjalnie: ${es('a las dieciocho quince')}.<br>Od–do: ${es('Tiene clases de nueve a dos.')} — ma zajęcia od dziewiątej do drugiej.` },
+              ],
+              pula: [
+                DIGA(18, 15), DIGA(20, 30), DIGA(23, 0), DIGA(7, 45), DIGA(13, 0), DIGA(9, 10),
+                W('8:00 rano to:', ['las ocho de la mañana', 'las ocho de la tarde', 'las ocho de la noche', 'las ocho del mediodía'], `Rano → ${es('de la mañana')}.`),
+                W('21:00 to:', ['las nueve de la noche', 'las nueve de la mañana', 'las veintiuna de la tarde', 'las nueve del mediodía'], `21:00 → dziewiąta wieczorem → ${es('las nueve de la noche')}.`),
+                W('„Wieczorem oglądam telewizję” (bez godziny):', ['Por la noche veo la televisión.', 'De la noche veo la televisión.', 'Del noche veo la televisión.', 'Las noche veo la televisión.'], `Bez godziny → <b>por</b> la noche. Z godziną → a las diez <b>de</b> la noche.`),
+                W('¿A qué hora cenas? — wybierz dobrą odpowiedź.', ['Ceno a las nueve.', 'Ceno en las nueve.', 'Ceno las nueve.', 'Ceno de las nueve.'], `O której → <b>a</b> las: ${es('Ceno a las nueve.')}`),
+                LUKI('Uzupełnij: a, de albo por.', 'Me levanto [[a]] las siete [[de]] la mañana. [[Por]] la tarde estudio en la biblioteca. Tengo clases [[de]] nueve [[a]] dos.', ['a', 'de', 'por', 'de', 'a'], 'O godzinie → a las. Pora dnia przy godzinie → de la mañana. Bez godziny → por la tarde. Od–do → de… a…'),
+              ],
+            },
+            {
+              id: 'u11l4', tytul: 'Trening z tarczą', ile: 10,
+              nowe: [
+                { h: 'Przepis na odczyt', html: `<ol><li>Najpierw <b>minutowa</b> (długa): do 30 → „y”, od 31 → „menos”.</li><li>Potem <b>godzinowa</b> (krótka): przy „y” bierzesz godzinę, którą minęła; przy „menos” tę, do której się zbliża.</li><li>Pierwsza godzina → ${es('es la una')}, reszta → ${es('son las…')}</li><li>15 → ${es('cuarto')}, 30 → ${es('media')}.</li></ol>` },
+              ],
+              pula: [
+                ZEG(2, 5), ZEGW(4, 50), ZEG(10, 30), ZEG(1, 45), ZEGW(6, 35), ZEG(9, 15), ZEGW(11, 20), ZEG(12, 55),
+                ZEG(5, 25), ZEGW(8, 40), ZEG(1, 10), ZEG(7, 0), ZEGW(3, 45), ZEG(10, 50), ZEG(4, 12), ZEG(9, 48),
+              ],
+            },
+          ],
+        },
+        // ───────────── U12 ─────────────
+        {
+          id: 'u12', tytul: 'Mi rutina', pl: 'levantarse, acostarse, desayunar, comer, cenar, hacer, tener, ir, salir', ikona: '⏰', zrodlo: 'zajęcia: grudzień, tekst o dniu studentki; kartkówka z czasowników i godzin', kolokwium: 'na kartkówkę',
+          lekcje: [
+            {
+              id: 'u12l1', tytul: 'Me levanto, me acuesto', ile: 10,
+              nowe: [
+                { h: 'Czasowniki zwrotne: -se', html: `Końcówka <b>-se</b> oznacza „się”. Przy odmianie „se” idzie <b>przed</b> czasownik i zmienia się z osobą: <b>me, te, se, nos, os, se</b>.<br>${tabOdm('levantarse')}` },
+                { h: 'Acostarse: o → ue', html: `${tabOdm('acostarse')}Jak w tener (e → ie): <b>o → ue</b> wszędzie poza nosotros i vosotros: ${es('nos acostamos')}, ${es('os acostáis')}.<br>${es('Se acuesta a las once.')} — kładzie się spać o jedenastej.` },
+              ],
+              pula: [
+                ODM('levantarse'), ODM('acostarse'),
+                ...dryl('levantarse', [0, 1, 3]), ...dryl('acostarse', [0, 2, 3, 5]),
+                W('„Wstaję o siódmej.”', ['Me levanto a las siete.', 'Levanto a las siete.', 'Me levanta a las siete.', 'Se levanto a las siete.'], `yo → <b>me</b> levanto. Bez „me” znaczy „podnoszę (coś)”.`),
+                W('„Kładziemy się spać o północy.” Nosotros…', ['nos acostamos a las doce', 'nos acuestamos a las doce', 'se acostamos a las doce', 'nos acostáis a las doce'], `Nosotros nie ma o → ue: ${es('nos acostamos')}.`),
+                W('„Ty wstajesz wcześnie.” Tú…', ['te levantas pronto', 'se levantas pronto', 'te levanta pronto', 'me levantas pronto'], `tú → <b>te</b> + końcówka -as: ${es('te levantas')}.`),
+              ],
+            },
+            {
+              id: 'u12l2', tytul: 'Desayunar, comer, cenar', ile: 10,
+              nowe: [
+                { h: 'Trzy posiłki — trzy regularne czasowniki', html: tab([[es('desayunar'), 'jeść śniadanie', es('el desayuno')], [es('comer'), 'jeść; jeść obiad', es('la comida')], [es('cenar'), 'jeść kolację', es('la cena')]], ['czasownik', 'znaczy', 'posiłek']) + `Wszystkie regularne: ${es('desayuno, desayunas, desayuna…')} · ${es('como, comes, come…')} · ${es('ceno, cenas, cena…')}<br>${es('después de comer')} = po obiedzie (po jedzeniu), ${es('antes de cenar')} = przed kolacją. Po „de” zostaje bezokolicznik.<br>W Hiszpanii ${es('la comida')} to główny posiłek ok. 14–15, a kolacja bywa po 21.` },
+              ],
+              pula: [
+                ODM('desayunar'), ODM('comer'), ODM('cenar'),
+                ...dryl('desayunar', [0, 3]), ...dryl('comer', [1, 5]), ...dryl('cenar', [2, 4]),
+                PARY([['desayunar', 'jeść śniadanie'], ['comer', 'jeść obiad'], ['cenar', 'jeść kolację'], ['el desayuno', 'śniadanie'], ['la cena', 'kolacja']], 'Połącz słowo z tłumaczeniem'),
+                W('„Po obiedzie uczy się w bibliotece.”', ['Después de comer estudia en la biblioteca.', 'Después de come estudia en la biblioteca.', 'Después comer estudia en la biblioteca.', 'Antes de comer estudia en la biblioteca.'], `Po „después de” stoi bezokolicznik: ${es('después de comer')}.`),
+              ],
+            },
+            {
+              id: 'u12l3', tytul: 'Hacer, tener, ir, salir', ile: 11,
+              nowe: [
+                { h: 'Nieregularne „yo”', html: tab([[es('hacer'), 'robić', es('hago') + ', haces, hace, hacemos, hacéis, hacen'], [es('salir'), 'wychodzić', es('salgo') + ', sales, sale, salimos, salís, salen'], [es('tener'), 'mieć', es('tengo') + ', tienes, tiene, tenemos, tenéis, tienen']], ['', '', 'odmiana']) + `Hacer i salir: dziwna jest tylko forma „yo” (hago, salgo). Tener ma do tego e → ie.` },
+                { h: 'IR — całkiem nieregularny', html: `${tabOdm('ir')}${es('Voy a casa a las seis.')} — idę do domu o szóstej. ${es('Va a la universidad a las nueve.')}<br>Z „el” robi się „al”: ${es('Vamos al cine.')}<br>${es('Salgo de casa a las ocho.')} — wychodzę z domu o ósmej.` },
+              ],
+              pula: [
+                ODM('hacer'), ODM('tener'), ODM('ir'), ODM('salir'),
+                ...dryl('hacer', [0]), ...dryl('tener', [0, 1]), ...dryl('ir', [0, 3, 4]), ...dryl('salir', [0, 2, 3]),
+                W('„Wychodzę z domu o ósmej.” Yo…', ['salgo de casa a las ocho', 'salo de casa a las ocho', 'sale de casa a las ocho', 'salimos de casa a las ocho'], `salir → yo <b>salgo</b> (jak hago, tengo).`),
+                W('„Robię zadanie domowe.”', ['Hago los deberes.', 'Haco los deberes.', 'Hace los deberes.', 'Hacer los deberes.'], `hacer → yo <b>hago</b>.`),
+                W('„Idziemy do kina.”', ['Vamos al cine.', 'Vamos a el cine.', 'Vais al cine.', 'Imos al cine.'], `ir → nosotros <b>vamos</b>; a + el = <b>al</b>.`),
+              ],
+            },
+            {
+              id: 'u12l4', tytul: 'Mi día — rutyna z godzinami', ile: 10,
+              nowe: [
+                { h: 'Dzień Marty (przykład)', html: `${es('Marta se levanta a las siete y desayuna a las siete y media.')} ${es('Sale de casa a las ocho menos cuarto.')} ${es('Tiene clases de nueve a dos.')} ${es('Come a las tres y después de comer estudia en la biblioteca.')} ${es('Va a casa a las seis y cuarto.')} ${es('Cena a las nueve de la noche.')} ${es('Por la noche lee y ve la televisión.')} ${es('Se acuesta a las once y media.')}<br>Schemat zdania: <b>osoba + czasownik + a las + godzina</b>.` },
+              ],
+              pula: [
+                LUKI('Uzupełnij tekst o Pablu (bank słów).', 'Pablo [[se levanta]] a las seis y media. [[Desayuna]] café con tostadas y [[sale]] de casa a las siete. [[Tiene]] clases de ocho a una. Después de [[comer]] [[hace]] deporte. [[Va]] a casa a las seis, [[cena]] a las nueve y [[se acuesta]] a las doce.', ['se levanta', 'Desayuna', 'sale', 'Tiene', 'comer', 'hace', 'Va', 'cena', 'se acuesta'], 'Pablo = él → se levanta, desayuna, sale, tiene, hace, va, cena, se acuesta. Po „después de” bezokolicznik: comer.'),
+                LUKI('Uzupełnij bez banku. Ja: wstaję 7:00, wychodzę 8:00, kładę się 23:00.', 'Yo [[me levanto]] a las siete. [[Salgo]] de casa a las ocho. Por la noche [[me acuesto]] a las [[once]].', [], 'yo → me levanto, salgo, me acuesto. 23:00 → las once (de la noche).'),
+                ZD('Wstaję o 7:15.', 'levantarse', 0, '', 7, 15),
+                ZD('Ona kładzie się spać o 23:00.', 'acostarse', 2, '', 23, 0),
+                ZD('Wraca do domu o 18:15. (on: va a casa)', 'ir', 2, 'a casa', 18, 15),
+                ZD('Jemy kolację o 20:30.', 'cenar', 3, '', 20, 30),
+                ZD('Wychodzę z domu o 7:40.', 'salir', 0, 'de casa', 7, 40),
+                U('Ułóż zdanie: „Ona kładzie się spać o jedenastej.”', 'Ella se acuesta a las once', 'ella → se acuesta (o → ue), o godzinie → a las.', ['acosta', 'me']),
+                U('Ułóż zdanie: „O której jesz śniadanie?”', '¿A qué hora desayunas?', 'Pytanie: ¿A qué hora + czasownik?', ['desayuno', 'en']),
+                W('Przeczytaj: „Marta tiene clases de nueve a dos.” Co to znaczy?', ['Marta ma zajęcia od 9 do 14.', 'Marta ma zajęcia o 9 i o 2.', 'Marta ma dziewięć zajęć do drugiej.', 'Marta ma zajęcia od 2 do 9.'], `de… a… = od… do… → od dziewiątej do drugiej (14:00).`),
+                PISZ('Opisz swój zwykły dzień w 5–6 zdaniach z godzinami (jak na kartkówce).', 'Me levanto a las siete y cuarto. Desayuno a las siete y media y salgo de casa a las ocho. Tengo clases de nueve a dos. Como a las tres y después de comer estudio. Ceno a las nueve y me acuesto a las once y media.', ['me levanto / me acuesto + a las…', 'desayuno, como, ceno', 'salgo de casa, voy a…', 'tengo clases de… a…', 'godziny słownie: y cuarto, y media, menos…']),
+              ],
+            },
+          ],
+        },
+      ],
+      boss: {
+        id: 'boss2', tytul: 'Escape room: kartkówka', pl: 'Próbna kartkówka z godzin i czasowników. Pięć zagadek, za każdą litera hasła.', haslo: 'RELOJ',
+        retos: [
+          { nazwa: 'La hora', pula: [ZEG(2, 40), ZEG(12, 45), ZEG(9, 15)] },
+          { nazwa: '¿A qué hora?', pula: [DIGA(18, 15), DIGA(20, 30)] },
+          { nazwa: 'Reflexivos', pula: [ODM('acostarse'), ...dryl('levantarse', [3])] },
+          { nazwa: 'Irregulares', pula: [ODM('salir'), ...dryl('hacer', [0]), ...dryl('ir', [4])] },
+          { nazwa: 'Mi día', pula: [
+            LUKI('Uzupełnij tekst (bank słów).', 'Nosotros [[nos levantamos]] a las ocho. [[Desayunamos]] juntos y [[vamos]] a la universidad. Mis amigos [[salen]] de clase a las dos y [[comen]] en casa. Yo [[ceno]] a las nueve y [[me acuesto]] a las doce menos cuarto.', ['nos levantamos', 'Desayunamos', 'vamos', 'salen', 'comen', 'ceno', 'me acuesto'], 'nosotros → nos levantamos, desayunamos, vamos; mis amigos → salen, comen; yo → ceno, me acuesto.'),
+          ] },
+        ],
+      },
+    },
   ],
 };
 
@@ -898,5 +1082,7 @@ export const ODZNAKI = [
   { id: 'opis', ikona: '🧑‍🎨', nazwa: 'Portret gotowy', opis: 'Ukończ lekcję „Opisz osobę z obrazka”.' },
   { id: 'posesivos', ikona: '🔑', nazwa: 'Zaimki opanowane', opis: 'Ukończ całą jednostkę „Los posesivos”.' },
   { id: 'boss1', ikona: '🚪', nazwa: '¡Aprobado!', opis: 'Wyjdź z escape roomu z wynikiem min. 80%.' },
-  { id: 'gotowy', ikona: '🎓', nazwa: 'Kolokwium w zasięgu', opis: 'Gotowość na kolokwium 1 min. 90%.' },
+  { id: 'reloj', ikona: '🕒', nazwa: '¿Qué hora es?', opis: 'Ukończ całą jednostkę „¿Qué hora es?”.', jednostka: 'u11' },
+  { id: 'boss2', ikona: '⏰', nazwa: 'Kartkówka zdana', opis: 'Wyjdź z escape roomu „kartkówka” z wynikiem min. 80%.', boss: 'boss2' },
+  { id: 'gotowy', ikona: '🎓', nazwa: 'Kolokwium w zasięgu', opis: 'Gotowość na najbliższy sprawdzian (licznik w panelu) min. 90%.' },
 ];

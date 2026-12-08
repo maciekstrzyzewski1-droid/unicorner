@@ -27,6 +27,7 @@ const ileKol = KURS.kolokwium ? KURS.sekcje.flatMap((s) => s.jednostki).filter((
       <li><b>{cwiczenia}</b> ćwiczeń</li>
       <li><b>{typy}</b> typów zadań</li>
     </ul>
+    <slot />
   </header>
 
   <div class="jz-uklad">
@@ -89,7 +90,7 @@ const ileKol = KURS.kolokwium ? KURS.sekcje.flatMap((s) => s.jednostki).filter((
               <div class="jz-u-karta">
                 <span class="jz-u-ik" aria-hidden="true">{u.ikona}</span>
                 <div class="jz-u-t">
-                  <span class="jz-u-nr">Jednostka {KURS.sekcje.slice(0, si).reduce((a, x) => a + x.jednostki.length, 0) + ui + 1}{u.kolokwium && <em class="jz-tag">na kolokwium</em>}</span>
+                  <span class="jz-u-nr">Jednostka {KURS.sekcje.slice(0, si).reduce((a, x) => a + x.jednostki.length, 0) + ui + 1}{u.kolokwium && <em class="jz-tag">{typeof u.kolokwium === 'string' ? u.kolokwium : 'na kolokwium'}</em>}</span>
                   <h3 lang={lng}>{u.tytul}</h3>
                   <p>{u.pl}</p>
                   <div class="jz-u-dol">
