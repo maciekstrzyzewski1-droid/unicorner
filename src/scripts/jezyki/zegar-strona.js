@@ -37,7 +37,7 @@ function rysuj() {
   $('#zg-jest').textContent = `${g.jest}.`;
   $('#zg-pora').textContent = g.pora;
   $('#zg-cyfr').textContent = g.cyfrowo;
-  $('#zg-a').textContent = `${g.a.charAt(0).toUpperCase()}${g.a.slice(1)} ${g.pora}.`;
+  $('#zg-a').textContent = $('#zg-a2').textContent = `${g.a.charAt(0).toUpperCase()}${g.a.slice(1)} ${g.pora}.`;
   $('#zg-form').textContent = `a ${g.formalnie}`;
 }
 

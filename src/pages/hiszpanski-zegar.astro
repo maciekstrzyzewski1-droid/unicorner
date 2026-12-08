@@ -49,6 +49,7 @@ const TAB = [[3, 5], [3, 15], [3, 30], [3, 40], [3, 45], [1, 0], [12, 50]];
           <button type="button" id="zg-los" class="jz-btn jz-btn-maly" aria-label="Losowa godzina">🎲</button>
         </div>
         <label class="zg-krok"><input type="checkbox" id="zg-krok" /> co 1 minutę (trudniej)</label>
+        <p class="zg-a-tel" lang="es"><span>¿A qué hora…?</span> <b id="zg-a2">A las diez y diez de la mañana.</b></p>
       </div>
 
       <div class="zg-prawa">
@@ -117,6 +118,9 @@ const TAB = [[3, 5], [3, 15], [3, 30], [3, 40], [3, 45], [1, 0], [12, 50]];
   .zg-uklad{display:grid;gap:22px;align-items:start;}
   @media (min-width:860px){ .zg-uklad{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;} }
   .zg-lewa{display:grid;gap:12px;justify-items:center;}
+  .zg-a-tel{display:none;margin:0;text-align:center;color:#efe7ff;line-height:1.45;}
+  .zg-a-tel span{display:block;font-size:.8rem;color:var(--muted);}
+  :global(body:not([data-zg-tryb="zegar"])) .zg-a-tel{visibility:hidden;}
   .zg-tarcza{width:min(100%,400px);}
   .zg-tarcza :global(.jz-zegar){touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;}
   .zg-tarcza :global(.jz-zegar:focus-visible){outline:2px solid var(--jz-v3);outline-offset:6px;border-radius:50%;}
@@ -156,8 +160,15 @@ const TAB = [[3, 5], [3, 15], [3, 30], [3, 40], [3, 45], [1, 0], [12, 50]];
     .zg-hero .jz-lede{font-size:.9rem;line-height:1.45;}
     .zg-taby{margin:6px 0 12px;}
     .zg-uklad{gap:12px;}
-    .zg-etyk-zg,.zg-24,.zg-dluzej{display:none;}
-    .zg-dl dt{margin-top:2px;}
+    .zg-etyk-zg,.zg-dluzej,.zg-dl{display:none;}
+    /* stała wysokość: dłuższa godzina (menos veinticinco) nie przesuwa tarczy pod palcem */
+    .zg-jest{min-height:calc(2 * 1.15em);align-content:center;}
+    #zg-p-zegar .zg-jest{font-size:1.45rem;}
+    .zg-a-tel{display:block;}
+    /* ćwiczenia: mniejsza tarcza; w „Odczytaj” tarcza nad polem odpowiedzi (to ją się czyta) */
+    :global(body:not([data-zg-tryb="zegar"])) .zg-tarcza{width:min(100%,240px);}
+    :global(body[data-zg-tryb="odczytaj"]) .zg-prawa{order:0;}
+    :global(body[data-zg-tryb="odczytaj"]) .zg-przyc,:global(body[data-zg-tryb="odczytaj"]) .zg-krok,:global(body:not([data-zg-tryb="zegar"])) .zg-a-tel{display:none;}
     .zg-tarcza{width:min(100%,300px);}
     .zg-tab{flex:1;padding:9px 8px;}
   }
