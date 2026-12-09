@@ -4,7 +4,7 @@
 // węzłów, prowadzimy lekcje i zapisujemy postęp w localStorage (bez logowania; prywatne okno = brak zapisu).
 import { awatar } from './awatar.js';
 import { $, $$, h, tasuj, ruch } from './dom.js';
-import { ustawJezyk, jezyk, mowa, przyciskMowy, ozywMowe } from './mowa.js';
+import { ustawJezyk, jezyk, mowa, przyciskMowy, ozywMowe, IKONA_GLOSU, poPolsku } from './mowa.js';
 import { R, ETYKIETA, klawiatura, ustawPo } from './cwiczenia.js';
 import { dzwiek, dzwiekWl, ustawDzwiek } from './dzwiek.js';
 import { ocena, tekstPokazane } from './punktacja.js';
@@ -498,6 +498,7 @@ function otworz(w) {
     const c = CW.get(biez.k);
     schowajWpisywanie();
     const r = renderer.sprawdz();
+    if (r.mowic && poPolsku(r.mowic)) r.mowic = null;   // „Poprawnie: niezbyt duży” nie czytamy hiszpańskim głosem
     const jeszcze = r.fiszka && !r.ok;           // fiszka „Jeszcze nie”: samoocena, nie zła odpowiedź
     const o = ocena({ wynik: r.neutral ? 'neutral' : r.ok ? 'ok' : jeszcze ? 'jeszcze' : 'zle', zPodpowiedzia: zPodp, fiszka: Boolean(r.fiszka), proba: biez.proba, combo, typ: w.typ });
     zastosuj(o, c);
@@ -526,6 +527,7 @@ function otworz(w) {
     const c = CW.get(biez.k);
     schowajWpisywanie();
     const r = renderer.ujawnij();
+    if (r.mowic && poPolsku(r.mowic)) r.mowic = null;   // „Poprawnie: niezbyt duży” nie czytamy hiszpańskim głosem
     const o = ocena({ wynik: 'pokazane', proba: biez.proba, combo, typ: w.typ });
     zastosuj(o, c);
     dzwiek('zle');   // liczy się jak błąd, więc brzmi jak zła odpowiedź
@@ -665,6 +667,7 @@ function otworz(w) {
   if (nowe && !zrobione(w.id)) {
     faza = 'nowe';
     let i = 0;
+    let podpowiedzMowy = false;
     const pokazNowe = () => {
       pasek();
       body.innerHTML = '';
@@ -672,6 +675,11 @@ function otworz(w) {
       const karta = h('div', 'jz-nowe');
       karta.innerHTML = `<div class="jz-typ">Nowe · ${i + 1}/${nowe.length}</div><h2>${n.h}</h2><div class="jz-nowe-t">${n.html}</div>`;
       ozywMowe(karta);
+      // raz na lekcję, na pierwszej karcie ze słowami do odsłuchania: jak się odsłuchuje
+      if (!podpowiedzMowy && $('.jz-mow-tekst', karta)) {
+        podpowiedzMowy = true;
+        $('h2', karta).after(h('p', 'jz-mow-hint', `${IKONA_GLOSU}<span>Stuknij podkreślone słowo, żeby je usłyszeć.</span>`));
+      }
       body.append(karta);
       karta.tabIndex = -1;
       karta.focus({ preventScroll: true });

@@ -1,6 +1,6 @@
 import { $, $$, h, tasuj, ruch } from './dom.js';
 import { norm, bezAkc, porownaj, porownajForme, zaimekZwrotny, wzorPodpowiedzi } from './porownanie.js';
-import { jezyk, mow, mowa, wskazowkaGlosu } from './mowa.js';
+import { jezyk, mow, mowa, mowZKlikniecia, IKONA_GLOSU } from './mowa.js';
 
 const lng = () => jezyk().slice(0, 2);
 // nazwa języka w podpowiedziach („Napisz po …”); ustawia ją silnik z KURS.po
@@ -311,13 +311,13 @@ export const R = {
   sluchaj(c, gotowy, natychmiast) {
     const r = R.wybor(c, gotowy, natychmiast);
     const box = h('div', 'jz-sluchaj');
-    const b = h('button', 'jz-gloso', '🔊 <span>Odtwórz</span>');
+    const b = h('button', 'jz-gloso', `${IKONA_GLOSU} <span>Odtwórz</span>`);
     b.type = 'button';
-    b.addEventListener('click', () => { mow(c.mow); wskazowkaGlosu(); });
+    b.addEventListener('click', () => mowZKlikniecia(c.mow, b));
     box.append(b);
     if (!mowa) box.append(h('p', 'jz-uwaga', `Twoja przeglądarka nie czyta na głos. Przeczytaj: <b lang="${lng()}">${c.mow}</b>`));
     box.append(r.el);
-    setTimeout(() => mow(c.mow), 250);
+    setTimeout(() => mow(c.mow, b), 250);
     return { ...r, el: box };
   },
   wiele(c, gotowy) {

@@ -181,10 +181,17 @@ html.jz-lock .jz-wezel.is-next .jz-w-krag::after,html.jz-lock .jz-wezel.is-next:
 .jz-nowe-t ol,.jz-nowe-t ul{padding-left:1.2em;margin:8px 0;}
 .jz-nowe-t li{margin:4px 0;}
 span.es{color:var(--jz-v3);font-weight:600;}
-.jz-mow{display:inline-grid;place-items:center;border:1px solid var(--jz-line2);background:var(--jz-s3);color:var(--text);border-radius:10px;cursor:pointer;width:40px;height:40px;font-size:1rem;vertical-align:middle;}
-.jz-mow-mini{position:relative;width:26px;height:26px;font-size:.72rem;border-radius:8px;margin-left:4px;vertical-align:1px;}
-.jz-mow-mini::after{content:"";position:absolute;inset:-4px;}
-@media (pointer:coarse){ .jz-mow-mini{width:28px;height:28px;font-size:.78rem;} .jz-mow-mini::after{inset:-6px;} }
+.jz-mow{display:inline-grid;place-items:center;position:relative;border:0;background:transparent;color:var(--jz-v3);border-radius:50%;cursor:pointer;width:32px;height:32px;padding:0;vertical-align:middle;opacity:.85;-webkit-tap-highlight-color:transparent;}
+.jz-mow::after{content:"";position:absolute;inset:-6px;}
+.jz-mow:hover,.jz-mow:focus-visible{opacity:1;background:rgba(189,139,255,.12);}
+.jz-mow.is-mowi{opacity:1;color:#fff;background:rgba(189,139,255,.22);}
+/* słowo w języku kursu = przycisk „odsłuchaj”: kropkowane podkreślenie zamiast ikony przy każdym słowie */
+.jz-mow-tekst{cursor:pointer;text-decoration:underline dotted rgba(189,139,255,.55);text-decoration-thickness:1.5px;text-underline-offset:4px;border-radius:5px;-webkit-tap-highlight-color:transparent;transition:background-color .15s;}
+.jz-mow-tekst:hover{background:rgba(189,139,255,.1);}
+.jz-mow-tekst:focus-visible{outline:2px solid var(--jz-v);outline-offset:2px;}
+.jz-mow-tekst.is-mowi{background:rgba(189,139,255,.24);text-decoration-color:var(--jz-v3);}
+.jz-mow-hint{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;color:var(--muted);font-size:.84rem;}
+.jz-mow-hint svg{color:var(--jz-v3);flex:none;}
 .jz-tab{border-collapse:collapse;width:100%;margin:10px 0 14px;font-size:.93rem;}
 .jz-tab th,.jz-tab td{border:1px solid var(--jz-line);padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:break-word;}
 .jz-tab th{color:var(--accent);font-family:var(--mono);font-size:.76rem;font-weight:600;background:rgba(139,92,246,.1);}
@@ -276,6 +283,8 @@ html.jz-lock,html.jz-lock body{overflow:hidden;overscroll-behavior:none;}
 
 /* słuchanie */
 .jz-sluchaj{display:grid;gap:16px;}
+.jz-gloso svg{width:24px;height:24px;}
+.jz-gloso.is-mowi{box-shadow:0 5px 0 #3b2580,0 0 34px rgba(189,139,255,.6);}
 .jz-gloso{justify-self:center;display:inline-flex;align-items:center;gap:10px;font-family:var(--disp);font-size:1.15rem;padding:16px 26px;border-radius:20px;border:2px solid var(--jz-v);
   background:radial-gradient(circle at 50% 30%,#2d2155,#120f22);color:var(--text);cursor:pointer;box-shadow:0 5px 0 #3b2580,0 0 26px rgba(189,139,255,.35);}
 .jz-gloso:active{transform:translateY(3px);box-shadow:0 2px 0 #3b2580;}
@@ -405,7 +414,6 @@ button.jz-luka.is-bad{border-color:var(--jz-bad);background:rgba(255,92,138,.08)
   .jz-nowe .jz-tab:has(tr > :nth-child(4)) th:first-child{background:var(--jz-s3);}
   /* szeroka tabela bez nagłówka (miesiące): słowo i 🔊 w jednej linii, kolumna rośnie do najdłuższego słowa (septiembre) */
   .jz-nowe .jz-tab:has(tr > :nth-child(4)):not(:has(thead)) td:first-child :is(span.es,span.obcy){white-space:nowrap;}
-  .jz-lekcja .jz-mow-mini::after{inset:-8px;}   /* tylko w oknie lekcji: ściągi i ścieżka bez zmian */
   .jz-luki-t{font-size:20px;line-height:2.4;}
   .jz-luki-t:has(button.jz-luka){line-height:2.8;}
   .jz-lekcja .jz-podp{font-size:15px;}
