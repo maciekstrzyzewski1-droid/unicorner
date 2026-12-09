@@ -14,7 +14,7 @@ Przy każdej większej zmianie zaktualizuj sekcje „Stan” i „Co dalej”.
 
 - Na żywo od 21.11 (hiszpański) i 24.11 (angielski). Ekran lekcji przebudowany pod telefon w #91 (30.11), drobiazgi w #92.
 - Postęp tylko w przeglądarce (`localStorage`, klucz `uc-jezyki-v1:<slug>`), bez konta. Telefon i komputer mają osobny postęp.
-- Głos: synteza mowy urządzenia (`speechSynthesis`). Na iPhonie milknie przy włączonym trybie cichym.
+- Głos: synteza mowy urządzenia (`speechSynthesis`). Słowa w języku kursu (`span.es`, `span.obcy`) odsłuchuje się stuknięciem w samo słowo (kropkowane podkreślenie, bez ikony przy każdym słowie, od 2026-12-09); płaska ikona głośnika zostaje tylko w panelu odpowiedzi. Na iPhonie: sesja `navigator.audioSession.type = 'playback'` przy stuknięciu (ma ominąć przełącznik wyciszenia, niesprawdzone na urządzeniu), bez ręcznego wyboru głosu (niepobrane głosy z `getVoices()` grają ciszą), a gdy mowa nie ruszy w 2,5 s, lekcja pokazuje, gdzie pobrać głos. Pewne rozwiązanie na przyszłość: gotowe pliki MP3 grane przez `<audio>`.
 - Angielski ma wszystkie lekcje otwarte od razu (`KURS.otwarte`), hiszpański odblokowuje je po kolei.
 - Zakres: z publicznych sylabusów UEP (`25-zar-1-s`), kolejność i akcenty z notatek Maćka, treść i zadania własne. Ćwiczeń z podręcznika nie przepisujemy, podręcznik jest tylko odnośnikiem w polu `zrodlo`.
 
